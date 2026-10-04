@@ -180,10 +180,18 @@ final class GameTableViewCell: UITableViewCell {
             for position in positions {
                 guard let player = players[position] else { continue }
                 let button = UIButton(type: .system)
-                button.configuration = .tinted()
+                button.configuration = .plain()
                 button.configuration?.title = player.name ?? "選手"
                 button.configuration?.baseForegroundColor = .label
-                button.configuration?.baseBackgroundColor = .tertiarySystemFill
+                button.configuration?.cornerStyle = .fixed
+                button.configuration?.background.cornerRadius = 10
+                button.configuration?.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)
+                // 常時アイコンや説明文を増やさず、輪郭と押下状態で操作できることを伝える。
+                button.configurationUpdateHandler = { button in
+                    button.configuration?.background.backgroundColor = button.isHighlighted ? .tertiarySystemFill : .secondarySystemBackground
+                    button.configuration?.background.strokeColor = button.isHighlighted ? .secondaryLabel : .separator.withAlphaComponent(0.5)
+                    button.configuration?.background.strokeWidth = 1
+                }
                 button.configuration?.titleLineBreakMode = .byWordWrapping
                 button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
                 button.accessibilityLabel = "\(title)、\(player.name ?? "選手")の操作：名前変更・交代・入れ替え"

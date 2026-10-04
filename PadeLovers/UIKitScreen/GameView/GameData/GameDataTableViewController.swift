@@ -50,17 +50,6 @@ final class GameDataTableViewController: BaseTableViewController {
         NotificationCenter.default.removeObserver(self)
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        guard let hint = tableView.tableHeaderView as? UILabel else { return }
-        let width = tableView.bounds.width
-        let height = max(44, hint.sizeThatFits(CGSize(width: max(1, width - 32), height: .greatestFiniteMagnitude)).height + 16)
-        if hint.frame.width != width || hint.frame.height != height {
-            hint.frame = CGRect(x: 0, y: 0, width: width, height: height)
-            tableView.tableHeaderView = hint
-        }
-    }
-
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         setup()
@@ -85,16 +74,6 @@ final class GameDataTableViewController: BaseTableViewController {
             self.tableView.separatorStyle = .none
             self.tableView.backgroundColor = .systemGroupedBackground
             self.tableView.bounces = false
-            // 案内は画面全体に1か所だけ置き、各選手のアイコンは省く。
-            let hint = UILabel()
-            hint.text = "名前をタップして変更・交代・入れ替え"
-            hint.font = .preferredFont(forTextStyle: .footnote)
-            hint.adjustsFontForContentSizeCategory = true
-            hint.textColor = .secondaryLabel
-            hint.numberOfLines = 0
-            hint.textAlignment = .center
-            hint.frame = CGRect(x: 0, y: 0, width: self.tableView.bounds.width, height: 44)
-            self.tableView.tableHeaderView = hint
             NotificationCenter.default.addObserver(self, selector: #selector(self.startElapsedUpdates), name: UIApplication.didBecomeActiveNotification, object: nil)
             NotificationCenter.default.addObserver(self, selector: #selector(self.stopElapsedUpdates), name: UIApplication.willResignActiveNotification, object: nil)
             self.viewModel.loadGameData.onNext(())
