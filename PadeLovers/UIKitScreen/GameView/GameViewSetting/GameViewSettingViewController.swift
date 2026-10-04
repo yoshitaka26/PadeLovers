@@ -29,7 +29,7 @@ final class GameViewSettingViewController: UIViewController {
             viewModel.reloadTable
                 .drive(onNext: { [weak self] _ in
                     guard let self = self else { return }
-                    self.tableView.reloadData()
+                    self.reloadSettings()
                 })
                 .disposed(by: disposeBag)
 
@@ -38,6 +38,9 @@ final class GameViewSettingViewController: UIViewController {
                 self.tableView.deselectRow(at: indexPath, animated: true)
                 if GameViewSettingSection(rawValue: indexPath.section) == .pairingSection {
                     self.openFixedPairs()
+                } else if GameViewSettingSection(rawValue: indexPath.section) == .courtSection {
+                    let court = self.viewModel.courtList.value[indexPath.row]
+                    self.presentCourtNameEditor(court: court) { [weak self] in self?.reloadSettings() }
                 } else if GameViewSettingSection(rawValue: indexPath.section) == .playerSection, indexPath.row > 0 {
                     let player = self.viewModel.playerList.value[indexPath.row - 1]
                     self.presentPlayerNameEditor(player: player) { [weak self] in self?.tableView.reloadData() }
@@ -49,6 +52,44 @@ final class GameViewSettingViewController: UIViewController {
             longPressRecognizer.minimumPressDuration = 1.5
             tableView.addGestureRecognizer(longPressRecognizer)
         }
+    }
+
+    private var fixedPairs: [[Int16]] = []
+    private var pausedPairs: Set<String> = []
+    private var fixedPairsReadable = true
+
+    private func reloadSettings() {
+        let id = UserDefaultsUtil.shared.padelID ?? ""
+        let storage = CoreDataManager.shared
+        if let pairs = storage.loadFixedPairs(uuidString: id), let paused = storage.loadPausedFixedPairs(uuidString: id) {
+            fixedPairs = pairs
+            pausedPairs = paused
+            fixedPairsReadable = true
+        } else {
+            fixedPairs = []
+            fixedPairsReadable = false
+        }
+        tableView.reloadData()
+    }
+
+    private func setFixedPair(_ pair: [Int16], enabled: Bool) {
+        guard let id = UserDefaultsUtil.shared.padelID else { return }
+        let storage = CoreDataManager.shared
+        let key = CoreDataManager.fixedPairKey(pair)
+        if let current = storage.loadFixedPairs(uuidString: id),
+           var paused = storage.loadPausedFixedPairs(uuidString: id),
+           current.contains(where: { CoreDataManager.fixedPairKey($0) == key }) {
+            if enabled { paused.remove(key) } else { paused.insert(key) }
+            if storage.saveFixedPairs(current, uuidString: id, pausedPairs: paused) {
+                NotificationCenter.default.post(name: .updateDataNotificationByEditPair, object: nil)
+                reloadSettings()
+                return
+            }
+        }
+        reloadSettings()
+        let alert = UIAlertController(title: "固定ペアを変更できません", message: "設定を読み直して、もう一度お試しください。", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "閉じる", style: .cancel))
+        present(alert, animated: true)
     }
 
     private let disposeBag = DisposeBag()
@@ -147,6 +188,7 @@ extension GameViewSettingViewController: UITableViewDataSource {
         return 5
     }
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        if GameViewSettingSection(rawValue: section) == .courtSection { return "コート・名前をタップして変更" }
         if GameViewSettingSection(rawValue: section) == .playerSection { return "参加者・名前をタップして変更" }
         return GameViewSettingSection(rawValue: section)?.headerTitle
     }
@@ -157,13 +199,18 @@ extension GameViewSettingViewController: UITableViewDataSource {
         case .courtSection:
             return viewModel.courtList.value.count
         case .pairingSection:
-            return 1
+            return fixedPairs.count + 1
         case .playerSection:
             return viewModel.playerList.value.count + 1
         default:
             return 0
         }
     }
+    func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+        guard GameViewSettingSection(rawValue: section) == .pairingSection else { return nil }
+        return "変更は次の組み合わせから反映します。"
+    }
+
     // swiftlint:disable force_unwrapping
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         switch GameViewSettingSection(rawValue: indexPath.section) {
@@ -178,22 +225,33 @@ extension GameViewSettingViewController: UITableViewDataSource {
         case .pairingSection:
             let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
             var config = cell.defaultContentConfiguration()
-            config.text = "固定ペアを設定"
-            let id = UserDefaultsUtil.shared.padelID ?? ""
-            if let pairs = CoreDataManager.shared.loadFixedPairs(uuidString: id),
-               let active = CoreDataManager.shared.loadActiveFixedPairs(uuidString: id) {
-                config.secondaryText = "有効\(active.count)組・一時停止\(pairs.count - active.count)組"
-            } else { config.secondaryText = "設定を読み込めません" }
+            config.textProperties.numberOfLines = 0
+            config.secondaryTextProperties.numberOfLines = 0
+            if indexPath.row < fixedPairs.count {
+                let pair = fixedPairs[indexPath.row]
+                let players = viewModel.playerList.value
+                let names = pair.map { id in players.first { $0.playerID == id }?.name ?? "選手" }.joined(separator: " ＋ ")
+                let enabled = !pausedPairs.contains(CoreDataManager.fixedPairKey(pair))
+                config.text = names
+                config.secondaryText = enabled ? "有効・次の組み合わせで固定" : "一時停止中・再開するまで自由"
+                config.image = UIImage(systemName: enabled ? "link" : "pause.circle")
+                config.imageProperties.tintColor = enabled ? .systemGreen : .secondaryLabel
+                let toggle = UISwitch()
+                toggle.isOn = enabled
+                toggle.accessibilityLabel = "\(names)の固定"
+                toggle.accessibilityHint = "次の組み合わせから反映。進行中の試合は変わりません。"
+                toggle.addAction(UIAction { [weak self, weak toggle] _ in
+                    guard let toggle else { return }
+                    self?.setFixedPair(pair, enabled: toggle.isOn)
+                }, for: .valueChanged)
+                cell.accessoryView = toggle
+            } else {
+                config.text = fixedPairs.isEmpty ? "固定ペアを追加" : "固定ペアを追加・編集"
+                config.secondaryText = fixedPairsReadable ? (fixedPairs.isEmpty ? "固定ペアはありません" : "相手の変更・登録の削除") : "設定を読み込めません"
+                config.image = UIImage(systemName: "person.2.badge.plus")
+                cell.accessoryType = .disclosureIndicator
+            }
             cell.contentConfiguration = config
-            cell.accessoryType = .disclosureIndicator
-            let button = UIButton(type: .system)
-            button.setTitle("設定", for: .normal)
-            button.addAction(UIAction { [weak self] _ in
-                self?.openFixedPairs()
-            }, for: .touchUpInside)
-            button.frame = CGRect(x: 0, y: 0, width: 60, height: 44)
-            button.accessibilityLabel = "固定ペアを設定"
-            cell.accessoryView = button
             return cell
         case .playerSection:
             if indexPath.row == 0 {

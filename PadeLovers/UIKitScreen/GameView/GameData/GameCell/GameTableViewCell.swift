@@ -3,7 +3,9 @@ import UIKit
 final class GameTableViewCell: UITableViewCell {
     let playerChangeButton = UIButton(type: .system)
     let gameFinishButton = UIButton(type: .system)
-    private let courtLabel = UILabel()
+    private let courtButton = UIButton(type: .system)
+    private var courtName = ""
+    var onRenameCourt: (() -> Void)?
     private let timeLabel = UILabel()
     private let fixedPairLabel = UILabel()
     var onSelectPlayer: ((Int16) -> Void)?
@@ -31,21 +33,27 @@ final class GameTableViewCell: UITableViewCell {
         actions.spacing = 8
         actions.addArrangedSubview(playerChangeButton)
         actions.addArrangedSubview(gameFinishButton)
-        let content = UIStackView(arrangedSubviews: [courtLabel, timeLabel, teams, fixedPairLabel, emptyLabel, actions])
+        let content = UIStackView(arrangedSubviews: [courtButton, timeLabel, teams, fixedPairLabel, emptyLabel, actions])
         content.axis = .vertical
         content.spacing = 12
         content.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(content)
         teams.axis = .vertical
         teams.spacing = 12
-        for label in [courtLabel, timeLabel, fixedPairLabel, emptyLabel] {
+        for label in [timeLabel, fixedPairLabel, emptyLabel] {
             label.numberOfLines = 0
             label.font = .preferredFont(forTextStyle: .body)
             label.adjustsFontForContentSizeCategory = true
             label.textColor = .label
         }
-        courtLabel.font = .preferredFont(forTextStyle: .headline)
-        courtLabel.accessibilityTraits = .header
+        courtButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+        courtButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        courtButton.titleLabel?.numberOfLines = 0
+        courtButton.setTitleColor(.label, for: .normal)
+        courtButton.contentHorizontalAlignment = .leading
+        courtButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        courtButton.accessibilityHint = "タップしてコート名を変更"
+        courtButton.addAction(UIAction { [weak self] _ in self?.onRenameCourt?() }, for: .touchUpInside)
         timeLabel.font = .preferredFont(forTextStyle: .subheadline)
         timeLabel.textColor = .secondaryLabel
         emptyLabel.textColor = .secondaryLabel
@@ -108,7 +116,8 @@ final class GameTableViewCell: UITableViewCell {
     }
 
     func setGameCell(court: Court) {
-        courtLabel.text = court.name ?? "コート"
+        courtName = court.name ?? "コート"
+        courtButton.setTitle(courtName, for: .normal)
         tag = Int(court.courtID)
         playerChangeButton.tag = tag
         gameFinishButton.tag = tag
@@ -119,8 +128,8 @@ final class GameTableViewCell: UITableViewCell {
         playerChangeButton.isHidden = game == nil
         emptyLabel.text = "次の試合を待っています。参加者と固定ペアの条件を満たすと組み合わせを作れます。"
         gameFinishButton.configuration?.title = game == nil ? "組み合わせを作る" : "試合終了"
-        gameFinishButton.accessibilityLabel = "\(courtLabel.text ?? "")：\(game == nil ? "組み合わせを作る" : "試合終了")"
-        playerChangeButton.accessibilityLabel = "\(courtLabel.text ?? "")：交代・組み直し"
+        gameFinishButton.accessibilityLabel = "\(courtName)：\(game == nil ? "組み合わせを作る" : "試合終了")"
+        playerChangeButton.accessibilityLabel = "\(courtName)：交代・組み直し"
         guard let game else {
             timeLabel.text = "待機中"
             return

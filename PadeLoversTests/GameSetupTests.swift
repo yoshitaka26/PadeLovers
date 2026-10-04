@@ -17,6 +17,29 @@ final class GameSetupTests: XCTestCase {
     }
 
     @MainActor
+    func testRenamingCourtPreservesGameAndAvailability() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let court = try XCTUnwrap(storage.loadCourtsIsOn(uuidString: id).first)
+        let game = try XCTUnwrap(court.onGame)
+        let courtID = court.courtID
+        let defaultNames = UserDefaultsUtil.shared.courtNames
+        XCTAssertTrue(storage.renameCourt(court, to: "  屋内コート  "))
+        storage.managerObjectContext.refresh(court, mergeChanges: false)
+        XCTAssertEqual(court.name, "屋内コート")
+        XCTAssertEqual(court.courtID, courtID)
+        XCTAssertTrue(court.isOn)
+        XCTAssertEqual(court.onGame, game)
+        XCTAssertEqual(UserDefaultsUtil.shared.courtNames, defaultNames)
+        XCTAssertFalse(storage.renameCourt(court, to: " \n "))
+        XCTAssertEqual(court.name, "屋内コート")
+        XCTAssertFalse(try self.storage().renameCourt(court, to: "別ストア"))
+    }
+
+    @MainActor
     func testRenamingSessionPlayerPreservesIdentityPairAndMasterRoster() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }

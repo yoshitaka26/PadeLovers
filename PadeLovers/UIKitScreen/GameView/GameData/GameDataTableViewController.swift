@@ -147,7 +147,11 @@ extension GameDataTableViewController {
         cell.gameFinishButton.addTarget(self, action: #selector(GameDataTableViewController.actionButtonPressed), for: .touchUpInside)
         let courtID = Int(viewModel.onCourts.value[indexPath.row].courtID)
         cell.onSelectPlayer = { [weak self] playerID in self?.openReplacement(courtID: courtID, playerID: playerID) }
-        cell.setGameCell(court: viewModel.onCourts.value[indexPath.row])
+        let court = viewModel.onCourts.value[indexPath.row]
+        cell.setGameCell(court: court)
+        cell.onRenameCourt = { [weak self] in
+            self?.presentCourtNameEditor(court: court) { [weak self] in self?.viewModel.loadGameData.onNext(()) }
+        }
         return cell
     }
 }

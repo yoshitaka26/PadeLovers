@@ -331,6 +331,21 @@ extension CoreDataManager: CoreDataManagerable {
         }
     }
 
+    func renameCourt(_ court: Court, to name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !court.isDeleted,
+              court.managedObjectContext === managerObjectContext else { return false }
+        let previous = court.name
+        court.name = trimmed
+        do {
+            try managerObjectContext.save()
+            return true
+        } catch {
+            court.name = previous
+            return false
+        }
+    }
+
     func loadPlayersForNewGame(uuidString: String) -> [Player] {
         let fetchRequest = createRequest(objectType: .player)
         let uuid = NSUUID(uuidString: uuidString)
