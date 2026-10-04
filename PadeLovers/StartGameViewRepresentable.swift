@@ -1,130 +1,82 @@
-//
-//  StartGameViewRepresentable.swift
-//  PadeLovers
-//
-//  Created by Yoshitaka Tanaka on 2024/01/07.
-//  Copyright © 2024 Yoshitaka. All rights reserved.
-//
-
 import SwiftUI
-import Combine
-import PopupView
 
 struct StartGameView: View {
     @Binding var path: [HomeView.Screen]
-    @ObservedObject var viewModel = StartGameViewModel()
+    let startMix: (MixGameViewModel) -> Void
+    @StateObject private var model = GameSetupViewModel()
 
     var body: some View {
-        ZStack {
-            if currentDeviceType() == .iPad {
-                StartGameViewRepresentable(groupID: $viewModel.groupID, padelID: $viewModel.padelID)
-                    .popup(isPresented: $viewModel.showOption) {
-                        VStack(spacing: 20) {
-                            if let groupID = viewModel.groupID {
-                                Text("モードを選択してください☝️\n標準モード:試合をする2対2のペアを選びます\n簡易モード:試合をする4プレイヤーを選びます")
-                                    .font(.title)
-                                    .foregroundStyle(.white)
-                                NavigationLink(value: HomeView.Screen.gameStartDefault(groupID: groupID)) {
-                                    Text("標準モード")
-                                        .font(.title)
-                                        .addPrimaryButtonStyle()
-                                        .padding(.horizontal, 40)
-                                        .padding(.vertical, 10)
-                                }
-                                NavigationLink(value: HomeView.Screen.gameStartMix(groupID: groupID)) {
-                                    Text("簡易モード")
-                                        .font(.title)
-                                        .addPrimaryButtonStyle()
-                                        .padding(.horizontal, 40)
-                                        .padding(.vertical, 10)
-                                }
-                            }
+        Form {
+            Section {
+                Picker("参加者の選び方", selection: $model.useRoster) {
+                    Text("人数だけで始める").tag(false)
+                    Text("名簿から選ぶ").tag(true)
+                }
+                if model.useRoster {
+                    Picker("グループ", selection: $model.groupID) {
+                        ForEach(model.groups, id: \.objectID) { group in
+                            Text(group.name ?? "グループ").tag(group.id?.uuidString ?? "")
                         }
-                    } customize: {
-                        $0
-                            .type(.floater())
-                            .position(.center)
-                            .animation(.default)
-                            .closeOnTapOutside(true)
-                            .backgroundColor(.black.opacity(0.8))
                     }
-            } else {
-                StartGameViewRepresentable(groupID: $viewModel.groupID, padelID: $viewModel.padelID)
-                    .confirmationDialog("", isPresented: $viewModel.showOption) {
-                        if let groupID = viewModel.groupID {
-                            NavigationLink(value: HomeView.Screen.gameStartDefault(groupID: groupID)) {
-                                Text("標準モード")
-                            }
-                            NavigationLink(value: HomeView.Screen.gameStartMix(groupID: groupID)) {
-                                Text("簡易モード")
-                            }
-                        }
-                    } message: {
-                        Text("モードを選択してください☝️\n標準モード:試合をする2対2のペアを選びます\n簡易モード:試合をする4プレイヤーを選びます")
-                            .font(.title)
+                    ForEach($model.participants) { $player in
+                        Toggle(player.name, isOn: $player.isSelected)
                     }
+                } else {
+                    Stepper("参加人数 \(model.playerCount)人", value: $model.playerCount, in: 4...21)
+                }
+            } header: {
+                Text("参加者")
+            } footer: {
+                Text(model.useRoster ? "今日参加するメンバーを選んでください。名簿自体は変更されません。" : "名前の登録は不要です。プレイヤー1、2…の番号で始められます。")
+            }
+            Section("コート") {
+                Stepper("使用コート \(model.courtCount)面", value: $model.courtCount, in: 1...model.maximumCourts)
+            }
+            Section {
+                Picker("組み合わせ方法", selection: $model.choosePairs) {
+                    Text("ペアまで決める").tag(true)
+                    Text("4人だけ選ぶ").tag(false)
+                }
+                if model.choosePairs { Toggle("スコアを記録する", isOn: $model.recordScores) }
+            } header: {
+                Text("組み合わせ方法")
+            } footer: {
+                Text(model.choosePairs
+                     ? "2対2のペアを決めます。試合は保存され、あとから再開できます。固定ペアは開始後の試合設定から指定できます。"
+                     : "同じコートに入る4人を選びます。ペアはその場で自由に決められます。このモードの試合は保存されません。")
+            }
+            Section {
+                LabeledContent("今回の参加", value: "\(model.selectedCount)人・\(model.courtCount)面")
+                Button(action: start) {
+                    Label("組み合わせを作る", systemImage: "play.fill")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!model.canStart)
+                if model.selectedCount < 4 {
+                    Text("参加者を4人以上選んでください。")
+                        .foregroundStyle(.secondary)
+                }
             }
         }
-        .onReceive(Just(viewModel.padelID)) { padelID in
-            guard let padelID else { return }
-            path.append(.gameStartDefault(groupID: nil, padelID: padelID))
-        }
+        .navigationTitle("新しい試合")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: model.groupID) { _, _ in model.loadParticipants() }
+        .onChange(of: model.selectedCount) { _, _ in model.adjustCourtCount() }
+        .onAppear { model.isStarting = false }
+        .alert("試合を開始できません", isPresented: Binding(
+            get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } }
+        )) { Button("閉じる", role: .cancel) { model.errorMessage = nil } }
+        message: { Text(model.errorMessage ?? "") }
     }
-}
 
-final class StartGameViewModel: ObservableObject {
-    @Published var showOption = false
-    @Published var groupID: String?
-    @Published var padelID: UUID?
-
-    var cancellables = Set<AnyCancellable>()
-
-    init() {
-        $groupID
-            .sink { [weak self] groupID in
-                guard groupID != nil else { return }
-                self?.padelID = nil
-                self?.showOption = true
+    private func start() {
+        if model.choosePairs {
+            if let id = model.startNormalSession() {
+                path.append(.gameStartDefault(padelID: id, showGames: true))
             }
-            .store(in: &cancellables)
-    }
-}
-
-#Preview {
-    StartGameView(path: .constant([]))
-}
-
-struct StartGameViewRepresentable: UIViewControllerRepresentable {
-    @Binding var groupID: String?
-    @Binding var padelID: UUID?
-
-    func makeUIViewController(context: Context) -> UIViewController {
-        let storyboard = UIStoryboard(name: "StartGame", bundle: nil)
-        let viewController = storyboard.instantiateViewController(identifier: "StartGame") as! StartGameTableViewController
-        viewController.delegate = context.coordinator
-        return viewController
-    }
-
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) { }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
-    }
-
-    class Coordinator: NSObject, StartGameTableViewControllerDelegate {
-        var viewController: StartGameViewRepresentable
-
-        init(_ viewController: StartGameViewRepresentable) {
-            self.viewController = viewController
-        }
-
-        func callBackFromStartGameModalVC(groupID: String?, padelID: UUID?) {
-            if let groupID {
-                viewController.groupID = groupID
-            }
-            if let padelID {
-                viewController.padelID = padelID
-            }
+        } else if let session = model.startMixSession() {
+            startMix(session)
         }
     }
 }

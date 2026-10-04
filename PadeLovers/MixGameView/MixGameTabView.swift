@@ -12,7 +12,6 @@ struct MixGameTabView: View {
     @Binding var path: [HomeView.Screen]
     @StateObject var viewModel: MixGameViewModel
     @State var dismissAlert = false
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         TabView(selection: $viewModel.tab) {
@@ -40,39 +39,22 @@ struct MixGameTabView: View {
         .tint(.appSpecialRed)
         .navigationBarBackButtonHidden(true)
         .navigationTitle(viewModel.tab.title)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                switch viewModel.tab {
-                case .setting:
-                    Button(action: {
-                        path.append(.uses)
-                    }, label: {
-                        Image(systemName: "questionmark.circle")
-                    })
-                default:
-                    Spacer()
-                }
+                Button { path.append(.uses) } label: { Label("使い方", systemImage: "questionmark.circle") }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                switch viewModel.tab {
-                case .setting:
-                    Button {
-                        dismissAlert = true
-                    } label: {
-                        Image(systemName: "house")
-                            .foregroundStyle(Color(UIColor.appGray))
-                    }
-                default:
-                    Spacer()
-                }
+                Button { dismissAlert = true } label: { Label("試合を終了して戻る", systemImage: "house") }
             }
         }
-        .alert("試合データ削除", isPresented: $dismissAlert) {
+        .alert("この試合を終了しますか？", isPresented: $dismissAlert) {
+            Button("キャンセル", role: .cancel) { }
             Button("終了する", role: .destructive) {
-                dismiss()
+                path.removeAll()
             }
         } message: {
-            Text("データは保存されません。試合データを削除してホーム画面に戻ります。終了してよろしいですか？")
+            Text("「4人だけ選ぶ」の試合は保存されません。終了すると現在の組み合わせと出場回数は失われます。")
         }
         .customAlert(for: viewModel.alertObject)
         .customToast(for: viewModel.toastObject)

@@ -20,6 +20,12 @@ struct MainSettingView: View {
 struct SettingView: View {
     var body: some View {
         List {
+            Section {
+                NavigationLink(value: HomeView.Screen.uses) {
+                    Label("使い方", systemImage: "questionmark.circle")
+                }
+            }
+
             Section(header: Text("お問い合わせ")) {
                 HStack {
                     Text("アプリレビュー")

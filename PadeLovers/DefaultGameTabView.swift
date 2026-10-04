@@ -15,6 +15,15 @@ struct DefaultGameTabView: View {
     var groupID: String?
     var padelID: UUID?
 
+    init(path: Binding<[HomeView.Screen]>, groupID: String? = nil, padelID: UUID? = nil, startWithGames: Bool = false) {
+        self._path = path
+        self.groupID = groupID
+        self.padelID = padelID
+        self._selection = State(initialValue: startWithGames ? .gameData : .gameSetting)
+        // 設定タブを開く前でも、既存のUIKit画面が正しいセッションを読み込めるようにする。
+        if let padelID { UserDefaultsUtil.shared.padelID = padelID.uuidString }
+    }
+
     enum Screen {
         case gameSetting, gameData, gameResult
 
@@ -54,39 +63,22 @@ struct DefaultGameTabView: View {
         .tint(Color.appSpecialRed)
         .navigationBarBackButtonHidden(true)
         .navigationTitle(selection.title)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                switch selection {
-                case .gameSetting:
-                    Button(action: {
-                        path.append(.uses)
-                    }, label: {
-                        Image(systemName: "questionmark.circle")
-                    })
-                default:
-                    Spacer()
-                }
+                Button { path.append(.uses) } label: { Label("使い方", systemImage: "questionmark.circle") }
             }
-
             ToolbarItem(placement: .topBarTrailing) {
-                switch selection {
-                case .gameResult:
-                    Button(action: {
-                        showAlert = true
-                    }, label: {
-                        Image(systemName: "house.fill")
-                    })
-                default:
-                    Spacer()
-                }
+                Button { showAlert = true } label: { Label("試合を保存して戻る", systemImage: "house") }
             }
         }
-        .alert("試合終了", isPresented: $showAlert, actions: {
-            Button("終了する", role: .destructive) {
+        .alert("ホームに戻りますか？", isPresented: $showAlert, actions: {
+            Button("キャンセル", role: .cancel) { }
+            Button("保存して戻る") {
                 path.removeAll()
             }
         }, message: {
-            Text("ホーム画面に戻ります。データは一時保存されます。終了してよろしいですか？")
+            Text("試合は保存されます。ホームの「続きから」で再開できます。")
         })
     }
 }

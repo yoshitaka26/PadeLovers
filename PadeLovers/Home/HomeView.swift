@@ -1,116 +1,157 @@
-//
-//  HomeView.swift
-//  PadeLovers
-//
-//  Created by Yoshitaka Tanaka on 2024/01/03.
-//  Copyright © 2024 Yoshitaka. All rights reserved.
-//
-
 import SwiftUI
 
 struct HomeView: View {
     @State private var path: [Screen] = []
+    @State private var tab = HomeTab.play
+    @State private var savedSessions: [Padel] = []
+    @State private var mixSession: MixGameViewModel?
 
     enum Screen: Hashable {
-        case gameSetting, gameRecord, gameStart, randomNumber, uses, mainSetting
-        case gameStartDefault(groupID: String? = nil, padelID: UUID? = nil)
+        case gameSetting, gameRecord, gameStart, randomNumber, uses, mainSetting, savedSessions, preparedMix
+        case gameStartDefault(groupID: String? = nil, padelID: UUID? = nil, showGames: Bool = false)
         case gameStartMix(groupID: String)
     }
 
-    var buttonSize: CGFloat {
-        guard let window = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
-            return 140
-        }
-        return window.screen.bounds.width / 3
+    private enum HomeTab: String {
+        case play = "試合", members = "メンバー", records = "記録"
     }
 
     var body: some View {
         NavigationStack(path: $path) {
-            VStack(spacing: 20) {
-                HStack(spacing: 20) {
-                    NavigationLink(value: Screen.gameSetting) {
-                        MenuButtonImage(
-                            image: "btn_game_setting",
-                            size: buttonSize
-                        )
-                    }
-                    NavigationLink(value: Screen.gameRecord) {
-                        MenuButtonImage(
-                            image: "btn_game_record",
-                            size: buttonSize
-                        )
-                    }
-                }
-                HStack(spacing: 20) {
-                    NavigationLink(value: Screen.gameStart) {
-                        MenuButtonImage(
-                            image: "btn_game_start",
-                            size: buttonSize
-                        )
-                    }
-                    NavigationLink(value: Screen.randomNumber) {
-                        MenuButtonImage(
-                            image: "btn_randomNumber_table",
-                            size: buttonSize
-                        )
-                    }
-                }
-                HStack(spacing: 20) {
-                    NavigationLink(value: Screen.uses) {
-                        MenuButtonImage(
-                            image: "btn_uses",
-                            size: buttonSize
-                        )
-                    }
+            TabView(selection: $tab) {
+                playHome
+                    .tabItem { Label("試合", systemImage: "figure.tennis") }
+                    .tag(HomeTab.play)
+                CommonDataView()
+                    .tabItem { Label("メンバー", systemImage: "person.2") }
+                    .tag(HomeTab.members)
+                records
+                    .tabItem { Label("記録", systemImage: "clock") }
+                    .tag(HomeTab.records)
+            }
+            .navigationTitle(tab == .members ? "メンバー・コート" : tab.rawValue)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: Screen.mainSetting) {
-                        MenuButtonImage(
-                            image: "btn_mainSetting",
-                            size: buttonSize
-                        )
+                        Label("設定", systemImage: "gearshape")
                     }
                 }
             }
-            .padding(20)
-            .buttonStyle(.plain)
+            .onAppear(perform: reloadSessions)
+            .onChange(of: tab) { _, _ in reloadSessions() }
+            .onChange(of: path) { _, newPath in
+                if newPath.isEmpty {
+                    mixSession = nil
+                    reloadSessions()
+                }
+            }
             .navigationDestination(for: Screen.self) { screen in
                 switch screen {
-                case .gameSetting:
-                    CommonDataView()
-                case .gameRecord:
-                    PadelDataView()
                 case .gameStart:
-                    StartGameView(path: $path)
-                case let .gameStartDefault(groupID, padelID):
-                    DefaultGameTabView(path: $path, groupID: groupID, padelID: padelID)
+                    StartGameView(path: $path) { model in
+                        mixSession = model
+                        path.append(.preparedMix)
+                    }
+                case let .gameStartDefault(groupID, padelID, showGames):
+                    DefaultGameTabView(path: $path, groupID: groupID, padelID: padelID, startWithGames: showGames)
+                case .preparedMix:
+                    if let mixSession { MixGameTabView(path: $path, viewModel: mixSession) }
                 case .gameStartMix(let groupID):
                     MixGameTabView(path: $path, viewModel: MixGameViewModel(groupID: groupID))
-                case .randomNumber:
-                    RandomNumberTableView()
-                case .uses:
-                    HowToUseView()
-                case .mainSetting:
-                    MainSettingView()
+                case .gameSetting: CommonDataView().navigationTitle("メンバー・コート")
+                case .gameRecord: PadelDataView().navigationTitle("記録")
+                case .randomNumber: RandomNumberTableView().navigationTitle("乱数表")
+                case .uses: HowToUseView().navigationTitle("使い方")
+                case .mainSetting: MainSettingView().navigationTitle("設定")
+                case .savedSessions: sessionList
                 }
             }
         }
-        .tint(Color.appNavBarButtonColor)
+        .tint(.appSpecialRed)
     }
 
-    private struct MenuButtonImage: View {
-        var image: String
-        var size: CGFloat
-
-        var body: some View {
-            Image(image)
-                .resizable()
-                .frame(width: size, height: size)
-                .background(Color.white)
-                .cornerRadius(16)
-                .padding(20)
+    private var playHome: some View {
+        List {
+            if let previous = savedSessions.first, let id = previous.padelID {
+                Section("前回の試合") {
+                    NavigationLink(value: Screen.gameStartDefault(padelID: id, showGames: true)) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("続きから", systemImage: "play.circle.fill")
+                                .font(.headline)
+                            sessionDescription(previous)
+                        }
+                        .padding(.vertical, 8)
+                    }
+                    NavigationLink("保存した試合を選ぶ", value: Screen.savedSessions)
+                }
+            }
+            Section {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("集まったら、すぐに試合。")
+                        .font(.title2.bold())
+                    Text("人数だけでも、いつものメンバーでも。参加者とコートを選んで組み合わせを作れます。")
+                        .foregroundStyle(.secondary)
+                    NavigationLink(value: Screen.gameStart) {
+                        Label("新しく試合を始める", systemImage: "plus")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .padding(.vertical, 8)
+            }
+            Section("番号で手軽に") {
+                NavigationLink(value: Screen.randomNumber) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("乱数表を使う", systemImage: "tablecells")
+                            .font(.headline)
+                        Text("4〜8人の対戦表を、名前の登録なしで作成")
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 8)
+                }
+            }
         }
     }
-}
 
-#Preview {
-    HomeView()
+    @ViewBuilder private var records: some View {
+        if savedSessions.isEmpty {
+            ContentUnavailableView {
+                Label("まだ試合の記録がありません", systemImage: "clock")
+            } description: {
+                Text("「ペアまで決める」で始めた試合は、ここから振り返れます。")
+            } actions: {
+                Button("試合を始める") { tab = .play; path.append(.gameStart) }
+                    .buttonStyle(.borderedProminent)
+            }
+        } else {
+            PadelDataView()
+        }
+    }
+
+    private var sessionList: some View {
+        List {
+            ForEach(savedSessions, id: \.objectID) { session in
+                if let id = session.padelID {
+                    NavigationLink(value: Screen.gameStartDefault(padelID: id, showGames: true)) {
+                        sessionDescription(session)
+                    }
+                }
+            }
+        }
+        .navigationTitle("保存した試合")
+    }
+
+    private func sessionDescription(_ session: Padel) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let date = session.date { Text(date, format: .dateTime.year().month().day()) }
+            let games = session.games?.array as? [Game] ?? []
+            Text("終了 \(games.filter(\.isEnd).count)試合・進行中 \(games.filter { !$0.isEnd }.count)試合")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func reloadSessions() {
+        savedSessions = CoreDataManager.shared.loadAllPadelNew().filter { $0.padelID != nil }
+    }
 }

@@ -7,10 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		105AD32CCD17AF0F5E902933 /* GameSetupParticipant.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD353E3F444B3138FD5B8D6 /* GameSetupParticipant.swift */; };
+		2F03DF720829CEF28FE04EB0 /* GameSetupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C3F8F30D7DCB43590E660F /* GameSetupViewModel.swift */; };
 		4117F7E9D897F4E05FCF2983 /* Pods_PadeLoversTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1E8E00D46858BDE1A8D64873 /* Pods_PadeLoversTests.framework */; };
 		411CC6F27054773A99773C96 /* SportsPairing in Frameworks */ = {isa = PBXBuildFile; productRef = F620B4FB12EB85516CCA0C63 /* SportsPairing */; };
 		81E95CE3932DB1A2D25D9A0A /* SportsPairingIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99B4F087DD335E6876BD1116 /* SportsPairingIntegrationTests.swift */; };
 		B7C49D69804C4EA3B9AA5C13 /* Pods_PadeLovers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BBB530121C8F675D2684E078 /* Pods_PadeLovers.framework */; };
+		DAA641EBD387D7804CD58CD4 /* GameSetupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47EAEA75293DB8CE6BAB44CC /* GameSetupTests.swift */; };
 		E406DEAD2690092F00DF22F8 /* PadelData.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E406DEAC2690092E00DF22F8 /* PadelData.storyboard */; };
 		E406DEB02690094C00DF22F8 /* PadelDataTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E406DEAF2690094C00DF22F8 /* PadelDataTableViewController.swift */; };
 		E406DF472691B97600DF22F8 /* UIImageExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = E406DF462691B97600DF22F8 /* UIImageExtension.swift */; };
@@ -176,11 +179,14 @@
 
 /* Begin PBXFileReference section */
 		1E8E00D46858BDE1A8D64873 /* Pods_PadeLoversTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PadeLoversTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		47EAEA75293DB8CE6BAB44CC /* GameSetupTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameSetupTests.swift; sourceTree = "<group>"; };
 		5CB78E83C5CDDC6E62D6CAC4 /* Pods-PadeLoversTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLoversTests.debug.xcconfig"; path = "Target Support Files/Pods-PadeLoversTests/Pods-PadeLoversTests.debug.xcconfig"; sourceTree = "<group>"; };
 		621A020FB01D3566D822BC7F /* Pods-PadeLovers.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLovers.debug.xcconfig"; path = "Target Support Files/Pods-PadeLovers/Pods-PadeLovers.debug.xcconfig"; sourceTree = "<group>"; };
+		68C3F8F30D7DCB43590E660F /* GameSetupViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameSetupViewModel.swift; sourceTree = "<group>"; };
 		97C643B51F4A71C4E639DEDD /* Pods-PadeLoversTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLoversTests.release.xcconfig"; path = "Target Support Files/Pods-PadeLoversTests/Pods-PadeLoversTests.release.xcconfig"; sourceTree = "<group>"; };
 		99B4F087DD335E6876BD1116 /* SportsPairingIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SportsPairingIntegrationTests.swift; sourceTree = "<group>"; };
 		BBB530121C8F675D2684E078 /* Pods_PadeLovers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PadeLovers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDD353E3F444B3138FD5B8D6 /* GameSetupParticipant.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameSetupParticipant.swift; sourceTree = "<group>"; };
 		E406DEAC2690092E00DF22F8 /* PadelData.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = PadelData.storyboard; sourceTree = "<group>"; };
 		E406DEAF2690094C00DF22F8 /* PadelDataTableViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadelDataTableViewController.swift; sourceTree = "<group>"; };
 		E406DF462691B97600DF22F8 /* UIImageExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIImageExtension.swift; sourceTree = "<group>"; };
@@ -430,6 +436,7 @@
 			children = (
 				E4103C8F2794007100E12348 /* GamePlayerViewModelTest.swift */,
 				99B4F087DD335E6876BD1116 /* SportsPairingIntegrationTests.swift */,
+				47EAEA75293DB8CE6BAB44CC /* GameSetupTests.swift */,
 			);
 			path = PadeLoversTests;
 			sourceTree = "<group>";
@@ -797,6 +804,8 @@
 			isa = PBXGroup;
 			children = (
 				E48D89382B459D6F000A8883 /* HomeView.swift */,
+				DDD353E3F444B3138FD5B8D6 /* GameSetupParticipant.swift */,
+				68C3F8F30D7DCB43590E660F /* GameSetupViewModel.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -1110,6 +1119,7 @@
 			files = (
 				E4103C902794007100E12348 /* GamePlayerViewModelTest.swift in Sources */,
 				81E95CE3932DB1A2D25D9A0A /* SportsPairingIntegrationTests.swift in Sources */,
+				DAA641EBD387D7804CD58CD4 /* GameSetupTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1237,6 +1247,8 @@
 				E4F29F642A076DE9006BC063 /* MasterPlayerGroup+CoreDataProperties.swift in Sources */,
 				E451432F266EE5EF00BE6329 /* NSManagedObject+Extensions.swift in Sources */,
 				F197F09594C9BD4B6EB94A7E /* SportsPairingAdapter.swift in Sources */,
+				105AD32CCD17AF0F5E902933 /* GameSetupParticipant.swift in Sources */,
+				2F03DF720829CEF28FE04EB0 /* GameSetupViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
