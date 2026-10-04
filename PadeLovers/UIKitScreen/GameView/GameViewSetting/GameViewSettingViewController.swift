@@ -235,7 +235,7 @@ extension GameViewSettingViewController: UITableViewDataSource {
                 let names = pair.map { id in players.first { $0.playerID == id }?.name ?? "選手" }.joined(separator: " ＋ ")
                 let enabled = !pausedPairs.contains(CoreDataManager.fixedPairKey(pair))
                 config.text = names
-                config.secondaryText = enabled ? "固定オン・次の組み合わせで適用" : "固定オフ・登録は保持"
+                config.secondaryText = enabled ? "固定オン・2人とも候補のとき適用" : "固定オフ・登録は保持"
                 config.image = UIImage(systemName: enabled ? "lock.fill" : "lock.open")
                 config.imageProperties.tintColor = enabled ? .systemGreen : .secondaryLabel
                 let toggle = UISwitch()

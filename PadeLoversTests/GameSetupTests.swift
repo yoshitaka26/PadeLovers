@@ -424,7 +424,13 @@ final class GameSetupTests: XCTestCase {
         XCTAssertTrue(organizer.organaizeMatch(courtID: courtID))
         organizer.gameDelete(courtID: courtID)
         XCTAssertTrue(reopened.saveFixedPairs([[0, 1]], uuidString: id, pausedPairs: []))
-        XCTAssertFalse(organizer.organaizeMatch(courtID: courtID))
+        // 固定オンでも相方が休憩中なら、残る4人で試合を作れる。
+        XCTAssertTrue(organizer.organaizeMatch(courtID: courtID))
+        let partial = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        XCTAssertEqual(Set([partial.driveA, partial.backA, partial.driveB, partial.backB]), Set([0, 2, 3, 4]))
+        XCTAssertEqual(reopened.loadFixedPairs(uuidString: id), [[0, 1]])
+        XCTAssertEqual(reopened.loadPausedFixedPairs(uuidString: id), [])
+        organizer.gameDelete(courtID: courtID)
         resting.isPlaying = true
         try storage.managerObjectContext.save()
         XCTAssertTrue(organizer.organaizeMatch(courtID: courtID))

@@ -65,14 +65,12 @@ enum SportsPairingAdapter {
             throw PairingAdapterError.invalidParticipants
         }
         let availableIDs = Set(participants.map(\.id))
-        // 片方が休憩・試合中なら、その相方だけを選出しない。
-        let unavailablePairIDs = Set(fixedPairs.filter { !Set($0).isSubset(of: availableIDs) }.flatMap { $0 })
-        let eligible = participants.filter { !unavailablePairIDs.contains($0.id) }
-        guard eligible.count >= 4 else { throw PairingAdapterError.notEnoughPlayers }
+        // 2人とも今回の候補にいる組だけ固定する。相方が不在でも残る選手は出場できる。
+        guard participants.count >= 4 else { throw PairingAdapterError.notEnoughPlayers }
         let pairs = fixedPairs.filter { Set($0).isSubset(of: availableIDs) }.map {
             SportsPairing.FixedPair($0[0], $0[1])
         }
-        let players = eligible.map {
+        let players = participants.map {
             SportsPairing.Player(id: $0.id, playCount: $0.playCount,
                                  partnerCounts: $0.partnerCounts, opponentCounts: $0.opponentCounts)
         }

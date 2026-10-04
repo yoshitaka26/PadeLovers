@@ -195,7 +195,7 @@ extension GameDataTableViewController {
         guard section == 1 else { return nil }
         let footer = UITableViewHeaderFooterView(reuseIdentifier: nil)
         var configuration = UIListContentConfiguration.plainFooter()
-        configuration.text = "参加がオンで、試合に入っていない選手です。固定ペアの相方が休憩中・試合中の場合は待機が続きます。次の出場を確約する順番ではありません。"
+        configuration.text = "参加がオンで、試合に入っていない選手です。固定ペアの相方が休憩中・試合中でも出場できます。次の出場を確約する順番ではありません。"
         configuration.textProperties.numberOfLines = 0
         footer.contentConfiguration = configuration
         return footer

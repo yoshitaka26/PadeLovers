@@ -429,7 +429,7 @@ extension CoreDataManager: CoreDataManagerable {
                         return 0
                     }
             } else {
-                // 休憩しても固定ペアは解除しない。相方も生成候補から除外する。
+                // 休憩してもペア登録は保持する。生成時には相方だけでも出場できる。
                 if player.counts > 0 {
                     return -2
                 }

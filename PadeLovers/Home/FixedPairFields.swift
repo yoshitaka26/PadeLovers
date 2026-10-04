@@ -70,7 +70,7 @@ struct FixedPairFields: View {
         } header: {
             Text("固定ペア・\(pairs.count)組")
         } footer: {
-            Text((allowsPause ? "一時停止は再開するまで続きます。保存すると次の組み合わせから反映され、進行中の試合は変わりません。\n" : "") + "同じ人を複数のペアには登録できません。最大\(min(10, players.count / 2))組です。有効な固定ペアは、片方が休憩中・試合中なら相方も待機します。変更は次に作る組み合わせから反映されます。")
+            Text((allowsPause ? "一時停止は再開するまで続きます。保存すると次の組み合わせから反映され、進行中の試合は変わりません。\n" : "") + "同じ人を複数のペアには登録できません。最大\(min(10, players.count / 2))組です。固定は2人とも組み合わせ候補にいる場合だけ適用します。片方が休憩中・試合中でも、もう片方は単独で出場できます。変更は次に作る組み合わせから反映されます。")
         }
         .onChange(of: first) { _, value in if second == value { second = -1 } }
         .onChange(of: available.map(\.id)) { _, ids in

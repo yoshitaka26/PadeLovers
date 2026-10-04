@@ -21,8 +21,14 @@ final class SportsPairingIntegrationTests: XCTestCase {
                 XCTAssertTrue(Set(pair).isSubset(of: Set(match.teamA)) || Set(pair).isSubset(of: Set(match.teamB)))
             }
         }
-        let match = try SportsPairingAdapter.makeMatch(participants: Array(participants.dropFirst()), fixedPairs: [[0, 1]])
-        XCTAssertFalse(match.ids.contains(1))
+        // 相方0が不在でも、候補4人で試合を成立させる。他の完全なペアは維持する。
+        let available = Array(participants[1...4])
+        let match = try SportsPairingAdapter.makeMatch(participants: available, fixedPairs: [[0, 1], [2, 3]])
+        XCTAssertEqual(Set(match.ids), Set([1, 2, 3, 4]))
+        XCTAssertTrue(Set([2, 3]).isSubset(of: Set(match.teamA)) || Set([2, 3]).isSubset(of: Set(match.teamB)))
+        // 2人とも候補へ戻ると固定が再び適用される。
+        let restored = try SportsPairingAdapter.makeMatch(participants: Array(participants.prefix(4)), fixedPairs: [[0, 1]])
+        XCTAssertTrue(Set([0, 1]).isSubset(of: Set(restored.teamA)) || Set([0, 1]).isSubset(of: Set(restored.teamB)))
         XCTAssertThrowsError(try SportsPairingAdapter.makeMatch(participants: Array(participants.prefix(3))))
     }
 

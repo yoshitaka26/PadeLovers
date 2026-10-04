@@ -27,7 +27,7 @@ struct SessionFixedPairsView: View {
                                         .foregroundStyle(.secondary)
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(pair.map { name($0) }.joined(separator: " ＋ ")).foregroundStyle(.primary)
-                                        Text(enabled ? "固定オン" : "固定オフ・登録は保持").font(.subheadline).foregroundStyle(.secondary)
+                                        Text(enabled ? "固定オン・2人とも候補のとき適用" : "固定オフ・登録は保持").font(.subheadline).foregroundStyle(.secondary)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
