@@ -51,6 +51,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         updateActionLayout()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: MatchResultsViewController, _: UITraitCollection) in
             controller.updateActionLayout()
+            controller.table.reloadData()
         }
         actions.distribution = .fillEqually
         [mode, summary, filter, actions].forEach { controls.addArrangedSubview($0) }
@@ -103,6 +104,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         let recorded = games.filter { MatchResultSummary.outcome($0, storage: storage) != nil }.count
         summary.text = "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)"
         filter.isHidden = mode.selectedSegmentIndex != 0
+        batchButton.isHidden = mode.selectedSegmentIndex != 0 || recorded == games.count
         batchButton.isEnabled = recorded < games.count
         shareButton.isEnabled = !games.isEmpty
         if mode.selectedSegmentIndex == 0 && shownGames.isEmpty {
@@ -119,54 +121,115 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     }
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { mode.selectedSegmentIndex == 0 ? shownGames.count : players.count }
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
-        var config = cell.defaultContentConfiguration()
-        config.textProperties.numberOfLines = 0
-        config.secondaryTextProperties.numberOfLines = 0
-        config.directionalLayoutMargins.top = 16
-        config.directionalLayoutMargins.bottom = 16
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        cell.accessoryType = .disclosureIndicator
+        let content = UIStackView()
+        content.axis = .vertical
+        content.spacing = 12
+        var spoken: [String] = []
         if mode.selectedSegmentIndex == 0 {
             let game = shownGames[indexPath.row]
             let sets = MatchResultSummary.sets(game.score)
             let quick = storage.quickResult(for: game)
+            let outcome = MatchResultSummary.outcome(game, storage: storage)
             let number = games.count - (games.firstIndex(of: game) ?? 0)
-            let a = MatchResultSummary.teamNames(game: game, players: players, teamA: true)
-            let b = MatchResultSummary.teamNames(game: game, players: players, teamA: false)
-            config.text = "第\(number)試合\n\(a)\n対 \(b)"
-            if let quick {
-                config.secondaryText = quick.displayText
-
-                config.image = UIImage(systemName: "checkmark.circle")
-            } else if sets.isEmpty {
-                config.secondaryText = "結果未入力・タップして記録"
-                config.image = UIImage(systemName: "square.and.pencil")
-            } else {
+            let time = storage.recordedPlayTime(game).map { "記録時間 \($0)分" } ?? "時間未記録"
+            content.addArrangedSubview(resultLabel("第\(number)試合  ·  \(time)", style: .subheadline, color: .secondaryLabel))
+            spoken.append("第\(number)試合、\(time)")
+            for teamA in [true, false] {
+                let name = MatchResultSummary.teamNames(game: game, players: players, teamA: teamA)
                 let wins = MatchResultSummary.wins(sets)
-                config.secondaryText = "セット \(wins.a) − \(wins.b)\n" + sets.map { "\($0[0]) − \($0[1])" }.joined(separator: " ／ ")
-
-                config.image = UIImage(systemName: "checkmark.circle")
+                let score: String
+                if let quick, quick.kind == .games { score = String(teamA ? quick.a : quick.b) }
+                else if quick == nil && !sets.isEmpty { score = String(teamA ? wins.a : wins.b) }
+                else if let outcome { score = outcome == 0 ? "引分" : (outcome == (teamA ? 1 : -1) ? "勝ち" : "負け") }
+                else { score = "—" }
+                let names = UIStackView(arrangedSubviews: [
+                    resultLabel(teamA ? "チームA" : "チームB", style: .caption1, color: .secondaryLabel),
+                    resultLabel(name, style: .headline)
+                ])
+                names.axis = .vertical
+                names.spacing = 4
+                let value = resultLabel(score, style: .title2)
+                value.setContentHuggingPriority(.required, for: .horizontal)
+                value.setContentCompressionResistancePriority(.required, for: .horizontal)
+                let row = UIStackView(arrangedSubviews: [names, value])
+                row.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+                row.alignment = row.axis == .vertical ? .leading : .center
+                row.spacing = 12
+                content.addArrangedSubview(row)
+                spoken.append("\(teamA ? "チームA" : "チームB")、\(name)、\(score)")
             }
-            if let time = storage.recordedPlayTime(game) { config.secondaryText? += "\n記録時間 \(time)分" }
-            cell.accessoryType = .disclosureIndicator
-            cell.accessibilityTraits = .button
-            cell.accessibilityHint = sets.isEmpty && quick == nil ? "結果を入力" : "結果を修正"
+            let detail: String
+            if outcome == nil { detail = "結果を記録" }
+            else if quick?.kind == .games { detail = "ゲーム数" + (outcome == 0 ? " · 引き分け" : "") }
+            else if quick == nil {
+                detail = "獲得セット数  ·  " + sets.map { "\($0[0])–\($0[1])" }.joined(separator: " / ")
+            } else { detail = "勝敗のみ" }
+            content.addArrangedSubview(resultLabel(detail, style: .subheadline, color: outcome == nil ? .tintColor : .secondaryLabel))
+            spoken.append(detail)
+            cell.accessibilityHint = outcome == nil ? "結果を入力" : "結果を修正"
         } else {
             let standing = standings[indexPath.row]
             let player = standing.player
             let matches = games.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) }
             let rank = standing.rank.map { "\($0)位" } ?? "順位なし"
-            config.text = "\(rank)　\(player.name ?? "選手")"
-            let correction = Int(player.counts) - matches.count
-            let appearances = "終了した試合：\(matches.count)試合" + (correction != 0 ? "\n組み合わせ用の出場回数：\(player.counts)回（補正込み）" : "")
-            config.secondaryText = appearances + "\n" + MatchResultSummary.playTimeSummary(matches, storage: storage)
-                + "\n成績：\(standing.wins)勝 \(standing.losses)敗 \(standing.draws)分\n結果未入力：\(standing.missing)試合"
-            cell.accessoryType = .disclosureIndicator
-            cell.accessibilityTraits = .button
+            let heading = "\(rank)  \(player.name ?? "選手")"
+            content.addArrangedSubview(resultLabel(heading, style: .headline))
+            let stats = UIStackView(arrangedSubviews: [
+                resultMetric("\(standing.wins)", caption: "勝利"),
+                resultMetric("\(standing.losses)", caption: "敗戦"),
+                resultMetric("\(standing.draws)", caption: "引き分け")
+            ])
+            stats.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+            stats.spacing = 12
+            stats.distribution = .fillEqually
+            content.addArrangedSubview(stats)
+            let time = MatchResultSummary.playTimeSummary(matches, storage: storage).replacingOccurrences(of: "合計プレイ時間：", with: "プレイ時間 ")
+            let activity = "終了 \(matches.count)試合  ·  \(time)"
+            content.addArrangedSubview(resultLabel(activity, style: .subheadline, color: .secondaryLabel))
+            spoken = [heading, "\(standing.wins)勝、\(standing.losses)敗、\(standing.draws)引き分け", activity]
+            if standing.missing > 0 {
+                let missing = "結果未入力 \(standing.missing)試合"
+                content.addArrangedSubview(resultLabel(missing, style: .subheadline, color: .secondaryLabel))
+                spoken.append(missing)
+            }
+            let adjustment = "組み合わせ用 \(player.counts)回  ·  補正・履歴"
+            content.addArrangedSubview(resultLabel(adjustment, style: .subheadline, color: .tintColor))
+            spoken.append(adjustment)
             cell.accessibilityHint = "出場回数の補正と変更履歴"
         }
-        cell.contentConfiguration = config
+        content.translatesAutoresizingMaskIntoConstraints = false
+        cell.contentView.addSubview(content)
+        NSLayoutConstraint.activate([
+            content.leadingAnchor.constraint(equalTo: cell.contentView.layoutMarginsGuide.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: cell.contentView.layoutMarginsGuide.trailingAnchor),
+            content.topAnchor.constraint(equalTo: cell.contentView.topAnchor, constant: 20),
+            content.bottomAnchor.constraint(equalTo: cell.contentView.bottomAnchor, constant: -20)
+        ])
+        cell.isAccessibilityElement = true
+        cell.accessibilityTraits = .button
+        cell.accessibilityLabel = spoken.joined(separator: "、")
         return cell
     }
+
+    private func resultLabel(_ text: String, style: UIFont.TextStyle, color: UIColor = .label) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.font = .preferredFont(forTextStyle: style)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = color
+        label.numberOfLines = 0
+        return label
+    }
+
+    private func resultMetric(_ value: String, caption: String) -> UIView {
+        let stack = UIStackView(arrangedSubviews: [resultLabel(value, style: .title2), resultLabel(caption, style: .caption1, color: .secondaryLabel)])
+        stack.axis = .vertical
+        stack.spacing = 2
+        return stack
+    }
+
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         mode.selectedSegmentIndex == 1 ? "勝利数が多い順、同数は同順位です（1位・1位・3位）。記録のない選手には順位を付けません。出場数が異なる場合も勝利数で比較します。\nこのセッションの終了試合を集計しています。プレイ時間は組み合わせ作成から終了までの記録時間（分単位）の合計です。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。進行中の試合と時間未記録の試合は合計に含みません。勝敗だけ・ゲーム数・セット別の記録を共通で集計します。" : nil
     }
