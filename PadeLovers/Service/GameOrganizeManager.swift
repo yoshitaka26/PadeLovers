@@ -212,15 +212,7 @@ final class GameOrganizeManager {
             participants: players.map { PairingParticipant(id: $0.playerID, playCount: Int($0.counts)) },
             completedMatches: history
         )
-        var pairs: [[Int16]] = []
-        for type in [PairingType.pairingA, .pairingB] {
-            let isOn = type == .pairingA ? padel.pairingA?.isOn : padel.pairingB?.isOn
-            if isOn == true {
-                guard let pair = coreDataManager.loadPairedPlayers(uuidString: padelID, pairingType: type),
-                      pair.count == 2 else { return nil }
-                pairs.append(pair.map(\.playerID))
-            }
-        }
+        guard let pairs = coreDataManager.loadFixedPairs(uuidString: padelID) else { return nil }
         guard let result = try? SportsPairingAdapter.makeMatch(participants: participants, fixedPairs: pairs),
               result.teamA.count == 2, result.teamB.count == 2 else { return nil }
         return (result, players)

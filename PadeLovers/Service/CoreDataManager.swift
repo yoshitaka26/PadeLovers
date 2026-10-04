@@ -24,6 +24,7 @@ enum CoreDataObjectType: String {
 final class CoreDataManager {
     // swiftlint:disable force_unwrapping
     static let shared = CoreDataManager()
+    var fixedPairDefaults: UserDefaults = .standard
     
     lazy var managerObjectModel = { () -> NSManagedObjectModel in
         let modelURL = Bundle.main.url(forResource: "PadeLovers", withExtension: "momd")
@@ -131,7 +132,8 @@ extension CoreDataManager: CoreDataManagerable {
             players.forEach { managerObjectContext.delete($0 as! NSManagedObject) }
             deleteAllGames(uuidString: uuidString)
             managerObjectContext.delete(padel)
-            saveContext()
+            try managerObjectContext.save()
+            removeExtraFixedPairs(uuidString: uuidString)
             return true
         } catch {
             fatalError("loadData error")
@@ -357,19 +359,10 @@ extension CoreDataManager: CoreDataManagerable {
         }
     }
     func minPlayersCount(uuidString: String) -> Int {
-        var count = loadCourtsIsOn(uuidString: uuidString).count * 4
-        loadPairing(uuidString: uuidString).forEach { pairing in
-            switch pairing {
-            case let pairingA as PairingA:
-                count += pairingA.isOn ? 2 : 0
-            case let pairingB as PairingB:
-                count += pairingB.isOn ? 2 : 0
-            default:
-                break
-            }
-        }
-        return count
+        // 固定ペアは参加者の中から組むため、追加の待機人数を要求しない。
+        return loadCourtsIsOn(uuidString: uuidString).count * 4
     }
+
     func loadPlayerForEditingData(uuidString: String, playerID: Int) -> Player? {
         let fetchRequest = createRequest(objectType: .player)
         let uuid = NSUUID(uuidString: uuidString)
@@ -402,14 +395,7 @@ extension CoreDataManager: CoreDataManagerable {
                         return 0
                     }
             } else {
-                if let pairingA = player.pairingA, pairingA.isOn {
-                    deletePairing(uuidString: uuidString, pairingType: .pairingA)
-                    return -1
-                }
-                if let pairingB = player.pairingB, pairingB.isOn {
-                    deletePairing(uuidString: uuidString, pairingType: .pairingB)
-                    return -1
-                }
+                // 休憩しても固定ペアは解除しない。相方も生成候補から除外する。
                 if player.counts > 0 {
                     return -2
                 }

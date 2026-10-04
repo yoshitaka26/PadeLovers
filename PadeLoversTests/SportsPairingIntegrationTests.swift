@@ -117,8 +117,12 @@ final class SportsPairingIntegrationTests: XCTestCase {
         let storeURL = directory.appendingPathComponent("legacy.sqlite")
         let modelURL = try XCTUnwrap(Bundle.main.url(forResource: "PadeLovers", withExtension: "momd"))
         let model = try XCTUnwrap(NSManagedObjectModel(contentsOf: modelURL))
+        let suite = "FixedPairSQLite.\(UUID().uuidString)"
+        let extraDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { extraDefaults.removePersistentDomain(forName: suite) }
         func open() throws -> CoreDataManager {
             let manager = CoreDataManager()
+            manager.fixedPairDefaults = extraDefaults
             let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
             try coordinator.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL,
                 options: [NSMigratePersistentStoresAutomaticallyOption: false, NSInferMappingModelAutomaticallyOption: false])
@@ -156,6 +160,8 @@ final class SportsPairingIntegrationTests: XCTestCase {
         padel.pairingA?.addToPairing(players[0])
         padel.pairingA?.addToPairing(players[1])
         padel.save()
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id), [[players[0].playerID, players[1].playerID]])
+        XCTAssertNil(extraDefaults.data(forKey: "fixedPairs.extra.v1.\(id.lowercased())"))
         let organizer = GameOrganizeManager(coreDataManager: storage)
         XCTAssertTrue(organizer.organaizeMatch(courtID: 0))
         XCTAssertTrue(organizer.organaizeMatch(courtID: 1))
@@ -203,5 +209,12 @@ final class SportsPairingIntegrationTests: XCTestCase {
         XCTAssertEqual(incoming.counts, incomingCount + 1)
         XCTAssertFalse([resumedGame.driveA, resumedGame.backA, resumedGame.driveB, resumedGame.backB].contains(outgoing.playerID))
         XCTAssertTrue([resumedGame.driveA, resumedGame.backA, resumedGame.driveB, resumedGame.backB].contains(incoming.playerID))
+        let extended: [[Int16]] = [[0, 1], [2, 3], [4, 5], [6, 7]]
+        XCTAssertTrue(reopened.saveFixedPairs(extended, uuidString: id))
+        let reopenedAgain = try open()
+        opened.append(reopenedAgain)
+        XCTAssertEqual(reopenedAgain.loadFixedPairs(uuidString: id), extended)
+        XCTAssertEqual(reopenedAgain.loadGamesForResult(uuidString: id).count, 2)
+
     }
 }

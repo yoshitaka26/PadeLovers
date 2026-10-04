@@ -46,9 +46,11 @@ final class GameSetupTests: XCTestCase {
         let original = storage.loadMasterPlayers(groupID: model.groupID).map { ($0.objectID, $0.name) }
         for index in model.participants.indices { model.participants[index].isSelected = (4..<8).contains(index) }
         model.adjustCourtCount()
+        model.fixedPairs = [[4, 5]]
         let expected = Set(model.selectedParticipants.map(\.name))
         let id = try XCTUnwrap(model.startNormalSession()).uuidString
         XCTAssertEqual(model.courtCount, 1)
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id), [[0, 1]])
         XCTAssertEqual(Set(storage.loadPlayingPlayers(uuidString: id).compactMap(\.name)), expected)
         for (id, name) in original {
             let player = try XCTUnwrap(storage.managerObjectContext.object(with: id) as? MasterPlayer)
@@ -110,6 +112,101 @@ final class GameSetupTests: XCTestCase {
         model.selectAllParticipants(true)
         XCTAssertTrue(model.canStart)
         XCTAssertEqual(storage.loadMasterPlayers(groupID: model.groupID).map(\.name), names)
+    }
+
+    @MainActor
+    func testSixFixedPairsAreAppliedBeforeFirstMatchAndReloaded() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "FixedPairTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.fixedPairDefaults = defaults
+        let model = GameSetupViewModel(storage: storage)
+        model.playerCount = 12
+        model.courtCount = 3
+        model.fixedPairs = stride(from: 0, to: 12, by: 2).map { [$0, $0 + 1] }
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let pairs = try XCTUnwrap(storage.loadFixedPairs(uuidString: id))
+        XCTAssertEqual(pairs.count, 6)
+        XCTAssertEqual(storage.minPlayersCount(uuidString: id), 12)
+        let games = storage.loadOnGames(uuidString: id)
+        XCTAssertEqual(games.count, 3)
+        let teams = games.flatMap { [Set([$0.driveA, $0.backA]), Set([$0.driveB, $0.backB])] }
+        for pair in pairs { XCTAssertTrue(teams.contains(Set(pair))) }
+        let reopened = CoreDataManager()
+        reopened.managerObjectContext = storage.managerObjectContext
+        reopened.fixedPairDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        XCTAssertEqual(reopened.loadFixedPairs(uuidString: id), pairs)
+        XCTAssertFalse(reopened.saveFixedPairs([[0, 1], [1, 2]], uuidString: id))
+        XCTAssertFalse(reopened.saveFixedPairs([[0, 99]], uuidString: id))
+        XCTAssertEqual(reopened.loadFixedPairs(uuidString: id), pairs)
+        XCTAssertTrue(reopened.saveFixedPairs(Array(pairs.prefix(1)), uuidString: id))
+        XCTAssertEqual(reopened.loadFixedPairs(uuidString: id)?.count, 1)
+        XCTAssertNil(defaults.data(forKey: "fixedPairs.extra.v1.\(id.lowercased())"))
+    }
+
+    @MainActor
+    func testFourPlayersCanStartWithTwoFixedPairs() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        model.playerCount = 4
+        model.courtCount = 1
+        model.fixedPairs = [[0, 1], [2, 3]]
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        XCTAssertEqual(storage.minPlayersCount(uuidString: id), 4)
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        XCTAssertEqual(Set([game.driveA, game.backA]).count, 2)
+        XCTAssertTrue([Set<Int16>([0, 1]), Set<Int16>([2, 3])].contains(Set([game.driveA, game.backA])))
+        let pair = try XCTUnwrap(storage.loadFixedPairs(uuidString: id)?.first)
+        _ = storage.updateIsPlaying(uuidString: id, playerID: Int(pair[0]), isOn: false)
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id)?.count, 2)
+    }
+
+    @MainActor
+    func testParticipantChangesRemoveOnlyAffectedDraftPairs() throws {
+        let model = GameSetupViewModel(storage: try storage())
+        model.fixedPairs = [[0, 1], [6, 7]]
+        model.playerCount = 6
+        model.adjustCourtCount()
+        XCTAssertEqual(model.fixedPairs, [[0, 1]])
+        model.fixedPairs = [[0, 1], [1, 2]]
+        XCTAssertFalse(model.canStart)
+    }
+
+    @MainActor
+    func testExtraPairCleanupAndCorruptSettingsFailClosed() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "FixedPairTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.fixedPairDefaults = defaults
+        let model = GameSetupViewModel(storage: storage)
+        model.fixedPairs = [[0, 1], [2, 3], [4, 5]]
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let key = "fixedPairs.extra.v1.\(id.lowercased())"
+        XCTAssertNotNil(defaults.data(forKey: key))
+        defaults.set(Data("invalid".utf8), forKey: key)
+        XCTAssertNil(storage.loadFixedPairs(uuidString: id))
+        XCTAssertTrue(storage.deletePadel(uuidString: id))
+        XCTAssertNil(defaults.data(forKey: key))
+    }
+
+    func testTenPairsAreValidAndUnavailablePartnerWaits() throws {
+        let pairs: [[Int16]] = stride(from: 0, to: 20, by: 2).map { [Int16($0), Int16($0 + 1)] }
+        XCTAssertTrue(CoreDataManager.validFixedPairs(pairs, playerIDs: Set(0..<21)))
+        let participants = (1..<20).map { PairingParticipant(id: Int16($0), playCount: 0) }
+        for _ in 0..<10 {
+            let match = try SportsPairingAdapter.makeMatch(participants: participants, fixedPairs: pairs)
+            XCTAssertFalse(match.ids.contains(1))
+            XCTAssertTrue(pairs.contains { Set($0) == Set(match.teamA) })
+            XCTAssertTrue(pairs.contains { Set($0) == Set(match.teamB) })
+        }
     }
 
 }

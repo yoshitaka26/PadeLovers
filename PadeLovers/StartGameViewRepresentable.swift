@@ -59,9 +59,10 @@ struct StartGameView: View {
                 Text("組み合わせ方法")
             } footer: {
                 Text(model.choosePairs
-                     ? "2対2のペアを決めます。試合は保存され、あとから再開できます。固定ペアは開始後の試合設定から指定できます。"
+                     ? "2対2のペアを決めます。試合は保存され、あとから再開できます。固定ペアはこの画面で指定できます。"
                      : "同じコートに入る4人を選びます。ペアはその場で自由に決められます。このモードの試合は保存されません。")
             }
+            if model.choosePairs { FixedPairFields(players: model.selectedParticipants, pairs: $model.fixedPairs) }
             Section {
                 LabeledContent("今回の参加", value: "\(model.selectedCount)人・\(model.courtCount)面")
                 Button(action: start) {
@@ -78,6 +79,8 @@ struct StartGameView: View {
         }
         .navigationTitle("新しい試合")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: model.useRoster) { _, _ in model.fixedPairs = []; model.adjustCourtCount() }
+        .onChange(of: model.selectedParticipants.map(\.id)) { _, _ in model.adjustCourtCount() }
         .onChange(of: model.groupID) { _, _ in model.loadParticipants() }
         .onChange(of: model.selectedCount) { _, _ in model.adjustCourtCount() }
         .onAppear { model.isStarting = false }

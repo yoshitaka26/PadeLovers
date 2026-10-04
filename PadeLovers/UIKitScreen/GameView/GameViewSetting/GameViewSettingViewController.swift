@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import SwiftUI
 import RxSwift
 import RxCocoa
 
@@ -31,6 +32,14 @@ final class GameViewSettingViewController: UIViewController {
                 })
                 .disposed(by: disposeBag)
 
+            tableView.rx.itemSelected.subscribe(onNext: { [weak self] indexPath in
+                guard let self else { return }
+                self.tableView.deselectRow(at: indexPath, animated: true)
+                if GameViewSettingSection(rawValue: indexPath.section) == .pairingSection {
+                    self.openFixedPairs()
+                }
+            }).disposed(by: disposeBag)
+
             let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(cellLongPressed))
             longPressRecognizer.delegate = self
             longPressRecognizer.minimumPressDuration = 1.5
@@ -54,6 +63,11 @@ final class GameViewSettingViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         setup()
+    }
+
+    private func openFixedPairs() {
+        guard let id = UserDefaultsUtil.shared.padelID else { return }
+        present(UIHostingController(rootView: SessionFixedPairsView(sessionID: id)), animated: true)
     }
 
     private func setup() {
@@ -138,7 +152,7 @@ extension GameViewSettingViewController: UITableViewDataSource {
         case .courtSection:
             return viewModel.courtList.value.count
         case .pairingSection:
-            return viewModel.pairingList.value.count
+            return 1
         case .playerSection:
             return viewModel.playerList.value.count + 1
         default:
@@ -157,8 +171,21 @@ extension GameViewSettingViewController: UITableViewDataSource {
             cell.render(delegate: self, court: viewModel.courtList.value[indexPath.row])
             return cell
         case .pairingSection:
-            let cell = tableView.dequeueReusableCell(withIdentifier: GameViewPairingTableViewCell.identifier, for: indexPath) as! GameViewPairingTableViewCell
-            cell.render(delegate: self, pairing: viewModel.pairingList.value[indexPath.row])
+            let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+            var config = cell.defaultContentConfiguration()
+            config.text = "固定ペアを設定"
+            let id = UserDefaultsUtil.shared.padelID ?? ""
+            config.secondaryText = CoreDataManager.shared.loadFixedPairs(uuidString: id).map { "\($0.count)組・次の組み合わせから反映" } ?? "設定を読み込めません"
+            cell.contentConfiguration = config
+            cell.accessoryType = .disclosureIndicator
+            let button = UIButton(type: .system)
+            button.setTitle("設定", for: .normal)
+            button.addAction(UIAction { [weak self] _ in
+                self?.openFixedPairs()
+            }, for: .touchUpInside)
+            button.frame = CGRect(x: 0, y: 0, width: 60, height: 44)
+            button.accessibilityLabel = "固定ペアを設定"
+            cell.accessoryView = button
             return cell
         case .playerSection:
             if indexPath.row == 0 {
