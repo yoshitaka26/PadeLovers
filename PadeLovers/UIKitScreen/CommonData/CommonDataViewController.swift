@@ -26,6 +26,8 @@ final class CommonDataViewController: BaseViewController {
         rxViewDidLoad.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
             self.navigationController?.isNavigationBarHidden = false
+            self.configureGroupButtons()
+            self.tableView.keyboardDismissMode = .interactive
             self.tableView.delegate = self
             self.tableView.dataSource = self
             self.tableView.register(UINib(nibName: "CourtTableViewCell", bundle: nil), forCellReuseIdentifier: "CourtCell")
@@ -38,14 +40,17 @@ final class CommonDataViewController: BaseViewController {
         }).disposed(by: disposeBag)
         rxViewWillDisappear.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
+            self.view.endEditing(true)
             self.viewModel.tabButtonSelected.onNext(.court)
         }).disposed(by: disposeBag)
         viewModel.reloadTableView.subscribe(onNext: { [weak self] _ in
             guard let self = self else { return }
+            self.updateGroupButtonSelection()
             self.tableView.reloadData()
         }).disposed(by: disposeBag)
         _ = courtButton.rx.tap.subscribe(onNext: { [weak self] _ in
             guard let self = self else { return }
+            self.view.endEditing(true)
             self.viewModel.tabButtonSelected.onNext(.court)
             self.viewModel.courtButtonColor.accept(.appRed)
             self.viewModel.group1ButtonColor.accept(.appBlue)
@@ -54,6 +59,7 @@ final class CommonDataViewController: BaseViewController {
         }).disposed(by: disposeBag)
         _ = group1Button.rx.tap.subscribe(onNext: { [weak self] _ in
             guard let self = self else { return }
+            self.view.endEditing(true)
             self.viewModel.tabButtonSelected.onNext(.group1)
             self.viewModel.courtButtonColor.accept(.appBlue)
             self.viewModel.group1ButtonColor.accept(.appRed)
@@ -62,6 +68,7 @@ final class CommonDataViewController: BaseViewController {
         }).disposed(by: disposeBag)
         _ = group2Button.rx.tap.subscribe(onNext: { [weak self] _ in
             guard let self = self else { return }
+            self.view.endEditing(true)
             self.viewModel.tabButtonSelected.onNext(.group2)
             self.viewModel.courtButtonColor.accept(.appBlue)
             self.viewModel.group1ButtonColor.accept(.appBlue)
@@ -70,6 +77,7 @@ final class CommonDataViewController: BaseViewController {
         }).disposed(by: disposeBag)
         _ = group3Button.rx.tap.subscribe(onNext: { [weak self] _ in
             guard let self = self else { return }
+            self.view.endEditing(true)
             self.viewModel.tabButtonSelected.onNext(.group3)
             self.viewModel.courtButtonColor.accept(.appBlue)
             self.viewModel.group1ButtonColor.accept(.appBlue)
@@ -94,6 +102,27 @@ final class CommonDataViewController: BaseViewController {
         }).disposed(by: disposeBag)
     }
     
+    private func configureGroupButtons() {
+        for (button, title) in zip([courtButton, group1Button, group2Button, group3Button], ["コート", "名簿1", "名簿2", "名簿3"]) {
+            button?.image = nil
+            button?.title = title
+            button?.accessibilityLabel = title
+        }
+        updateGroupButtonSelection()
+    }
+
+    private func updateGroupButtonSelection() {
+        let items: [(UIBarButtonItem?, TableType, String)] = [
+            (courtButton, .court, "コート"), (group1Button, .group1, "名簿1"),
+            (group2Button, .group2, "名簿2"), (group3Button, .group3, "名簿3")
+        ]
+        for (button, type, title) in items {
+            let selected = viewModel.tableType.value == type
+            button?.title = selected ? "✓ " + title : title
+            button?.accessibilityValue = selected ? "選択中" : ""
+        }
+    }
+
 }
 
 extension CommonDataViewController: UITableViewDelegate, UITableViewDataSource {
