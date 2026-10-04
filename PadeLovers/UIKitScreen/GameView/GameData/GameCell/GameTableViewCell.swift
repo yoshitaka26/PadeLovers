@@ -7,6 +7,10 @@ final class GameTableViewCell: UITableViewCell {
     private var courtName = ""
     var onRenameCourt: (() -> Void)?
     private let timeLabel = UILabel()
+    private let header = UIStackView()
+    private let timeBadge = UIStackView()
+    private var createdAt: Date?
+    private var hasGame = false
     private let fixedPairLabel = UILabel()
     var onSelectPlayer: ((Int16) -> Void)?
     private let emptyLabel = UILabel()
@@ -33,7 +37,24 @@ final class GameTableViewCell: UITableViewCell {
         actions.spacing = 8
         actions.addArrangedSubview(playerChangeButton)
         actions.addArrangedSubview(gameFinishButton)
-        let content = UIStackView(arrangedSubviews: [courtButton, timeLabel, teams, fixedPairLabel, emptyLabel, actions])
+        let clock = UIImageView(image: UIImage(systemName: "clock"))
+        clock.tintColor = .secondaryLabel
+        clock.setContentHuggingPriority(.required, for: .horizontal)
+        clock.isAccessibilityElement = false
+        timeBadge.addArrangedSubview(clock)
+        timeBadge.addArrangedSubview(timeLabel)
+        timeBadge.spacing = 4
+        timeBadge.alignment = .center
+        timeBadge.isLayoutMarginsRelativeArrangement = true
+        timeBadge.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8)
+        timeBadge.backgroundColor = .tertiarySystemFill
+        timeBadge.layer.cornerRadius = 8
+        timeBadge.setContentHuggingPriority(.required, for: .horizontal)
+        header.addArrangedSubview(courtButton)
+        header.addArrangedSubview(timeBadge)
+        header.spacing = 8
+        header.alignment = .center
+        let content = UIStackView(arrangedSubviews: [header, teams, fixedPairLabel, emptyLabel, actions])
         content.axis = .vertical
         content.spacing = 12
         content.translatesAutoresizingMaskIntoConstraints = false
@@ -54,6 +75,8 @@ final class GameTableViewCell: UITableViewCell {
         courtButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         courtButton.accessibilityHint = "タップしてコート名を変更"
         courtButton.addAction(UIAction { [weak self] _ in self?.onRenameCourt?() }, for: .touchUpInside)
+        timeLabel.setContentHuggingPriority(.required, for: .horizontal)
+        courtButton.setContentHuggingPriority(.defaultLow, for: .horizontal)
         timeLabel.font = .preferredFont(forTextStyle: .subheadline)
         timeLabel.textColor = .secondaryLabel
         emptyLabel.textColor = .secondaryLabel
@@ -87,6 +110,8 @@ final class GameTableViewCell: UITableViewCell {
 
     private func updateLayoutAxes() {
         let axis: NSLayoutConstraint.Axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+        header.axis = axis
+        header.alignment = axis == .vertical ? .leading : .center
         actions.axis = axis
         playerRows.forEach { $0.axis = axis }
     }
@@ -122,6 +147,9 @@ final class GameTableViewCell: UITableViewCell {
         playerChangeButton.tag = tag
         gameFinishButton.tag = tag
         let game = court.onGame
+        hasGame = game != nil
+        createdAt = game?.startAt
+        updateElapsedTime()
         teams.isHidden = game == nil
         fixedPairLabel.isHidden = true
         emptyLabel.isHidden = game != nil
@@ -131,7 +159,6 @@ final class GameTableViewCell: UITableViewCell {
         gameFinishButton.accessibilityLabel = "\(courtName)：\(game == nil ? "組み合わせを作る" : "試合終了")"
         playerChangeButton.accessibilityLabel = "\(courtName)：交代・組み直し"
         guard let game else {
-            timeLabel.text = "待機中"
             return
         }
         teams.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -155,9 +182,6 @@ final class GameTableViewCell: UITableViewCell {
                 let button = UIButton(type: .system)
                 button.configuration = .tinted()
                 button.configuration?.title = player.name ?? "選手"
-                button.configuration?.image = UIImage(systemName: "arrow.left.arrow.right")
-                button.configuration?.imagePadding = 6
-                button.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .caption1)
                 button.configuration?.baseForegroundColor = .label
                 button.configuration?.baseBackgroundColor = .tertiarySystemFill
                 button.configuration?.titleLineBreakMode = .byWordWrapping
@@ -168,10 +192,23 @@ final class GameTableViewCell: UITableViewCell {
             }
             teams.addArrangedSubview(row)
         }
-        if let date = game.startAt {
-            timeLabel.text = "試合中・\(date.formatted(date: .omitted, time: .shortened))開始"
-        } else {
-            timeLabel.text = "試合中"
+    }
+
+    func updateElapsedTime(now: Date = Date()) {
+        let text = hasGame ? Self.elapsedText(since: createdAt, now: now) : "待機中"
+        if timeLabel.text != text {
+            timeLabel.text = text
+            timeLabel.accessibilityLabel = hasGame ? "組み合わせ作成から：\(text)" : text
         }
+    }
+
+    static func elapsedText(since date: Date?, now: Date) -> String {
+        guard let date else { return "作成時刻不明" }
+        let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
+        if minutes == 0 { return "組み合わせ直後" }
+        if minutes < 60 { return "\(minutes)分経過" }
+        let hours = minutes / 60
+        let remainder = minutes % 60
+        return remainder == 0 ? "\(hours)時間経過" : "\(hours)時間\(remainder)分経過"
     }
 }

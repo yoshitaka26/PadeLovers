@@ -4,6 +4,15 @@ import CoreData
 
 final class GameSetupTests: XCTestCase {
     @MainActor
+    func testElapsedMatchLabelsAtMinuteAndHourBoundaries() {
+        let start = Date(timeIntervalSince1970: 1000)
+        for (seconds, expected) in [(-60.0, "組み合わせ直後"), (0, "組み合わせ直後"), (59, "組み合わせ直後"), (60, "1分経過"), (3599, "59分経過"), (3600, "1時間経過"), (3900, "1時間5分経過")] {
+            XCTAssertEqual(GameTableViewCell.elapsedText(since: start, now: start.addingTimeInterval(seconds)), expected)
+        }
+        XCTAssertEqual(GameTableViewCell.elapsedText(since: nil, now: start), "作成時刻不明")
+    }
+
+    @MainActor
     private func storage() throws -> CoreDataManager {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PadeLovers", withExtension: "momd"))
         let model = try XCTUnwrap(NSManagedObjectModel(contentsOf: url))
