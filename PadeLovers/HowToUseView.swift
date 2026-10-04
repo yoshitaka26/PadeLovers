@@ -10,17 +10,29 @@ import SwiftUI
 
 struct HowToUseView: View {
     var body: some View {
-        ZStack(alignment: .top) {
-            WebView(
-                urlString: "https://therapeutic-houseboat-0eb.notion.site/0c619679f98f41ce96ff523b2439d126?pvs=4"
-            )
-            Text("PadeLovers")
-                .font(.title)
-                .bold()
-                .foregroundStyle(Color.appSpecialRed)
-            .frame(height: 50)
-            .frame(maxWidth: .infinity)
-            .background(Color(UIColor.systemBackground))
+        List {
+            Section("試合を始める") {
+                Text("「新しく試合を始める」から人数または名簿、コート数を選びます。")
+                Text("「ペアまで決める」は保存して再開できます。「4人だけ選ぶ」は保存されません。")
+            }
+            Section("交代と固定ペア") {
+                Text("試合画面の選手名から、名前の変更や入れ替えができます。待機中の選手はコート一覧の下で確認できます。")
+                Text("固定ペアは試合設定から登録・一時停止できます。変更は次の組み合わせから反映され、進行中の試合は変わりません。")
+            }
+            Section("終了と次の試合") {
+                Text("試合終了で出場回数と履歴に加算します。実施しなかった試合は「交代・組み直し」から取り消します。")
+                Text("終了後に「次の組み合わせ」を選ぶと、空いているコートに試合を作ります。")
+            }
+            Section("結果は後からでも") {
+                Text("「試合終了時に結果を入力」は、終了時に入力画面を開く設定です。オフでも試合結果から後で入力できます。")
+                Text("勝敗だけ・ゲーム数・セット別から選んで記録します。入力済みの試合もタップして修正できます。")
+                Text("「未入力をまとめて記録」で順に入力できます。途中で閉じても保存済みの結果は残ります。")
+            }
+            Section("順位・時間・共有") {
+                Text("順位は勝利数順で、同じ勝利数なら同順位です。未入力は勝敗に含めず、記録のない選手には順位を付けません。")
+                Text("プレイ時間は組み合わせ作成から終了までの記録時間です。途中交代した場合は、終了時の選手に試合全体の時間を計上します。過去に時間が残っていない試合は集計に含みません。")
+                Text("「結果を共有」で順位・勝敗・試合数を確認し、共有先を選べます。")
+            }
         }
     }
 }

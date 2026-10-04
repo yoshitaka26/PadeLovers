@@ -127,7 +127,7 @@ final class ScoreEntryViewController: UITableViewController {
             let stepper = UIStepper()
             stepper.maximumValue = 99
             stepper.value = Double(field.text ?? "") ?? 0
-            stepper.accessibilityLabel = "第\(set + 1)セット・\(label.text ?? "")のスコアを増減"
+            stepper.accessibilityLabel = isGameCount ? "\(label.text ?? "")のゲーム数を増減" : "第\(set + 1)セット・\(label.text ?? "")のスコアを増減"
             field.addAction(UIAction { [weak self, weak field, weak stepper] _ in
                 guard let self, let field, self.drafts.indices.contains(set) else { return }
                 if isGameCount { self.gameCounts[team] = field.text ?? "" }

@@ -28,6 +28,10 @@
                     </switch>
                 </subviews>
                 <constraints>
+                    <constraint firstItem="QhA-eS-BV9" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" constant="12" id="result-label-top"/>
+                    <constraint firstAttribute="bottom" secondItem="QhA-eS-BV9" secondAttribute="bottom" constant="12" id="result-label-bottom"/>
+                    <constraint firstItem="bQ8-qd-87N" firstAttribute="top" relation="greaterThanOrEqual" secondItem="H2p-sc-9uM" secondAttribute="top" constant="8" id="result-switch-top"/>
+                    <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="bQ8-qd-87N" secondAttribute="bottom" constant="8" id="result-switch-bottom"/>
                     <constraint firstItem="QhA-eS-BV9" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="20" id="AfJ-Mh-lJd"/>
                     <constraint firstAttribute="trailing" secondItem="bQ8-qd-87N" secondAttribute="trailing" constant="20" id="UST-vZ-Ywk"/>
                     <constraint firstItem="bQ8-qd-87N" firstAttribute="leading" secondItem="QhA-eS-BV9" secondAttribute="trailing" constant="10" id="iY5-Yz-6vb"/>

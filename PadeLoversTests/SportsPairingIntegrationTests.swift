@@ -123,6 +123,7 @@ final class SportsPairingIntegrationTests: XCTestCase {
         func open() throws -> CoreDataManager {
             let manager = CoreDataManager()
             manager.fixedPairDefaults = extraDefaults
+            manager.resultDefaults = extraDefaults
             let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
             try coordinator.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL,
                 options: [NSMigratePersistentStoresAutomaticallyOption: false, NSInferMappingModelAutomaticallyOption: false])
@@ -192,10 +193,33 @@ final class SportsPairingIntegrationTests: XCTestCase {
         let finished = try XCTUnwrap(storage.loadGamesForResult(uuidString: id).first)
         XCTAssertEqual(finished.players?.count ?? 0, 0)
         let snapshot = [finished.driveA, finished.backA, finished.driveB, finished.backB]
+        // 旧形式のScoreと補正回数を持つ保存データを、移行無効のまま再読込する。
+        let oldScore = storage.createNewObject(objectType: .score) as! Score
+        oldScore.padelID = padel.padelID
+        oldScore.score1A = 6; oldScore.score1B = 4
+        oldScore.totalA = 1; oldScore.playTime = "∞"
+        finished.score = oldScore
+        players[0].name = "既存の長い選手名・保存互換性の確認"
+        players[0].counts += 7
+        padel.pairingB?.isOn = true
+        padel.pairingB?.addToPairing(players[2])
+        padel.pairingB?.addToPairing(players[3])
+        try storage.managerObjectContext.save()
+        let oldCounts = players.map(\.counts)
+        let oldNames = players.map(\.name)
+        let oldPairs = storage.loadFixedPairs(uuidString: id)
         let reopened = try open()
         opened.append(reopened)
         let restored = try XCTUnwrap(reopened.loadGamesForResult(uuidString: id).first)
         XCTAssertEqual([restored.driveA, restored.backA, restored.driveB, restored.backB], snapshot)
+        XCTAssertEqual(reopened.loadAllPlayers(uuidString: id).map(\.counts), oldCounts)
+        XCTAssertEqual(reopened.loadAllPlayers(uuidString: id).map(\.name), oldNames)
+        XCTAssertEqual(reopened.loadFixedPairs(uuidString: id), oldPairs)
+        XCTAssertEqual(restored.score?.playTime, "∞")
+        XCTAssertEqual(MatchResultSummary.sets(restored.score), [[6, 4]])
+        XCTAssertEqual(MatchResultSummary.outcome(restored, storage: reopened), 1)
+        XCTAssertFalse(reopened.managerObjectContext.hasChanges)
+        XCTAssertNil(extraDefaults.data(forKey: "fixedPairs.extra.v1.\(id.lowercased())"))
         let resumedOrganizer = GameOrganizeManager(coreDataManager: reopened)
         XCTAssertTrue(resumedOrganizer.organaizeMatch(courtID: 0))
         let resumedGame = try XCTUnwrap(reopened.loadOnGames(uuidString: id).first)

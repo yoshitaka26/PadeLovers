@@ -5,6 +5,26 @@ import UIKit
 
 final class GameSetupTests: XCTestCase {
     @MainActor
+    func testResultSettingFitsLargeTextOnSmallScreen() throws {
+        let cell = try XCTUnwrap(GameViewGameResultTableViewCell.nib().instantiate(withOwner: nil).first as? GameViewGameResultTableViewCell)
+        cell.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        let label = try XCTUnwrap(cell.contentView.subviews.compactMap { $0 as? UILabel }.first)
+        // ウィンドウ外では環境の標準サイズへ戻るため、制約の検証には大きい文字を直接適用する。
+        label.adjustsFontForContentSizeCategory = false
+        label.font = .systemFont(ofSize: 53)
+        let size = cell.contentView.systemLayoutSizeFitting(CGSize(width: 320, height: 0), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+        cell.frame = CGRect(x: 0, y: 0, width: 320, height: size.height)
+        cell.setNeedsLayout()
+        cell.layoutIfNeeded()
+        let toggle = try XCTUnwrap(cell.contentView.subviews.compactMap { $0 as? UISwitch }.first)
+        XCTAssertGreaterThan(size.height, 80)
+        XCTAssertGreaterThanOrEqual(label.frame.minY, 0)
+        XCTAssertLessThanOrEqual(label.frame.maxY, cell.contentView.bounds.height + 1)
+        XCTAssertLessThanOrEqual(toggle.frame.maxX, cell.contentView.bounds.width)
+        XCTAssertLessThanOrEqual(toggle.frame.maxY, cell.contentView.bounds.height + 1)
+    }
+
+    @MainActor
     func testEndTimeSurvivesSkippedResultsAndLaterRecording() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }
@@ -156,19 +176,26 @@ final class GameSetupTests: XCTestCase {
         for (name, controller) in [("results", results as UIViewController), ("score-entry", editor as UIViewController)] {
             let navigation = UINavigationController(rootViewController: controller)
             navigation.loadViewIfNeeded()
-            navigation.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
-            navigation.beginAppearanceTransition(true, animated: false)
-            navigation.endAppearanceTransition()
-            navigation.view.setNeedsLayout()
-            navigation.view.layoutIfNeeded()
-            controller.view.layoutIfNeeded()
-            let image = UIGraphicsImageRenderer(bounds: navigation.view.bounds).image { context in
-                navigation.view.layer.render(in: context.cgContext)
+            for (suffix, width, height, category) in [
+                ("phone", 390.0, 844.0, UIContentSizeCategory.large),
+                ("large-text", 320.0, 568.0, UIContentSizeCategory.accessibilityExtraExtraExtraLarge),
+                ("ipad", 1024.0, 768.0, UIContentSizeCategory.large)
+            ] {
+                navigation.view.frame = CGRect(x: 0, y: 0, width: width, height: height)
+                navigation.traitOverrides.preferredContentSizeCategory = category
+                navigation.beginAppearanceTransition(true, animated: false)
+                navigation.endAppearanceTransition()
+                navigation.view.setNeedsLayout()
+                navigation.view.layoutIfNeeded()
+                controller.view.layoutIfNeeded()
+                let image = UIGraphicsImageRenderer(bounds: navigation.view.bounds).image { context in
+                    navigation.view.layer.render(in: context.cgContext)
+                }
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("padel-\(name)-\(suffix).png")
+                try XCTUnwrap(image.pngData()).write(to: url)
+                print("RESULT_UI_SNAPSHOT \(url.path)")
+                XCTAssertEqual(controller.view.bounds.width, width)
             }
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("padel-\(name).png")
-            try XCTUnwrap(image.pngData()).write(to: url)
-            print("RESULT_UI_SNAPSHOT \(url.path)")
-            XCTAssertEqual(controller.view.bounds.width, 390)
         }
         XCTAssertEqual(editor.numberOfSections(in: editor.tableView), 4)
         XCTAssertEqual(storage.loadAllPlayers(uuidString: id).map(\.counts), counts)

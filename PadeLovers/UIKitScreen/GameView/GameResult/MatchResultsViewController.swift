@@ -10,6 +10,8 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     private let filter = UISegmentedControl(items: ["すべて", "未入力"])
     private let batchButton = UIButton(type: .system)
     private let shareButton = UIButton(type: .system)
+    private let actions = UIStackView()
+    private let controls = UIStackView()
     private var shownGames: [Game] { filter.selectedSegmentIndex == 1 ? MatchResultSummary.unrecordedGames(games, storage: storage) : games }
     private var players: [Player] = []
     private var standings: [MatchResultSummary.Standing] = []
@@ -38,32 +40,54 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         shareButton.addTarget(self, action: #selector(shareResults), for: .touchUpInside)
         for button in [batchButton, shareButton] {
             button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-            button.titleLabel?.font = .preferredFont(forTextStyle: .subheadline)
+            var configuration = UIButton.Configuration.plain()
+            configuration.title = button.title(for: .normal)
+            configuration.titleLineBreakMode = .byWordWrapping
+            button.configuration = configuration
             button.titleLabel?.adjustsFontForContentSizeCategory = true
-            button.titleLabel?.numberOfLines = 0
         }
-        let actions = UIStackView(arrangedSubviews: [batchButton, shareButton])
+        actions.addArrangedSubview(batchButton)
+        actions.addArrangedSubview(shareButton)
+        updateActionLayout()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: MatchResultsViewController, _: UITraitCollection) in
+            controller.updateActionLayout()
+        }
         actions.distribution = .fillEqually
-        let controls = UIStackView(arrangedSubviews: [mode, summary, filter, actions])
+        [mode, summary, filter, actions].forEach { controls.addArrangedSubview($0) }
         controls.axis = .vertical
         controls.spacing = 12
         controls.isLayoutMarginsRelativeArrangement = true
         controls.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 20, bottom: 4, trailing: 20)
-        let content = UIStackView(arrangedSubviews: [controls, table])
-        content.axis = .vertical
-        content.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(content)
+        // 操作部もスクロールさせ、大きい文字で結果一覧が画面外へ押し出されるのを防ぐ。
+        table.translatesAutoresizingMaskIntoConstraints = false
+        table.tableHeaderView = controls
+        view.addSubview(table)
         NSLayoutConstraint.activate([
-            content.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            content.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            content.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            content.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+            table.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            table.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            table.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            table.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
         table.dataSource = self
         table.delegate = self
         table.rowHeight = UITableView.automaticDimension
         table.estimatedRowHeight = 140
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: .updateDataNotificationByEditData, object: nil)
+    }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let width = table.bounds.width
+        guard width > 0 else { return }
+        let size = controls.systemLayoutSizeFitting(CGSize(width: width, height: 0), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+        if abs(controls.frame.height - size.height) > 0.5 || controls.frame.width != width {
+            controls.frame = CGRect(x: 0, y: 0, width: width, height: size.height)
+            table.tableHeaderView = controls
+        }
+    }
+
+    private func updateActionLayout() {
+        actions.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+        view.setNeedsLayout()
     }
     deinit { NotificationCenter.default.removeObserver(self) }
     override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); reload() }
@@ -86,9 +110,12 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             empty.image = UIImage(systemName: "sportscourt")
             empty.text = games.isEmpty ? "まだ終了した試合はありません" : "未入力の試合はありません"
             empty.secondaryText = games.isEmpty ? "試合が終わると、ここで結果を確認・入力できます。" : "すべての試合を記録済みです。"
-            table.backgroundView = UIContentUnavailableView(configuration: empty)
-        } else { table.backgroundView = nil }
+            let emptyView = UIContentUnavailableView(configuration: empty)
+            emptyView.frame = CGRect(x: 0, y: 0, width: table.bounds.width, height: 260)
+            table.tableFooterView = emptyView
+        } else { table.tableFooterView = nil }
         table.reloadData()
+        view.setNeedsLayout()
     }
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { mode.selectedSegmentIndex == 0 ? shownGames.count : players.count }
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
