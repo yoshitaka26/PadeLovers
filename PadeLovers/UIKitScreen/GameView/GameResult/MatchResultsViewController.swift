@@ -106,15 +106,18 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
                 let own = isA ? result.a : result.b, other = isA ? result.b : result.a
                 if own > other { wins += 1 } else if own < other { losses += 1 } else { draws += 1 }
             }
-            config.text = "\(player.name ?? "選手")　出場\(player.counts)回"
-            config.secondaryText = "記録済み：\(wins)勝 \(losses)敗 \(draws)分\nスコア未入力 \(missing)試合"
+            config.text = player.name ?? "選手"
+            let correction = Int(player.counts) - matches.count
+            let appearances = "終了した試合：\(matches.count)試合" + (correction != 0 ? "\n組み合わせ用の出場回数：\(player.counts)回（補正込み）" : "")
+            config.secondaryText = appearances + "\n" + MatchResultSummary.playTimeSummary(matches)
+                + "\n成績：\(wins)勝 \(losses)敗 \(draws)分\nスコア未入力：\(missing)試合"
             cell.selectionStyle = .none
         }
         cell.contentConfiguration = config
         return cell
     }
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        mode.selectedSegmentIndex == 1 ? "成績はこのセッションの入力済みスコアから集計します。出場回数には手動の補正も含まれます。" : nil
+        mode.selectedSegmentIndex == 1 ? "このセッションの終了試合を集計しています。プレイ時間は組み合わせ作成から終了までの記録時間（分単位）の合計です。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。進行中の試合と時間未記録の試合は合計に含みません。成績は入力済みスコアから集計します。" : nil
     }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)

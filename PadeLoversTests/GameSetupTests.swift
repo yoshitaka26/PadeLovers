@@ -5,6 +5,23 @@ import UIKit
 
 final class GameSetupTests: XCTestCase {
     @MainActor
+    func testPlayerPlayTimeDistinguishesMissingAndZeroMinutes() throws {
+        let storage = try storage()
+        func game(_ time: String?) -> Game {
+            let game = Game(context: storage.managerObjectContext)
+            let score = Score(context: storage.managerObjectContext)
+            score.playTime = time
+            game.score = score
+            return game
+        }
+        XCTAssertEqual(MatchResultSummary.playTimeSummary([]), "合計プレイ時間：—")
+        XCTAssertEqual(MatchResultSummary.playTimeSummary([game(nil)]), "合計プレイ時間：未記録（1試合）")
+        XCTAssertEqual(MatchResultSummary.playTimeSummary([game("0")]), "合計プレイ時間：0分")
+        XCTAssertEqual(MatchResultSummary.playTimeSummary([game("45"), game(" 30 ")]), "合計プレイ時間：1時間15分")
+        XCTAssertEqual(MatchResultSummary.playTimeSummary([game("25"), game(nil), game(""), game("-1"), game("不明")]), "合計プレイ時間：25分（記録分）\n時間未記録：4試合")
+    }
+
+    @MainActor
     func testResultsAndScoreEntryRenderWithoutChangingRecords() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }
