@@ -21,7 +21,7 @@ final class AppearanceAdjustmentViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "試合回数の補正"
+        title = "試合回数を変更"
         navigationItem.prompt = player.name ?? "選手"
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: "キャンセル", style: .plain, target: self, action: #selector(close))
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "保存", style: .done, target: self, action: #selector(save))
@@ -44,7 +44,7 @@ final class AppearanceAdjustmentViewController: UITableViewController {
         section == 0 ? "試合回数" : "変更履歴"
     }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        section == 0 ? "0〜999回で補正できます。次の組み合わせの出場優先度に反映されます。終了した試合・勝敗・順位・プレイ時間は変わりません。" : "この画面で保存した手動補正を記録します。過去の補正や試合終了による自動加算は含みません。"
+        section == 0 ? "0〜999回で変更できます。次の組み合わせの出場優先度に反映されます。終了した試合・勝敗・順位・プレイ時間は変わりません。" : "この画面で保存した変更を表示します。試合終了時に増えた回数は含みません。"
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)

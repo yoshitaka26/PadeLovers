@@ -16,7 +16,7 @@ struct FinalResultsReport {
     let ongoing: Int
     let rows: [Row]
     var note: String { "終了 \(completed)試合 · 結果未入力 \(missing)試合 · 進行中 \(ongoing)試合" }
-    let rules = "勝利数順・同数は同順位。試合数による補正はありません。未入力の結果と進行中の試合は順位に含めません。時間は終了試合の記録分です。"
+    let rules = "勝利数順・同数は同順位。未入力の結果と進行中の試合は順位に含めません。時間は終了試合の記録分です。"
 
     init(players: [Player], games: [Game], ongoing: Int, storage: CoreDataManager, createdAt: Date = Date()) {
         self.createdAt = createdAt

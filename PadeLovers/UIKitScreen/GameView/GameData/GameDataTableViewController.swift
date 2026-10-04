@@ -214,7 +214,7 @@ extension GameDataTableViewController {
             else {
                 let player = waitingPlayers[indexPath.row]
                 config.text = player.name ?? "選手"
-                config.secondaryText = "試合回数 \(player.counts)回（補正込み）"
+                config.secondaryText = "試合回数 \(player.counts)回"
             }
             config.textProperties.numberOfLines = 0
             cell.contentConfiguration = config

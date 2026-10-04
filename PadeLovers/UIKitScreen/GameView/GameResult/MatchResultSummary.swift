@@ -103,7 +103,7 @@ extension MatchResultSummary {
         let ended = games.filter(\.isEnd)
         let missing = unrecordedGames(ended, storage: storage).count
         let rows = standings(players: players, games: ended, storage: storage)
-        var lines = ["PadeLovers 試合結果", "終了 \(ended.count)試合・結果未入力 \(missing)試合", "順位は勝利数順・同数は同順位（試合数の補正なし）", ""]
+        var lines = ["PadeLovers 試合結果", "終了 \(ended.count)試合・結果未入力 \(missing)試合", "順位は勝利数順・同数は同順位", ""]
         lines += rows.map { row in
             let count = ended.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(row.player.playerID) }.count
             return "\(row.rank.map { "\($0)位" } ?? "順位なし") \(row.player.name ?? "選手")：\(row.wins)勝 \(row.losses)敗 \(row.draws)分・\(count)試合"
