@@ -658,23 +658,7 @@ final class GameSetupTests: XCTestCase {
         model.adjustCourtCount()
         XCTAssertFalse(model.canStart)
         XCTAssertNil(model.startNormalSession())
-        XCTAssertNil(model.startMixSession())
         XCTAssertTrue(storage.loadAllPadelNew().isEmpty)
-    }
-
-    @MainActor
-    func testMixStartsOnGameScreenWithoutWritingSession() throws {
-        let storage = try storage()
-        let model = GameSetupViewModel(storage: storage)
-        model.playerCount = 8
-        model.courtCount = 2
-        model.choosePairs = false
-        let mix = try XCTUnwrap(model.startMixSession())
-        XCTAssertEqual(mix.tab, .game)
-        XCTAssertEqual(mix.matchGame.count, 2)
-        XCTAssertEqual(Set(mix.matchGame.flatMap { $0.players.map(\.id) }).count, 8)
-        XCTAssertTrue(storage.loadAllPadelNew().isEmpty)
-        XCTAssertNil(model.startMixSession())
     }
 
     @MainActor

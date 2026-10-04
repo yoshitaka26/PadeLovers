@@ -8,7 +8,6 @@ final class GameSetupViewModel: ObservableObject {
     @Published var courtCount = 2
     @Published var groupID = ""
     @Published var participants: [GameSetupParticipant] = []
-    @Published var choosePairs = true
     @Published var recordScores = false
     @Published var fixedPairs: [[Int]] = []
     @Published var errorMessage: String?
@@ -26,7 +25,7 @@ final class GameSetupViewModel: ObservableObject {
 
     var selectedCount: Int { useRoster ? participants.filter(\.isSelected).count : playerCount }
     var maximumCourts: Int { max(1, min(3, selectedCount / 4)) }
-    var canStart: Bool { selectedCount >= 4 && selectedCount <= 21 && courtCount >= 1 && courtCount <= maximumCourts && !isStarting && (!choosePairs || CoreDataManager.validFixedPairs(fixedPairs.map { $0.map { Int16($0) } }, playerIDs: Set(selectedParticipants.map { Int16($0.id) }))) }
+    var canStart: Bool { selectedCount >= 4 && selectedCount <= 21 && courtCount >= 1 && courtCount <= maximumCourts && !isStarting && (CoreDataManager.validFixedPairs(fixedPairs.map { $0.map { Int16($0) } }, playerIDs: Set(selectedParticipants.map { Int16($0.id) }))) }
 
     func loadParticipants() {
         fixedPairs = []
@@ -110,15 +109,4 @@ final class GameSetupViewModel: ObservableObject {
         return session.padelID
     }
 
-    func startMixSession() -> MixGameViewModel? {
-        guard canStart else { return nil }
-        isStarting = true
-        let players = selectedParticipants.enumerated().map { index, player in
-            MixGamePlayer(id: index, name: player.name)
-        }
-        let model = MixGameViewModel(players: players, courts: courtNames.map { MixGameCourt(name: $0) })
-        for court in model.courts { model.setGame(court: court) }
-        model.tab = .game
-        return model
-    }
 }

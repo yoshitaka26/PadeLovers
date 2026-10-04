@@ -2,7 +2,6 @@ import SwiftUI
 
 struct StartGameView: View {
     @Binding var path: [HomeView.Screen]
-    let startMix: (MixGameViewModel) -> Void
     @StateObject private var model = GameSetupViewModel()
 
     var body: some View {
@@ -50,19 +49,13 @@ struct StartGameView: View {
                 Text("1面につき4人必要です。参加人数に合わせて最大3面まで使用できます。")
             }
             Section {
-                Picker("組み合わせ方法", selection: $model.choosePairs) {
-                    Text("ペアまで決める").tag(true)
-                    Text("4人だけ選ぶ").tag(false)
-                }
-                if model.choosePairs { Toggle("試合結果を記録", isOn: $model.recordScores) }
+                Toggle("試合結果を記録", isOn: $model.recordScores)
             } header: {
-                Text("組み合わせ方法")
+                Text("試合記録")
             } footer: {
-                Text(model.choosePairs
-                     ? "2対2のペアを決めます。試合は保存され、あとから再開できます。固定ペアはこの画面で指定できます。"
-                     : "同じコートに入る4人を選びます。ペアはその場で自由に決められます。このモードの試合は保存されません。")
+                Text("オンにすると勝敗やスコアを記録できます。試合は保存され、あとから再開できます。")
             }
-            if model.choosePairs { FixedPairFields(players: model.selectedParticipants, pairs: $model.fixedPairs) }
+            FixedPairFields(players: model.selectedParticipants, pairs: $model.fixedPairs)
             Section {
                 LabeledContent("今回の参加", value: "\(model.selectedCount)人・\(model.courtCount)面")
                 Button(action: start) {
@@ -92,12 +85,8 @@ struct StartGameView: View {
     }
 
     private func start() {
-        if model.choosePairs {
-            if let id = model.startNormalSession() {
-                path.append(.gameStartDefault(padelID: id, showGames: true))
-            }
-        } else if let session = model.startMixSession() {
-            startMix(session)
+        if let id = model.startNormalSession() {
+            path.append(.gameStartDefault(padelID: id, showGames: true))
         }
     }
 }

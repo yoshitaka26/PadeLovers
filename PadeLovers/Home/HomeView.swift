@@ -4,12 +4,10 @@ struct HomeView: View {
     @State private var path: [Screen] = []
     @State private var tab = HomeTab.play
     @State private var savedSessions: [Padel] = []
-    @State private var mixSession: MixGameViewModel?
 
     enum Screen: Hashable {
-        case gameSetting, gameRecord, gameStart, randomNumber, uses, mainSetting, savedSessions, preparedMix
+        case gameSetting, gameRecord, gameStart, randomNumber, uses, mainSetting, savedSessions
         case gameStartDefault(groupID: String? = nil, padelID: UUID? = nil, showGames: Bool = false)
-        case gameStartMix(groupID: String)
     }
 
     private enum HomeTab: String {
@@ -43,23 +41,15 @@ struct HomeView: View {
             .onChange(of: tab) { _, _ in reloadSessions() }
             .onChange(of: path) { _, newPath in
                 if newPath.isEmpty {
-                    mixSession = nil
                     reloadSessions()
                 }
             }
             .navigationDestination(for: Screen.self) { screen in
                 switch screen {
                 case .gameStart:
-                    StartGameView(path: $path) { model in
-                        mixSession = model
-                        path.append(.preparedMix)
-                    }
+                    StartGameView(path: $path)
                 case let .gameStartDefault(groupID, padelID, showGames):
                     DefaultGameTabView(path: $path, groupID: groupID, padelID: padelID, startWithGames: showGames)
-                case .preparedMix:
-                    if let mixSession { MixGameTabView(path: $path, viewModel: mixSession) }
-                case .gameStartMix(let groupID):
-                    MixGameTabView(path: $path, viewModel: MixGameViewModel(groupID: groupID))
                 case .gameSetting: CommonDataView().navigationTitle("メンバー・コート")
                 case .gameRecord: PadelDataView(onOpen: openSavedSession).navigationTitle("記録")
                 case .randomNumber: RandomNumberTableView().navigationTitle("乱数表")
@@ -120,7 +110,7 @@ struct HomeView: View {
             ContentUnavailableView {
                 Label("まだ試合の記録がありません", systemImage: "clock")
             } description: {
-                Text("「ペアまで決める」で始めた試合は、ここから振り返れます。")
+                Text("終了した試合は、ここから振り返れます。")
             } actions: {
                 Button("試合を始める") { tab = .play; path.append(.gameStart) }
                     .buttonStyle(.borderedProminent)

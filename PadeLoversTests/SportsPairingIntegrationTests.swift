@@ -94,47 +94,6 @@ final class SportsPairingIntegrationTests: XCTestCase {
     }
 
     @MainActor
-    func testMixReplacementCompletionAndCancellation() throws {
-        let players = (0..<5).map { MixGamePlayer(id: $0, name: "選手\($0)") }
-        let court = MixGameCourt(name: "A")
-        players.prefix(4).forEach { $0.startGame() }
-        let match = court.setGame(players: Array(players.prefix(4)))
-        match.replacePlayer(from: players[0], to: players[4])
-        court.finishGame(totalPlayers: players.map(\.id))
-        match.finishGame(totalPlayers: players.map(\.id))
-        XCTAssertEqual(players[0].playedCount, 0)
-        XCTAssertEqual(players[4].playedCount, 1)
-        XCTAssertEqual(players[4].encounterCounts, [1: 1, 2: 1, 3: 1])
-        XCTAssertTrue(players.allSatisfy { !$0.isOnGame })
-        players.prefix(4).forEach { $0.startGame() }
-        _ = court.setGame(players: Array(players.prefix(4)))
-        court.resetGame()
-        XCTAssertNil(court.game)
-        XCTAssertEqual(players[1].playedCount, 1)
-        XCTAssertTrue(players.allSatisfy { !$0.isOnGame })
-    }
-
-    @MainActor
-    func testMixViewModelUsesEngineAndRemovesCancelledMatch() {
-        let players = (0..<9).map { MixGamePlayer(id: $0, name: "選手\($0)") }
-        players[8].isPlaying = false
-        let courts = [MixGameCourt(name: "A"), MixGameCourt(name: "B")]
-        let viewModel = MixGameViewModel(players: players, courts: courts)
-        viewModel.setGame(court: courts[0])
-        viewModel.setGame(court: courts[1])
-        XCTAssertEqual(Set(viewModel.matchGame.flatMap { $0.players.map(\.id) }).count, 8)
-        XCTAssertFalse(players[8].isOnGame)
-        viewModel.setGame(court: courts[0])
-        XCTAssertEqual(viewModel.matchGame.count, 2)
-        viewModel.resetGame(court: courts[0])
-        XCTAssertEqual(viewModel.matchGame.count, 1)
-        XCTAssertEqual(players.filter(\.isOnGame).count, 4)
-        XCTAssertTrue(players.allSatisfy { $0.playedCount == 0 && $0.encounterCounts.isEmpty })
-        viewModel.setGame(court: courts[0])
-        XCTAssertEqual(viewModel.matchGame.count, 2)
-    }
-
-    @MainActor
     func testNormalModeEndCancelRegenerateAndReopenWithoutMigration() throws {
         // 実利用のストアとUserDefaultsの選択を汚さない独立したSQLiteで検証する。
         let originalID = UserDefaultsUtil.shared.padelID

@@ -56,8 +56,7 @@ enum SportsPairingAdapter {
 
     static func makeMatch<ID>(
         participants: [PairingParticipant<ID>],
-        fixedPairs: [[ID]] = [],
-        groupOnly: Bool = false
+        fixedPairs: [[ID]] = []
     ) throws -> PairingResult<ID> {
         guard Set(participants.map(\.id)).count == participants.count,
               fixedPairs.allSatisfy({ $0.count == 2 && $0[0] != $0[1] }),
@@ -74,14 +73,8 @@ enum SportsPairingAdapter {
             SportsPairing.Player(id: $0.id, playCount: $0.playCount,
                                  partnerCounts: $0.partnerCounts, opponentCounts: $0.opponentCounts)
         }
-        // チーム未定のモードは同席回数だけを評価し、架空の対戦履歴を作らない。
-        let weights = groupOnly
-            ? SportsPairing.MatchmakingWeights(partnerRepeat: 1, opponentRepeat: 0, skillBalance: 0, sidePreference: 0)
-            : .balanced
-        let options = SportsPairing.MatchmakingOptions<ID>(
-            format: groupOnly ? .doublesNoSides : .doubles, fixedPairs: pairs
-        )
-        let match = try SportsPairing.Matchmaker(weights: weights, options: options).makeMatch(from: players)
+        let options = SportsPairing.MatchmakingOptions<ID>(format: .doubles, fixedPairs: pairs)
+        let match = try SportsPairing.Matchmaker(weights: .balanced, options: options).makeMatch(from: players)
         return PairingResult(teamA: match.teamA.players.map(\.id), teamB: match.teamB.players.map(\.id))
     }
 
