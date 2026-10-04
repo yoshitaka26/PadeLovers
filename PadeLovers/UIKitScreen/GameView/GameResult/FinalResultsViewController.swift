@@ -17,15 +17,15 @@ final class FinalResultsViewController: UITableViewController {
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 100
     }
-    override func numberOfSections(in tableView: UITableView) -> Int { 3 }
+    override func numberOfSections(in tableView: UITableView) -> Int { 2 }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        section == 0 ? 1 : (section == 1 ? max(1, leaders.count) : report.rows.count)
+        section == 0 ? max(1, leaders.count) : report.rows.count
     }
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        section == 1 ? "表彰台" : (section == 2 ? "全員の成績" : nil)
+        section == 0 ? "表彰台" : "全員の成績"
     }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        section == 0 ? report.note + "\n開いた時点の記録を集計しています。" : (section == 2 ? report.rules : nil)
+        section == 0 ? report.note + "\n開いた時点の記録を集計しています。" : report.rules
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
@@ -35,19 +35,14 @@ final class FinalResultsViewController: UITableViewController {
         config.secondaryTextProperties.numberOfLines = 0
         config.directionalLayoutMargins.top = 20
         config.directionalLayoutMargins.bottom = 20
-        if indexPath.section == 0 {
-            config.text = "今日のプレーに、拍手！"
-            config.textProperties.font = .preferredFont(forTextStyle: .title2)
-            config.image = UIImage(systemName: "hands.clap.fill")
-            config.secondaryText = "\(report.completed)試合の記録を振り返りましょう"
-        } else if indexPath.section == 1 && leaders.isEmpty {
+        if indexPath.section == 0 && leaders.isEmpty {
             config.text = "順位はまだありません"
             config.secondaryText = "試合結果を記録すると、ここに上位選手が並びます。"
         } else {
-            let row = indexPath.section == 1 ? leaders[indexPath.row] : report.rows[indexPath.row]
+            let row = indexPath.section == 0 ? leaders[indexPath.row] : report.rows[indexPath.row]
             config.text = "\(row.rank.map { "\($0)位" } ?? "順位なし")  \(row.name)"
             config.secondaryText = "\(row.wins)勝  \(row.losses)敗  \(row.draws)分  ·  \(row.matches)試合\nプレイ時間 \(row.time)"
-            if indexPath.section == 1 {
+            if indexPath.section == 0 {
                 config.textProperties.font = .preferredFont(forTextStyle: .title2)
                 config.image = UIImage(systemName: row.rank == 1 ? "trophy.fill" : "medal.fill")
                 let color: UIColor = row.rank == 1 ? .systemOrange : (row.rank == 2 ? .systemGray : .systemBrown)
