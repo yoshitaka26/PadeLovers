@@ -199,7 +199,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
                 content.addArrangedSubview(resultLabel(missing, style: .subheadline, color: .secondaryLabel))
                 spoken.append(missing)
             }
-            let adjustment = "組み合わせ用 \(player.counts)回  ·  補正・履歴"
+            let adjustment = "出場回数 \(player.counts)回  ·  補正・履歴"
             content.addArrangedSubview(resultLabel(adjustment, style: .subheadline, color: .tintColor))
             spoken.append(adjustment)
             cell.accessibilityHint = "出場回数の補正と変更履歴"
