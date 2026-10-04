@@ -174,6 +174,8 @@
 		E4F29F682A077811006BC063 /* MasterPlayerGroup+Additional.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F29F672A077811006BC063 /* MasterPlayerGroup+Additional.swift */; };
 		F197F09594C9BD4B6EB94A7E /* SportsPairingAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */; };
 		F990434F7F67DB2E391F9422 /* QuickPlayerReplacementViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */; };
+		CDE100000000000000000002 /* AppearanceAdjustment.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000001 /* AppearanceAdjustment.swift */; };
+		CDE100000000000000000004 /* AppearanceAdjustmentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -360,6 +362,8 @@
 		E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SportsPairingAdapter.swift; sourceTree = "<group>"; };
 		E70796ECB81E1E03FCDFA2C0 /* MatchResultSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchResultSummary.swift; sourceTree = "<group>"; };
 		E8911760E1ABF8DB5F2D01DD /* Pods-PadeLovers.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLovers.release.xcconfig"; path = "Target Support Files/Pods-PadeLovers/Pods-PadeLovers.release.xcconfig"; sourceTree = "<group>"; };
+		CDE100000000000000000001 /* AppearanceAdjustment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/Service/AppearanceAdjustment.swift; sourceTree = SOURCE_ROOT; };
+		CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -526,6 +530,8 @@
 				E43C707B267AC46800E28E8A /* RecordScoreViewController.swift */,
 				E43C707E267AC4CC00E28E8A /* ReordScoreViewModel.swift */,
 				1DE44E2C6A05C8F001BA37C5 /* ScoreEntryViewController.swift */,
+				CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */,
+				CDE100000000000000000001 /* AppearanceAdjustment.swift */,
 			);
 			path = RecordScore;
 			sourceTree = "<group>";
@@ -1285,6 +1291,8 @@
 				B3DDA01D3680DF16B85AC425 /* MatchResultSummary.swift in Sources */,
 				6B2BF8E84BD70DBDA1D38F23 /* MatchResultsViewController.swift in Sources */,
 				A1993B70ADBC364ABE35872F /* ScoreEntryViewController.swift in Sources */,
+				CDE100000000000000000004 /* AppearanceAdjustmentViewController.swift in Sources */,
+				CDE100000000000000000002 /* AppearanceAdjustment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

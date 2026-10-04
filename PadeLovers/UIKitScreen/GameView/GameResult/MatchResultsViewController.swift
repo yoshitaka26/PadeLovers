@@ -95,7 +95,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     @objc private func reload() {
         guard UUID(uuidString: sessionID) != nil else { return }
         games = storage.loadGamesForResult(uuidString: sessionID).sorted { $0.gameID > $1.gameID }
-        players = storage.loadAllPlayers(uuidString: sessionID).filter { player in player.isPlaying || player.counts > 0 || games.contains { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) } }
+        players = storage.loadAllPlayers(uuidString: sessionID).filter { player in player.isPlaying || player.counts > 0 || !(storage.appearanceAdjustments(for: player)?.isEmpty ?? true) || games.contains { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) } }
         render()
     }
     private func render() {
@@ -160,7 +160,9 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             let appearances = "終了した試合：\(matches.count)試合" + (correction != 0 ? "\n組み合わせ用の出場回数：\(player.counts)回（補正込み）" : "")
             config.secondaryText = appearances + "\n" + MatchResultSummary.playTimeSummary(matches, storage: storage)
                 + "\n成績：\(standing.wins)勝 \(standing.losses)敗 \(standing.draws)分\n結果未入力：\(standing.missing)試合"
-            cell.selectionStyle = .none
+            cell.accessoryType = .disclosureIndicator
+            cell.accessibilityTraits = .button
+            cell.accessibilityHint = "出場回数の補正と変更履歴"
         }
         cell.contentConfiguration = config
         return cell
@@ -170,7 +172,14 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard mode.selectedSegmentIndex == 0 else { return }
+        guard mode.selectedSegmentIndex == 0 else {
+            let player = standings[indexPath.row].player
+            let completed = games.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) }.count
+            let editor = AppearanceAdjustmentViewController(player: player, completedCount: completed, storage: storage)
+            editor.onSaved = { [weak self] in self?.reload() }
+            present(UINavigationController(rootViewController: editor), animated: true)
+            return
+        }
         openEditor(game: shownGames[indexPath.row], batch: false)
     }
 

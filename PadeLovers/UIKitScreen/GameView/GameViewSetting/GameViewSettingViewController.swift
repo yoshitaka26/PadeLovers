@@ -47,10 +47,7 @@ final class GameViewSettingViewController: UIViewController {
                 }
             }).disposed(by: disposeBag)
 
-            let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(cellLongPressed))
-            longPressRecognizer.delegate = self
-            longPressRecognizer.minimumPressDuration = 1.5
-            tableView.addGestureRecognizer(longPressRecognizer)
+
         }
     }
 
@@ -137,10 +134,6 @@ final class GameViewSettingViewController: UIViewController {
         viewModel.presentScreen
             .drive(onNext: { [unowned self] screen in
                 switch screen {
-                case .playerDataEdit(let playerId):
-                    let modalVC = UIStoryboard(name: "EditData", bundle: nil).instantiateInitialViewController() as! EditDataViewController
-                    modalVC.playerID = playerId
-                    self.openReplaceWindow(windowNavigation: modalVC, modalSize: CGSize(width: 400, height: 600))
                 case .pairing(let pairing):
                     let modalVC = UIStoryboard(name: "FixedPair", bundle: nil).instantiateInitialViewController() as! FixedPairViewController
                     modalVC.pairing = pairing.checkPairingType()
@@ -289,15 +282,5 @@ extension GameViewSettingViewController: GameViewPlayerTableDelegate {
 
     func playerSwitchChanged(playerId: Int16, isPlaying: Bool) {
         viewModel.handlePlayerSwitchChanged(playerId: playerId, isPlaying: isPlaying)
-    }
-}
-
-extension GameViewSettingViewController: UIGestureRecognizerDelegate {
-    @objc
-    func cellLongPressed(recognizer: UILongPressGestureRecognizer) {
-        let point = recognizer.location(in: tableView)
-        let indexPath = tableView.indexPathForRow(at: point)
-        guard let index = indexPath, index.section == 3, index.row != 0 else { return }
-        viewModel.handleLongPressedPlayerCell(index: index.row)
     }
 }

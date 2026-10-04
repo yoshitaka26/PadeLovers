@@ -137,6 +137,7 @@ extension CoreDataManager: CoreDataManagerable {
             removeExtraFixedPairs(uuidString: uuidString)
             removePausedFixedPairs(uuidString: uuidString)
             removeQuickResults(uuidString: uuidString)
+            removeAppearanceAdjustments(uuidString: uuidString)
             return true
         } catch {
             fatalError("loadData error")

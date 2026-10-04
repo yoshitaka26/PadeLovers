@@ -178,9 +178,6 @@ extension GameViewSettingViewModel {
     func handleQuestionBarButtonItem() {
         pushScreenSubject.accept(.gameViewQuestion)
     }
-    func handleLongPressedPlayerCell(index: Int) {
-        presentScreenSubject.accept(.playerDataEdit(playerId: Int(playerList.value[index - 1].playerID)))
-    }
     func handelPairingSetNotification() {
         pairingList.accept(coreDataManager.loadPairing(uuidString: padelID))
     }

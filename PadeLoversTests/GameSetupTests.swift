@@ -5,6 +5,46 @@ import UIKit
 
 final class GameSetupTests: XCTestCase {
     @MainActor
+    func testAppearanceAdjustmentsPersistAndDoNotChangeResults() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "AppearanceAdjustments.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.resultDefaults = defaults
+        let id = try XCTUnwrap(GameSetupViewModel(storage: storage).startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        let player = try XCTUnwrap(storage.loadAllPlayers(uuidString: id).first { $0.playerID == game.driveA })
+        XCTAssertTrue(storage.saveQuickResult(game: game, result: QuickMatchResult(kind: .games, a: 4, b: 2, playTime: "12")))
+        let oldCount = player.counts
+        let date = Date(timeIntervalSince1970: 1000)
+        XCTAssertTrue(storage.adjustAppearances(for: player, expectedCount: oldCount, count: 5, note: "途中参加", date: date))
+        XCTAssertEqual(player.counts, 5)
+        let reopened = CoreDataManager()
+        reopened.managerObjectContext = storage.managerObjectContext
+        reopened.resultDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        XCTAssertEqual(reopened.appearanceAdjustments(for: player), [AppearanceAdjustment(date: date, before: oldCount, after: 5, note: "途中参加")])
+        XCTAssertFalse(storage.adjustAppearances(for: player, expectedCount: oldCount, count: 3, note: "古い画面"))
+        XCTAssertFalse(storage.adjustAppearances(for: player, expectedCount: 5, count: -1, note: ""))
+        XCTAssertTrue(storage.adjustAppearances(for: player, expectedCount: 5, count: 5, note: "変更なし"))
+        XCTAssertEqual(storage.appearanceAdjustments(for: player)?.count, 1)
+        XCTAssertTrue(storage.adjustAppearances(for: player, expectedCount: 5, count: 0, note: "修正"))
+        XCTAssertEqual(storage.appearanceAdjustments(for: player)?.last?.before, 5)
+        XCTAssertEqual(storage.appearanceAdjustments(for: player)?.last?.after, 0)
+        XCTAssertEqual(storage.loadGamesForResult(uuidString: id).count, 1)
+        XCTAssertEqual(storage.quickResult(for: game)?.a, 4)
+        // 履歴破損時は回数も履歴も上書きしない。
+        let key = "appearanceAdjustment.v1.\(id.lowercased()).\(player.playerID)"
+        defaults.set(Data("invalid".utf8), forKey: key)
+        XCTAssertFalse(storage.adjustAppearances(for: player, expectedCount: 0, count: 2, note: ""))
+        XCTAssertEqual(player.counts, 0)
+        XCTAssertTrue(storage.deletePadel(uuidString: id))
+        XCTAssertNil(defaults.object(forKey: key))
+    }
+
+    @MainActor
     func testResultSettingFitsLargeTextOnSmallScreen() throws {
         let cell = try XCTUnwrap(GameViewGameResultTableViewCell.nib().instantiate(withOwner: nil).first as? GameViewGameResultTableViewCell)
         cell.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge

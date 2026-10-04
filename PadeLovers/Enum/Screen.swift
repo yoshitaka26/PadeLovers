@@ -13,7 +13,6 @@ enum Screen {
     case setting
     case gameViewQuestion
     case pairing(pairing: Pairing)
-    case playerDataEdit(playerId: Int)
     case infoAlert(message: String)
     case errorAlert(message: String)
     case other
