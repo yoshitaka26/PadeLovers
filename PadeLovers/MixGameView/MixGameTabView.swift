@@ -84,7 +84,7 @@ struct PlayerSettingList: View {
         .listStyle(.grouped)
         .sheet(item: $viewModel.playerDetail) { player in
             PlayerDetail(player: player)
-                .presentationDetents([.height(180)])
+                .presentationDetents([.medium, .large])
         }
     }
 }
@@ -100,13 +100,13 @@ struct PlayerDetail: View {
                 Button(action: {
                     player.minusPlayCount()
                 }, label: {
-                    Image(systemName: "minus.circle")
+                    Label("出場回数を減らす", systemImage: "minus.circle").labelStyle(.iconOnly)
                 })
                 .buttonStyle(.bordered)
                 Button(action: {
                     player.addPlayCount()
                 }, label: {
-                    Image(systemName: "plus.circle")
+                    Label("出場回数を増やす", systemImage: "plus.circle").labelStyle(.iconOnly)
                 })
                 .buttonStyle(.bordered)
             }
@@ -122,7 +122,7 @@ struct CourtCell: View {
             Text(court.name)
                 .font(.subheadline)
             Spacer()
-            Toggle("", isOn: $court.isOn)
+            Toggle("\(court.name)を使用する", isOn: $court.isOn)
                 .labelsHidden()
                 .disabled(court.switchDisabled)
         }
@@ -138,7 +138,7 @@ struct PlayerCell: View {
                 .font(.subheadline)
                 .foregroundColor(player.isMale ? .primary : .appSpecialRed)
             Spacer()
-            Toggle("", isOn: $player.isPlaying)
+            Toggle("\(player.name)が参加する", isOn: $player.isPlaying)
                 .labelsHidden()
                 .disabled(player.switchDisabled)
         }
@@ -150,12 +150,19 @@ struct GameSettingList: View {
 
     var body: some View {
         ScrollView {
-            ForEach(viewModel.courts, id: \.id) { court in
-                if court.isOn {
-                    GameView(viewModel: viewModel, court: court)
+            LazyVStack(spacing: 16) {
+                if !viewModel.courts.contains(where: \.isOn) {
+                    ContentUnavailableView("使用中のコートがありません", systemImage: "figure.tennis", description: Text("設定タブで使うコートをオンにしてください。"))
+                }
+                ForEach(viewModel.courts, id: \.id) { court in
+                    if court.isOn {
+                        GameView(viewModel: viewModel, court: court)
+                    }
                 }
             }
+            .padding()
         }
+        .background(Color(uiColor: .systemGroupedBackground))
         .sheet(item: $viewModel.replacePlayerGame) { game in
             ScrollView {
                 HStack(spacing: 10) {
@@ -228,71 +235,66 @@ struct GameSettingList: View {
 struct GameView: View {
     @ObservedObject var viewModel: MixGameViewModel
     @ObservedObject var court: MixGameCourt
+    @State private var confirmsCancellation = false
 
     var body: some View {
-        HStack {
-            if viewModel.isAvailable() || court.isSet {
-                VStack {
-                    if court.isSet {
-                        Button {
-                            viewModel.resetGame(court: court)
-                        } label: {
-                            Text("取消")
-                                .font(.headline)
-                        }
-                        .buttonStyle(ButtonSecondaryStyle())
-
-                        Button {
-                            viewModel.endGame(court: court)
-                        } label: {
-                            Text("終了")
-                                .font(.headline)
-                        }
-                        .buttonStyle(ButtonPrimaryStyle())
-                    } else {
-                        Button {
-                            viewModel.setGame(court: court)
-                        } label: {
-                            Text("開始")
-                                .font(.headline)
-                        }
-                        .buttonStyle(ButtonTertiaryStyle())
-                    }
+        VStack(alignment: .leading, spacing: 16) {
+            Text(court.name)
+                .font(.title3.bold())
+                .accessibilityAddTraits(.isHeader)
+            if let game = court.game {
+                Text("試合中・4人")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                // ペア未定のモードなので、2対2に見える配置は使わない。
+                ForEach(game.players, id: \.id) { player in
+                    Label(player.name, systemImage: "person.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
                 }
-                .padding()
-                if court.isSet, let game = court.game {
-                    LazyVGrid(
-                        columns: [GridItem(.flexible()), GridItem(.flexible())],
-                        spacing: 10
-                    ) {
-                        ForEach(game.players, id: \.id) { player in
-                            Text(player.name)
-                                .multilineTextAlignment(.center)
-                                .font(.headline)
-                                .foregroundStyle(.white)
-                                .frame(minWidth: 100, minHeight: 40)
-                                .padding(4)
-                                .cornerRadius(4)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 4)
-                                        .fill(player.isMale ?  Color.appSpecialBlue : Color.appSpecialRed)
-                                        .stroke(Color.appNavBarButtonColor, lineWidth: 1)
-                                )
-                        }
-                        .padding(6)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(10)
-                    .onTapGesture {
-                        guard let game = court.game else { return }
-                        viewModel.showReplacePlayerView(game)
-                    }
+                Button {
+                    viewModel.showReplacePlayerView(game)
+                } label: {
+                    Label("選手を交代", systemImage: "arrow.left.arrow.right")
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
+                .buttonStyle(.bordered)
+                Button {
+                    viewModel.endGame(court: court)
+                } label: {
+                    Label("試合終了", systemImage: "checkmark")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                Button("組み合わせを取消", role: .destructive) { confirmsCancellation = true }
+                    .frame(minHeight: 44)
             } else {
-                Text("プレイヤーが足りません")
+                Text("次の試合を待っています")
+                    .foregroundStyle(.secondary)
+                Button {
+                    viewModel.setGame(court: court)
+                } label: {
+                    Label("組み合わせを作る", systemImage: "play.fill")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!viewModel.isAvailable())
+                if !viewModel.isAvailable() {
+                    Text("待機中の参加者が4人必要です。他の試合を終了するか、設定で参加者を増やしてください。")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
-        .frame(height: 180)
-        .frame(maxWidth: .infinity)
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.background, in: RoundedRectangle(cornerRadius: 16))
+        .confirmationDialog("この組み合わせを取り消しますか？", isPresented: $confirmsCancellation, titleVisibility: .visible) {
+            Button("組み合わせを取消", role: .destructive) { viewModel.resetGame(court: court) }
+            Button("キャンセル", role: .cancel) { }
+        } message: {
+            Text("出場回数には加算せず、4人を待機状態に戻します。")
+        }
     }
 }
