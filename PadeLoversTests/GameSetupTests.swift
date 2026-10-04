@@ -5,11 +5,88 @@ import UIKit
 
 final class GameSetupTests: XCTestCase {
     @MainActor
+    func testQuickResultsPersistAndDetailedSaveReplacesTheirOutcome() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "QuickResults.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.resultDefaults = defaults
+        let id = try XCTUnwrap(GameSetupViewModel(storage: storage).startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        let win = QuickMatchResult(kind: .outcome, a: 1, b: 0, playTime: "25")
+        XCTAssertFalse(storage.saveQuickResult(game: game, result: win))
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        let counts = storage.loadAllPlayers(uuidString: id).map(\.counts)
+        XCTAssertTrue(storage.saveQuickResult(game: game, result: win))
+        XCTAssertNil(game.score)
+        XCTAssertEqual(MatchResultSummary.outcome(game, storage: storage), 1)
+        let reader = CoreDataManager()
+        reader.managerObjectContext = storage.managerObjectContext
+        reader.resultDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        XCTAssertEqual(reader.quickResult(for: game), win)
+        XCTAssertEqual(MatchResultSummary.playTimeSummary([game], storage: reader), "合計プレイ時間：25分")
+        XCTAssertFalse(storage.saveQuickResult(game: game, result: QuickMatchResult(kind: .games, a: 100, b: 0, playTime: nil)))
+        XCTAssertEqual(storage.quickResult(for: game), win)
+        XCTAssertFalse(storage.saveResult(game: game, sets: [[0, 0]], playTime: "25"))
+        XCTAssertEqual(storage.quickResult(for: game), win)
+        XCTAssertTrue(storage.saveResult(game: game, sets: [[2, 6]], playTime: "25"))
+        XCTAssertNil(storage.quickResult(for: game))
+        XCTAssertEqual(MatchResultSummary.outcome(game, storage: storage), -1)
+        XCTAssertTrue(storage.saveQuickResult(game: game, result: QuickMatchResult(kind: .games, a: 4, b: 4, playTime: "25")))
+        XCTAssertEqual(MatchResultSummary.outcome(game, storage: storage), 0)
+        XCTAssertEqual(storage.loadAllPlayers(uuidString: id).map(\.counts), counts)
+        XCTAssertTrue(storage.deletePadel(uuidString: id))
+        XCTAssertFalse(defaults.dictionaryRepresentation().keys.contains { $0.hasPrefix("matchResult.quick.v1.") })
+    }
+
+    @MainActor
+    func testRankingCombinesQuickAndDetailedResultsWithTiesAndMissing() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "Rankings.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.resultDefaults = defaults
+        let id = try XCTUnwrap(GameSetupViewModel(storage: storage).startNormalSession()).uuidString
+        let players = storage.loadAllPlayers(uuidString: id)
+        func match(_ ids: [Int16]) throws -> Game {
+            let game = NSEntityDescription.insertNewObject(forEntityName: "Game", into: storage.managerObjectContext) as! Game
+            game.padelID = UUID(uuidString: id)
+            game.isEnd = true
+            game.driveA = ids[0]; game.backA = ids[1]; game.driveB = ids[2]; game.backB = ids[3]
+            try storage.managerObjectContext.save()
+            return game
+        }
+        let quick = try match([0, 1, 2, 3])
+        let detailed = try match([0, 2, 1, 3])
+        let draw = try match([0, 3, 1, 2])
+        let missing = try match([0, 1, 4, 5])
+        XCTAssertTrue(storage.saveQuickResult(game: quick, result: QuickMatchResult(kind: .outcome, a: 1, b: 0, playTime: nil)))
+        XCTAssertTrue(storage.saveResult(game: detailed, sets: [[6, 4]], playTime: nil))
+        XCTAssertTrue(storage.saveQuickResult(game: draw, result: QuickMatchResult(kind: .games, a: 3, b: 3, playTime: nil)))
+        let rows = MatchResultSummary.standings(players: players, games: [quick, detailed, draw, missing], storage: storage)
+        let first = try XCTUnwrap(rows.first { $0.player.playerID == 0 })
+        XCTAssertEqual(first.rank, 1)
+        XCTAssertEqual(first.wins, 2)
+        XCTAssertEqual(first.draws, 1)
+        XCTAssertEqual(first.missing, 1)
+        XCTAssertEqual(rows.first { $0.player.playerID == 1 }?.rank, 2)
+        XCTAssertEqual(rows.first { $0.player.playerID == 2 }?.rank, 2)
+        XCTAssertEqual(rows.first { $0.player.playerID == 3 }?.rank, 4)
+        XCTAssertNil(rows.first { $0.player.playerID == 4 }?.rank)
+        XCTAssertEqual(rows.first { $0.player.playerID == 3 }?.losses, 2)
+        XCTAssertFalse(QuickMatchResult(kind: .outcome, a: 1, b: 1, playTime: nil).isValid)
+    }
+
+    @MainActor
     func testPlayerPlayTimeDistinguishesMissingAndZeroMinutes() throws {
         let storage = try storage()
         func game(_ time: String?) -> Game {
-            let game = Game(context: storage.managerObjectContext)
-            let score = Score(context: storage.managerObjectContext)
+            let game = NSEntityDescription.insertNewObject(forEntityName: "Game", into: storage.managerObjectContext) as! Game
+            let score = NSEntityDescription.insertNewObject(forEntityName: "Score", into: storage.managerObjectContext) as! Score
             score.playTime = time
             game.score = score
             return game

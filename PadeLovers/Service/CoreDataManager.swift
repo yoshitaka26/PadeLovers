@@ -25,6 +25,7 @@ final class CoreDataManager {
     // swiftlint:disable force_unwrapping
     static let shared = CoreDataManager()
     var fixedPairDefaults: UserDefaults = .standard
+    var resultDefaults: UserDefaults = .standard
     
     lazy var managerObjectModel = { () -> NSManagedObjectModel in
         let modelURL = Bundle.main.url(forResource: "PadeLovers", withExtension: "momd")
@@ -135,6 +136,7 @@ extension CoreDataManager: CoreDataManagerable {
             try managerObjectContext.save()
             removeExtraFixedPairs(uuidString: uuidString)
             removePausedFixedPairs(uuidString: uuidString)
+            removeQuickResults(uuidString: uuidString)
             return true
         } catch {
             fatalError("loadData error")
@@ -695,7 +697,11 @@ extension CoreDataManager: CoreDataManagerable {
         score.playTime = playTime
         score.padelID = game.padelID
         game.score = score
-        do { try managerObjectContext.save(); return true }
+        do {
+            try managerObjectContext.save()
+            if let key = quickResultKey(game) { resultDefaults.removeObject(forKey: key) }
+            return true
+        }
         catch {
             if existing == nil { game.score = nil; managerObjectContext.delete(score) }
             else { score.setValuesForKeys(previous) }
@@ -835,4 +841,33 @@ extension CoreDataManager: CoreDataManagerable {
         }
     }
     // swiftlint:enable force_unwrapping
+}
+
+
+extension CoreDataManager {
+    private func quickResultKey(_ game: Game) -> String? {
+        guard let id = game.padelID, !game.objectID.isTemporaryID else { return nil }
+        // 表示用gameIDは再利用され得るため、永続オブジェクトIDで別試合への誤適用を防ぐ。
+        return "matchResult.quick.v1.\(id.uuidString.lowercased()).\(game.objectID.uriRepresentation().absoluteString)"
+    }
+
+    func quickResult(for game: Game) -> QuickMatchResult? {
+        guard let key = quickResultKey(game), let data = resultDefaults.data(forKey: key),
+              let result = try? JSONDecoder().decode(QuickMatchResult.self, from: data), result.isValid else { return nil }
+        return result
+    }
+
+    func saveQuickResult(game: Game, result: QuickMatchResult) -> Bool {
+        guard game.managedObjectContext === managerObjectContext, !game.isDeleted, game.isEnd,
+              result.isValid, let key = quickResultKey(game), let data = try? JSONEncoder().encode(result) else { return false }
+        resultDefaults.set(data, forKey: key)
+        return true
+    }
+
+    func removeQuickResults(uuidString: String) {
+        let prefix = "matchResult.quick.v1.\(uuidString.lowercased())."
+        for key in resultDefaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) {
+            resultDefaults.removeObject(forKey: key)
+        }
+    }
 }

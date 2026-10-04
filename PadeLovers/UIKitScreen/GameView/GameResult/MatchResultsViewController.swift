@@ -3,11 +3,12 @@ import UIKit
 final class MatchResultsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     private let sessionID: String
     private let storage: CoreDataManager
-    private let mode = UISegmentedControl(items: ["試合", "選手"])
+    private let mode = UISegmentedControl(items: ["試合", "順位・選手"])
     private let summary = UILabel()
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private var games: [Game] = []
     private var players: [Player] = []
+    private var standings: [MatchResultSummary.Standing] = []
 
     init(sessionID: String, storage: CoreDataManager = .shared) {
         self.storage = storage
@@ -56,7 +57,8 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         render()
     }
     private func render() {
-        let recorded = games.filter { !MatchResultSummary.sets($0.score).isEmpty }.count
+        standings = MatchResultSummary.standings(players: players, games: games, storage: storage)
+        let recorded = games.filter { MatchResultSummary.outcome($0, storage: storage) != nil }.count
         summary.text = "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)"
         if mode.selectedSegmentIndex == 0 && games.isEmpty {
             var empty = UIContentUnavailableConfiguration.empty()
@@ -78,12 +80,17 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         if mode.selectedSegmentIndex == 0 {
             let game = games[indexPath.row]
             let sets = MatchResultSummary.sets(game.score)
+            let quick = storage.quickResult(for: game)
             let number = games.count - indexPath.row
             let a = MatchResultSummary.teamNames(game: game, players: players, teamA: true)
             let b = MatchResultSummary.teamNames(game: game, players: players, teamA: false)
             config.text = "第\(number)試合\n\(a)\n対 \(b)"
-            if sets.isEmpty {
-                config.secondaryText = "スコア未入力・タップして記録"
+            if let quick {
+                config.secondaryText = quick.displayText
+                if let time = quick.playTime { config.secondaryText? += "\n記録時間 \(time)分" }
+                config.image = UIImage(systemName: "checkmark.circle")
+            } else if sets.isEmpty {
+                config.secondaryText = "結果未入力・タップして記録"
                 config.image = UIImage(systemName: "square.and.pencil")
             } else {
                 let wins = MatchResultSummary.wins(sets)
@@ -93,31 +100,24 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             }
             cell.accessoryType = .disclosureIndicator
             cell.accessibilityTraits = .button
-            cell.accessibilityHint = sets.isEmpty ? "スコアを入力" : "スコアを修正"
+            cell.accessibilityHint = sets.isEmpty && quick == nil ? "結果を入力" : "結果を修正"
         } else {
-            let player = players[indexPath.row]
+            let standing = standings[indexPath.row]
+            let player = standing.player
             let matches = games.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) }
-            var wins = 0, losses = 0, draws = 0, missing = 0
-            for game in matches {
-                let sets = MatchResultSummary.sets(game.score)
-                if sets.isEmpty { missing += 1; continue }
-                let result = MatchResultSummary.wins(sets)
-                let isA = [game.driveA, game.backA].contains(player.playerID)
-                let own = isA ? result.a : result.b, other = isA ? result.b : result.a
-                if own > other { wins += 1 } else if own < other { losses += 1 } else { draws += 1 }
-            }
-            config.text = player.name ?? "選手"
+            let rank = standing.rank.map { "\($0)位" } ?? "順位なし"
+            config.text = "\(rank)　\(player.name ?? "選手")"
             let correction = Int(player.counts) - matches.count
             let appearances = "終了した試合：\(matches.count)試合" + (correction != 0 ? "\n組み合わせ用の出場回数：\(player.counts)回（補正込み）" : "")
-            config.secondaryText = appearances + "\n" + MatchResultSummary.playTimeSummary(matches)
-                + "\n成績：\(wins)勝 \(losses)敗 \(draws)分\nスコア未入力：\(missing)試合"
+            config.secondaryText = appearances + "\n" + MatchResultSummary.playTimeSummary(matches, storage: storage)
+                + "\n成績：\(standing.wins)勝 \(standing.losses)敗 \(standing.draws)分\n結果未入力：\(standing.missing)試合"
             cell.selectionStyle = .none
         }
         cell.contentConfiguration = config
         return cell
     }
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        mode.selectedSegmentIndex == 1 ? "このセッションの終了試合を集計しています。プレイ時間は組み合わせ作成から終了までの記録時間（分単位）の合計です。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。進行中の試合と時間未記録の試合は合計に含みません。成績は入力済みスコアから集計します。" : nil
+        mode.selectedSegmentIndex == 1 ? "勝利数が多い順、同数は同順位です（1位・1位・3位）。記録のない選手には順位を付けません。出場数が異なる場合も勝利数で比較します。\nこのセッションの終了試合を集計しています。プレイ時間は組み合わせ作成から終了までの記録時間（分単位）の合計です。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。進行中の試合と時間未記録の試合は合計に含みません。勝敗だけ・ゲーム数・セット別の記録を共通で集計します。" : nil
     }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)

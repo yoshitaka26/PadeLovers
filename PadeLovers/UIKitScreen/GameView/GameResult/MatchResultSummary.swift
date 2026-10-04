@@ -1,9 +1,9 @@
 import Foundation
 
 struct MatchResultSummary {
-    static func playTimeSummary(_ games: [Game]) -> String {
+    static func playTimeSummary(_ games: [Game], storage: CoreDataManager? = nil) -> String {
         let minutes = games.compactMap { game -> Int? in
-            guard let text = game.score?.playTime,
+            guard let text = storage?.quickResult(for: game)?.playTime ?? game.score?.playTime,
                   let value = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)), value >= 0 else { return nil }
             return value
         }
@@ -29,5 +29,66 @@ struct MatchResultSummary {
     static func teamNames(game: Game, players: [Player], teamA: Bool) -> String {
         let ids = teamA ? [game.driveA, game.backA] : [game.driveB, game.backB]
         return ids.map { id in players.first { $0.playerID == id }?.name ?? "選手\(id + 1)" }.joined(separator: " ＋ ")
+    }
+}
+
+// 簡易記録は既存Scoreに架空のセットとして保存せず、別設定で入力方式を保持する。
+struct QuickMatchResult: Codable, Equatable {
+    enum Kind: String, Codable { case outcome, games }
+    let kind: Kind
+    let a: Int
+    let b: Int
+    let playTime: String?
+    var isValid: Bool {
+        switch kind {
+        case .outcome: return [(1, 0), (0, 1), (0, 0)].contains { $0.0 == a && $0.1 == b }
+        case .games: return (0...99).contains(a) && (0...99).contains(b)
+        }
+    }
+    var outcome: Int { a == b ? 0 : (a > b ? 1 : -1) }
+    var displayText: String {
+        let result = outcome == 0 ? "引き分け" : (outcome > 0 ? "チームAの勝ち" : "チームBの勝ち")
+        return kind == .outcome ? result : "ゲーム数 \(a) − \(b)・\(result)"
+    }
+}
+
+extension MatchResultSummary {
+    // 1はA勝利、-1はB勝利、0は引き分け。nilは未記録。
+    static func outcome(_ game: Game, storage: CoreDataManager) -> Int? {
+        if let quick = storage.quickResult(for: game) { return quick.outcome }
+        let recorded = sets(game.score)
+        guard !recorded.isEmpty else { return nil }
+        let result = wins(recorded)
+        return result.a == result.b ? 0 : (result.a > result.b ? 1 : -1)
+    }
+
+    struct Standing {
+        let player: Player
+        var wins = 0
+        var losses = 0
+        var draws = 0
+        var missing = 0
+        var rank: Int?
+        var recorded: Int { wins + losses + draws }
+    }
+
+    static func standings(players: [Player], games: [Game], storage: CoreDataManager) -> [Standing] {
+        var rows = players.map { player -> Standing in
+            var row = Standing(player: player)
+            for game in games where game.isEnd && [game.driveA, game.backA, game.driveB, game.backB].contains(player.playerID) {
+                guard let result = outcome(game, storage: storage) else { row.missing += 1; continue }
+                let own = [game.driveA, game.backA].contains(player.playerID) ? result : -result
+                if own > 0 { row.wins += 1 } else if own < 0 { row.losses += 1 } else { row.draws += 1 }
+            }
+            return row
+        }.sorted {
+            if ($0.recorded > 0) != ($1.recorded > 0) { return $0.recorded > 0 }
+            if $0.wins != $1.wins { return $0.wins > $1.wins }
+            return $0.player.playerID < $1.player.playerID
+        }
+        for index in rows.indices where rows[index].recorded > 0 {
+            rows[index].rank = rows.filter { $0.recorded > 0 && $0.wins > rows[index].wins }.count + 1
+        }
+        return rows
     }
 }
