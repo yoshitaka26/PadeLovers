@@ -178,6 +178,7 @@
 		CDE100000000000000000004 /* AppearanceAdjustmentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */; };
 		CDE100000000000000000006 /* FinalResultsReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000005 /* FinalResultsReport.swift */; };
 		CDE100000000000000000008 /* FinalResultsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000007 /* FinalResultsViewController.swift */; };
+		CDE10000000000000000000A /* View+ReadableScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000009 /* View+ReadableScreen.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -368,6 +369,7 @@
 		CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift; sourceTree = SOURCE_ROOT; };
 		CDE100000000000000000005 /* FinalResultsReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsReport.swift; sourceTree = SOURCE_ROOT; };
 		CDE100000000000000000007 /* FinalResultsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsViewController.swift; sourceTree = SOURCE_ROOT; };
+		CDE100000000000000000009 /* View+ReadableScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PadeLovers/Extensions/View+ReadableScreen.swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -535,6 +537,7 @@
 				E43C707E267AC4CC00E28E8A /* ReordScoreViewModel.swift */,
 				1DE44E2C6A05C8F001BA37C5 /* ScoreEntryViewController.swift */,
 				CDE100000000000000000007 /* FinalResultsViewController.swift */,
+				CDE100000000000000000009 /* View+ReadableScreen.swift */,
 				CDE100000000000000000005 /* FinalResultsReport.swift */,
 				CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */,
 				CDE100000000000000000001 /* AppearanceAdjustment.swift */,
@@ -1297,6 +1300,7 @@
 				B3DDA01D3680DF16B85AC425 /* MatchResultSummary.swift in Sources */,
 				6B2BF8E84BD70DBDA1D38F23 /* MatchResultsViewController.swift in Sources */,
 				A1993B70ADBC364ABE35872F /* ScoreEntryViewController.swift in Sources */,
+				CDE10000000000000000000A /* View+ReadableScreen.swift in Sources */,
 				CDE100000000000000000008 /* FinalResultsViewController.swift in Sources */,
 				CDE100000000000000000006 /* FinalResultsReport.swift in Sources */,
 				CDE100000000000000000004 /* AppearanceAdjustmentViewController.swift in Sources */,

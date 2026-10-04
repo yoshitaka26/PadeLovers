@@ -20,12 +20,14 @@ struct HomeView: View {
         NavigationStack(path: $path) {
             TabView(selection: $tab) {
                 playHome
+                    .readableScreen()
                     .tabItem { Label("試合", systemImage: "figure.tennis") }
                     .tag(HomeTab.play)
                 CommonDataView()
                     .tabItem { Label("メンバー", systemImage: "person.2") }
                     .tag(HomeTab.members)
                 records
+                    .readableScreen()
                     .tabItem { Label("記録", systemImage: "clock") }
                     .tag(HomeTab.records)
             }
@@ -138,6 +140,7 @@ struct HomeView: View {
                 }
             }
         }
+        .readableScreen()
         .navigationTitle("保存した試合")
     }
 

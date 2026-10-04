@@ -16,6 +16,7 @@ struct MixGameTabView: View {
     var body: some View {
         TabView(selection: $viewModel.tab) {
             PlayerSettingList(viewModel: viewModel)
+                .readableScreen()
                 .tabItem {
                     Image(systemName: "person.crop.rectangle.stack")
                     Text("設定")
@@ -23,6 +24,7 @@ struct MixGameTabView: View {
                 .tint(nil)
                 .tag(MixGameViewModel.MixGameTab.setting)
             GameSettingList(viewModel: viewModel)
+                .readableScreen()
                 .tabItem {
                     Image(systemName: "figure.tennis")
                     Text("試合")

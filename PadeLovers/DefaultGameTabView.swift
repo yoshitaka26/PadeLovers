@@ -42,6 +42,7 @@ struct DefaultGameTabView: View {
     var body: some View {
         TabView(selection: $selection) {
             GameViewSettingRepresentable(groupID: groupID, padelID: padelID)
+                .readableScreen()
                 .ignoresSafeArea(.container, edges: .bottom)
                 .tabItem {
                     Image(systemName: "person.crop.rectangle.stack")
@@ -49,6 +50,7 @@ struct DefaultGameTabView: View {
                 }
                 .tag(Screen.gameSetting)
             GameDataRepresentable()
+                .readableScreen()
                 .ignoresSafeArea(.container, edges: .bottom)
                 .tabItem {
                     Image(systemName: "person.3")
@@ -56,6 +58,7 @@ struct DefaultGameTabView: View {
                 }
                 .tag(Screen.gameData)
             GameResultRepresentable()
+                .readableScreen()
                 .ignoresSafeArea(.container, edges: .bottom)
                 .tabItem {
                     Image(systemName: "doc.text.magnifyingglass")

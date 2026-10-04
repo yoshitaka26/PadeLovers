@@ -77,6 +77,7 @@ struct StartGameView: View {
                 }
             }
         }
+        .readableScreen()
         .navigationTitle("新しい試合")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: model.useRoster) { _, _ in model.fixedPairs = []; model.adjustCourtCount() }

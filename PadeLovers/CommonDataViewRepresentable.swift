@@ -13,6 +13,7 @@ struct CommonDataView: View {
         VStack {
             CommonDataViewRepresentable()
         }
+        .readableScreen()
         .ignoresSafeArea(.container, edges: .bottom)
     }
 }

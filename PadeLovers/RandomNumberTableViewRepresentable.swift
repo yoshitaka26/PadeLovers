@@ -3,6 +3,7 @@ import SwiftUI
 struct RandomNumberTableView: View {
     var body: some View {
         RandomNumberTableViewRepresentable()
+            .readableScreen()
     }
 }
 
