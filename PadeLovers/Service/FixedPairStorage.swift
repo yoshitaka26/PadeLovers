@@ -4,6 +4,27 @@ import Foundation
 extension CoreDataManager {
     private func extraPairsKey(_ id: String) -> String { "fixedPairs.extra.v1.\(id.lowercased())" }
 
+    static func fixedPairKey(_ pair: [Int16]) -> String {
+        pair.sorted().map(String.init).joined(separator: ":")
+    }
+
+    private func pausedPairsKey(_ id: String) -> String { "fixedPairs.paused.v1.\(id.lowercased())" }
+
+    func loadPausedFixedPairs(uuidString: String) -> Set<String>? {
+        guard let data = fixedPairDefaults.data(forKey: pausedPairsKey(uuidString)) else { return [] }
+        return (try? JSONDecoder().decode([String].self, from: data)).map { Set($0) }
+    }
+
+    func loadActiveFixedPairs(uuidString: String) -> [[Int16]]? {
+        guard let pairs = loadFixedPairs(uuidString: uuidString),
+              let paused = loadPausedFixedPairs(uuidString: uuidString) else { return nil }
+        return pairs.filter { !paused.contains(Self.fixedPairKey($0)) }
+    }
+
+    func removePausedFixedPairs(uuidString: String) {
+        fixedPairDefaults.removeObject(forKey: pausedPairsKey(uuidString))
+    }
+
     func loadFixedPairs(uuidString: String) -> [[Int16]]? {
         guard let session = loadPadel(uuidString: uuidString) else { return nil }
         var pairs: [[Int16]] = []
@@ -27,7 +48,10 @@ extension CoreDataManager {
             && Set(pairs.flatMap { $0 }).count == pairs.count * 2
     }
 
-    func saveFixedPairs(_ pairs: [[Int16]], uuidString: String) -> Bool {
+    func saveFixedPairs(_ pairs: [[Int16]], uuidString: String, pausedPairs: Set<String>? = nil) -> Bool {
+        guard let paused = pausedPairs ?? loadPausedFixedPairs(uuidString: uuidString) else { return false }
+        let retained = paused.intersection(Set(pairs.map(Self.fixedPairKey)))
+        guard let pausedData = try? JSONEncoder().encode(retained.sorted()) else { return false }
         let players = loadAllPlayers(uuidString: uuidString)
         guard Self.validFixedPairs(pairs, playerIDs: Set(players.map(\.playerID))),
               let session = loadPadel(uuidString: uuidString), let a = session.pairingA, let b = session.pairingB,
@@ -45,6 +69,8 @@ extension CoreDataManager {
         }
         if pairs.count > 2 { fixedPairDefaults.set(extras, forKey: extraPairsKey(uuidString)) }
         else { removeExtraFixedPairs(uuidString: uuidString) }
+        if retained.isEmpty { removePausedFixedPairs(uuidString: uuidString) }
+        else { fixedPairDefaults.set(pausedData, forKey: pausedPairsKey(uuidString)) }
         return true
     }
 

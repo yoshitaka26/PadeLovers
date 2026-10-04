@@ -5,6 +5,7 @@ final class GameTableViewCell: UITableViewCell {
     let gameFinishButton = UIButton(type: .system)
     private let courtLabel = UILabel()
     private let timeLabel = UILabel()
+    private let fixedPairLabel = UILabel()
     var onSelectPlayer: ((Int16) -> Void)?
     private let emptyLabel = UILabel()
     private let teams = UIStackView()
@@ -30,14 +31,14 @@ final class GameTableViewCell: UITableViewCell {
         actions.spacing = 8
         actions.addArrangedSubview(playerChangeButton)
         actions.addArrangedSubview(gameFinishButton)
-        let content = UIStackView(arrangedSubviews: [courtLabel, timeLabel, teams, emptyLabel, actions])
+        let content = UIStackView(arrangedSubviews: [courtLabel, timeLabel, teams, fixedPairLabel, emptyLabel, actions])
         content.axis = .vertical
         content.spacing = 12
         content.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(content)
         teams.axis = .vertical
         teams.spacing = 12
-        for label in [courtLabel, timeLabel, emptyLabel] {
+        for label in [courtLabel, timeLabel, fixedPairLabel, emptyLabel] {
             label.numberOfLines = 0
             label.font = .preferredFont(forTextStyle: .body)
             label.adjustsFontForContentSizeCategory = true
@@ -48,6 +49,8 @@ final class GameTableViewCell: UITableViewCell {
         timeLabel.font = .preferredFont(forTextStyle: .subheadline)
         timeLabel.textColor = .secondaryLabel
         emptyLabel.textColor = .secondaryLabel
+        fixedPairLabel.font = .preferredFont(forTextStyle: .caption1)
+        fixedPairLabel.textColor = .secondaryLabel
         playerChangeButton.configuration = .tinted()
         playerChangeButton.configuration?.title = "交代・組み直し"
         playerChangeButton.configuration?.image = UIImage(systemName: "arrow.left.arrow.right")
@@ -80,6 +83,30 @@ final class GameTableViewCell: UITableViewCell {
         playerRows.forEach { $0.axis = axis }
     }
 
+    private func showFixedPairs(game: Game) {
+        guard let id = game.padelID?.uuidString else { return }
+        let storage = CoreDataManager.shared
+        guard let pairs = storage.loadFixedPairs(uuidString: id),
+              let paused = storage.loadPausedFixedPairs(uuidString: id) else {
+            fixedPairLabel.text = "固定ペアの状態を読み込めません"
+            fixedPairLabel.isHidden = false
+            return
+        }
+        let teams = [Set([game.driveA, game.backA]), Set([game.driveB, game.backB])]
+        let participants = teams[0].union(teams[1])
+        let players = storage.loadAllPlayers(uuidString: id)
+        let lines = pairs.filter { !participants.isDisjoint(with: $0) }.map { pair in
+            let names = pair.map { id in players.first { $0.playerID == id }?.name ?? "選手" }.joined(separator: " ＋ ")
+            if paused.contains(CoreDataManager.fixedPairKey(pair)) {
+                return "\(names)：固定を一時停止中（次の組み合わせから）"
+            }
+            let together = teams.contains(Set(pair))
+            return together ? "固定ペア：\(names)" : "固定ペア：\(names)・この試合では別々"
+        }
+        fixedPairLabel.text = lines.joined(separator: "\n")
+        fixedPairLabel.isHidden = lines.isEmpty
+    }
+
     func setGameCell(court: Court) {
         courtLabel.text = court.name ?? "コート"
         tag = Int(court.courtID)
@@ -87,6 +114,7 @@ final class GameTableViewCell: UITableViewCell {
         gameFinishButton.tag = tag
         let game = court.onGame
         teams.isHidden = game == nil
+        fixedPairLabel.isHidden = true
         emptyLabel.isHidden = game != nil
         playerChangeButton.isHidden = game == nil
         emptyLabel.text = "次の試合を待っています。参加者と固定ペアの条件を満たすと組み合わせを作れます。"
@@ -100,6 +128,7 @@ final class GameTableViewCell: UITableViewCell {
         teams.arrangedSubviews.forEach { $0.removeFromSuperview() }
         playerRows.removeAll()
         let players = game.fetchAllPlayers()
+        showFixedPairs(game: game)
         for (title, positions) in [("チームA", [PositionType.driveA, .backA]), ("チームB", [.driveB, .backB])] {
             let label = UILabel()
             label.text = title

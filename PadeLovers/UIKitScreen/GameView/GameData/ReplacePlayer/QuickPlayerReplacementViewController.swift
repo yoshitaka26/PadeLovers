@@ -115,7 +115,7 @@ final class QuickPlayerReplacementViewController: UITableViewController {
     private func selectTarget(_ target: Player) {
         guard let source, let game = sourceGame else { return }
         let targetGame = target.onGame
-        guard let pairs = CoreDataManager.shared.loadFixedPairs(uuidString: sessionID) else {
+        guard let pairs = CoreDataManager.shared.loadActiveFixedPairs(uuidString: sessionID) else {
             showError("固定ペアの設定を読み込めませんでした。交換は行っていません。")
             return
         }

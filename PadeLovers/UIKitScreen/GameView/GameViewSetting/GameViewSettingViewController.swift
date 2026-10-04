@@ -175,7 +175,10 @@ extension GameViewSettingViewController: UITableViewDataSource {
             var config = cell.defaultContentConfiguration()
             config.text = "固定ペアを設定"
             let id = UserDefaultsUtil.shared.padelID ?? ""
-            config.secondaryText = CoreDataManager.shared.loadFixedPairs(uuidString: id).map { "\($0.count)組・次の組み合わせから反映" } ?? "設定を読み込めません"
+            if let pairs = CoreDataManager.shared.loadFixedPairs(uuidString: id),
+               let active = CoreDataManager.shared.loadActiveFixedPairs(uuidString: id) {
+                config.secondaryText = "有効\(active.count)組・一時停止\(pairs.count - active.count)組"
+            } else { config.secondaryText = "設定を読み込めません" }
             cell.contentConfiguration = config
             cell.accessoryType = .disclosureIndicator
             let button = UIButton(type: .system)

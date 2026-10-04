@@ -17,6 +17,76 @@ final class GameSetupTests: XCTestCase {
     }
 
     @MainActor
+    func testPausedPairPersistsWithoutChangingCurrentMatchAndResumes() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "PausedPairs.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.fixedPairDefaults = defaults
+        let model = GameSetupViewModel(storage: storage)
+        model.playerCount = 5
+        model.courtCount = 1
+        model.fixedPairs = [[0, 1]]
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        let courtID = Int(try XCTUnwrap(game.court).courtID)
+        let original = [game.driveA, game.backA, game.driveB, game.backB]
+        let key = CoreDataManager.fixedPairKey([1, 0])
+        XCTAssertEqual(storage.loadPausedFixedPairs(uuidString: id), [])
+        XCTAssertNil(defaults.data(forKey: "fixedPairs.paused.v1.\(id.lowercased())"))
+        XCTAssertTrue(storage.saveFixedPairs([[0, 1]], uuidString: id, pausedPairs: [key]))
+        XCTAssertEqual([game.driveA, game.backA, game.driveB, game.backB], original)
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id), [[0, 1]])
+        let reopened = CoreDataManager()
+        reopened.managerObjectContext = storage.managerObjectContext
+        reopened.fixedPairDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        XCTAssertEqual(reopened.loadPausedFixedPairs(uuidString: id), [key])
+        XCTAssertEqual(reopened.loadActiveFixedPairs(uuidString: id), [])
+        let organizer = GameOrganizeManager(coreDataManager: reopened)
+        organizer.gameDelete(courtID: courtID)
+        let resting = try XCTUnwrap(storage.loadAllPlayers(uuidString: id).first { $0.playerID == 1 })
+        resting.isPlaying = false
+        try storage.managerObjectContext.save()
+        XCTAssertTrue(organizer.organaizeMatch(courtID: courtID))
+        organizer.gameDelete(courtID: courtID)
+        XCTAssertTrue(reopened.saveFixedPairs([[0, 1]], uuidString: id, pausedPairs: []))
+        XCTAssertFalse(organizer.organaizeMatch(courtID: courtID))
+        resting.isPlaying = true
+        try storage.managerObjectContext.save()
+        XCTAssertTrue(organizer.organaizeMatch(courtID: courtID))
+        let resumed = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        XCTAssertTrue([Set([resumed.driveA, resumed.backA]), Set([resumed.driveB, resumed.backB])].contains([0, 1]))
+    }
+
+    @MainActor
+    func testPausedPairCleanupAndCorruptSettingsFailClosed() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "PausedPairs.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.fixedPairDefaults = defaults
+        let model = GameSetupViewModel(storage: storage)
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let key = "fixedPairs.paused.v1.\(id.lowercased())"
+        XCTAssertTrue(storage.saveFixedPairs([[0, 1], [2, 3]], uuidString: id, pausedPairs: ["0:1"]))
+        XCTAssertTrue(storage.saveFixedPairs([[2, 3], [1, 0]], uuidString: id))
+        XCTAssertEqual(storage.loadActiveFixedPairs(uuidString: id), [[2, 3]])
+        XCTAssertTrue(storage.saveFixedPairs([[2, 3]], uuidString: id))
+        XCTAssertEqual(storage.loadPausedFixedPairs(uuidString: id), [])
+        XCTAssertNil(defaults.data(forKey: key))
+        defaults.set(Data("invalid".utf8), forKey: key)
+        XCTAssertNil(storage.loadActiveFixedPairs(uuidString: id))
+        XCTAssertFalse(storage.saveFixedPairs([], uuidString: id))
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id), [[2, 3]])
+        XCTAssertTrue(storage.deletePadel(uuidString: id))
+        XCTAssertNil(defaults.data(forKey: key))
+    }
+
+    @MainActor
     func testQuickStartCreatesSelectedPeopleAndCourtsExactlyOnce() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }

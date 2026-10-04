@@ -3,8 +3,17 @@ import SwiftUI
 struct FixedPairFields: View {
     let players: [GameSetupParticipant]
     @Binding var pairs: [[Int]]
+    @Binding var pausedPairs: Set<String>
+    var allowsPause = false
     @State private var first = -1
     @State private var second = -1
+
+    init(players: [GameSetupParticipant], pairs: Binding<[[Int]]>, pausedPairs: Binding<Set<String>> = .constant([]), allowsPause: Bool = false) {
+        self.players = players
+        self._pairs = pairs
+        self._pausedPairs = pausedPairs
+        self.allowsPause = allowsPause
+    }
 
     private var available: [GameSetupParticipant] {
         let used = Set(pairs.flatMap { $0 })
@@ -15,15 +24,32 @@ struct FixedPairFields: View {
         Section {
             if pairs.isEmpty { Text("固定ペアなし").foregroundStyle(.secondary) }
             ForEach(Array(pairs.enumerated()), id: \.offset) { index, pair in
-                HStack {
-                    Text(pair.map { id in players.first { $0.id == id }?.name ?? "不明な選手" }.joined(separator: " ＋ "))
-                    Spacer()
-                    Button(role: .destructive) { pairs.remove(at: index) } label: {
-                        Label("固定ペア\(index + 1)を解除", systemImage: "minus.circle")
-                            .labelStyle(.iconOnly)
-                            .frame(minWidth: 44, minHeight: 44)
+                let key = CoreDataManager.fixedPairKey(pair.map { Int16($0) })
+                let names = pair.map { id in players.first { $0.id == id }?.name ?? "不明な選手" }.joined(separator: " ＋ ")
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(names)
+                    if allowsPause {
+                        Label(pausedPairs.contains(key) ? "一時停止中" : "固定が有効", systemImage: pausedPairs.contains(key) ? "pause.circle" : "link")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    HStack {
+                        if allowsPause {
+                            Button(pausedPairs.contains(key) ? "固定を再開" : "一時停止") {
+                                if pausedPairs.contains(key) { pausedPairs.remove(key) }
+                                else { pausedPairs.insert(key) }
+                            }
+                            .accessibilityLabel("\(names)の\(pausedPairs.contains(key) ? "固定を再開" : "固定を一時停止")")
+                        }
+                        Spacer()
+                        Button("登録を削除", role: .destructive) {
+                            pausedPairs.remove(key)
+                            pairs.remove(at: index)
+                        }
+                        .accessibilityLabel("\(names)の固定ペア登録を削除")
                     }
                     .buttonStyle(.borderless)
+                    .frame(minHeight: 44)
                 }
             }
             if available.count >= 2 && pairs.count < 10 {
@@ -44,7 +70,7 @@ struct FixedPairFields: View {
         } header: {
             Text("固定ペア・\(pairs.count)組")
         } footer: {
-            Text("同じ人を複数のペアには登録できません。最大\(min(10, players.count / 2))組です。片方が休憩中・試合中なら相方も待機します。変更は次に作る組み合わせから反映されます。")
+            Text((allowsPause ? "一時停止は再開するまで続きます。保存すると次の組み合わせから反映され、進行中の試合は変わりません。\n" : "") + "同じ人を複数のペアには登録できません。最大\(min(10, players.count / 2))組です。有効な固定ペアは、片方が休憩中・試合中なら相方も待機します。変更は次に作る組み合わせから反映されます。")
         }
         .onChange(of: first) { _, value in if second == value { second = -1 } }
         .onChange(of: available.map(\.id)) { _, ids in

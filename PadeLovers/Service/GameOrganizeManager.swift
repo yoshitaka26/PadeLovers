@@ -256,7 +256,7 @@ final class GameOrganizeManager {
             participants: players.map { PairingParticipant(id: $0.playerID, playCount: Int($0.counts)) },
             completedMatches: history
         )
-        guard let pairs = coreDataManager.loadFixedPairs(uuidString: padelID) else { return nil }
+        guard let pairs = coreDataManager.loadActiveFixedPairs(uuidString: padelID) else { return nil }
         guard let result = try? SportsPairingAdapter.makeMatch(participants: participants, fixedPairs: pairs),
               result.teamA.count == 2, result.teamB.count == 2 else { return nil }
         return (result, players)

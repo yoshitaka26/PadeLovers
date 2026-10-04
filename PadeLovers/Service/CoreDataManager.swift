@@ -134,6 +134,7 @@ extension CoreDataManager: CoreDataManagerable {
             managerObjectContext.delete(padel)
             try managerObjectContext.save()
             removeExtraFixedPairs(uuidString: uuidString)
+            removePausedFixedPairs(uuidString: uuidString)
             return true
         } catch {
             fatalError("loadData error")
