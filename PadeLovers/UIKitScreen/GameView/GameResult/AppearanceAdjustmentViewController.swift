@@ -7,7 +7,6 @@ final class AppearanceAdjustmentViewController: UITableViewController {
     private let completedCount: Int
     private let history: [AppearanceAdjustment]?
     private let countField = UITextField()
-    private let noteField = UITextField()
     var onSaved: (() -> Void)?
 
     init(player: Player, completedCount: Int, storage: CoreDataManager) {
@@ -35,14 +34,11 @@ final class AppearanceAdjustmentViewController: UITableViewController {
         countField.keyboardType = .numberPad
         countField.accessibilityLabel = "組み合わせ用の出場回数"
         countField.addAction(UIAction { [weak self] _ in self?.countField.selectAll(nil) }, for: .editingDidBegin)
-        noteField.placeholder = "変更理由（任意・200文字まで）"
-        noteField.accessibilityLabel = "変更理由"
-        noteField.returnKeyType = .done
-        noteField.addAction(UIAction { [weak self] _ in self?.view.endEditing(true) }, for: .editingDidEndOnExit)
+
     }
     override func numberOfSections(in tableView: UITableView) -> Int { 2 }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        section == 0 ? 3 : max(1, history?.count ?? 0)
+        section == 0 ? 2 : max(1, history?.count ?? 0)
     }
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         section == 0 ? "組み合わせ用の出場回数" : "変更履歴"
@@ -53,8 +49,8 @@ final class AppearanceAdjustmentViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
         cell.selectionStyle = .none
-        if indexPath.section == 0 && indexPath.row < 2 {
-            let field = indexPath.row == 0 ? countField : noteField
+        if indexPath.section == 0 && indexPath.row == 0 {
+            let field = countField
             field.font = .preferredFont(forTextStyle: .body)
             field.adjustsFontForContentSizeCategory = true
             field.borderStyle = .roundedRect
@@ -90,7 +86,7 @@ final class AppearanceAdjustmentViewController: UITableViewController {
     @objc private func save() {
         view.endEditing(true)
         guard let count = Int((countField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)),
-              storage.adjustAppearances(for: player, expectedCount: originalCount, count: count, note: noteField.text ?? "") else {
+              storage.adjustAppearances(for: player, expectedCount: originalCount, count: count, note: "") else {
             let alert = UIAlertController(title: "保存できません", message: "0〜999の回数を入力してください。回数や試合が変更された場合は、開き直して確認してください。", preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "閉じる", style: .cancel))
             present(alert, animated: true)
