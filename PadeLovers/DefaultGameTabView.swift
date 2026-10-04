@@ -105,8 +105,7 @@ struct GameDataRepresentable: UIViewControllerRepresentable {
 
 struct GameResultRepresentable: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        let viewController = UIStoryboard(name: "GameResult", bundle: nil).instantiateInitialViewController() as! GameResultViewController
-        return viewController
+        return MatchResultsViewController(sessionID: UserDefaultsUtil.shared.padelID ?? "")
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) { }

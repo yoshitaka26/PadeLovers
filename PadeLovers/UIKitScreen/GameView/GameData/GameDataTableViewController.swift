@@ -100,13 +100,11 @@ final class GameDataTableViewController: BaseTableViewController {
         }).disposed(by: disposeBag)
         viewModel.showResultModalView.subscribe(onNext: { [weak self] game in
             guard let self = self else { return }
-            let storyboard = UIStoryboard(name: "RecordScore", bundle: nil)
-            let modalVC = storyboard.instantiateViewController(identifier: "RecordScore")
-            if let recordVC = modalVC as? RecordScoreViewController {
-                recordVC.delegate = self
-                recordVC.gameData = game
-                self.openReplaceWindow(windowNavigation: modalVC, modalSize: CGSize(width: 400, height: 600))
-            }
+            let editor = ScoreEntryViewController(game: game, justFinished: true)
+            editor.onSaved = { [weak self] in self?.viewModel.loadGameData.onNext(()) }
+            let navigation = UINavigationController(rootViewController: editor)
+            navigation.sheetPresentationController?.detents = [.large()]
+            self.present(navigation, animated: true)
         }).disposed(by: disposeBag)
         viewModel.messageAlert.subscribe(onNext: { [weak self] messageType in
             guard let self = self else { return }

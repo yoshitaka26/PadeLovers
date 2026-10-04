@@ -1,0 +1,128 @@
+import UIKit
+
+final class MatchResultsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
+    private let sessionID: String
+    private let storage: CoreDataManager
+    private let mode = UISegmentedControl(items: ["試合", "選手"])
+    private let summary = UILabel()
+    private let table = UITableView(frame: .zero, style: .insetGrouped)
+    private var games: [Game] = []
+    private var players: [Player] = []
+
+    init(sessionID: String, storage: CoreDataManager = .shared) {
+        self.storage = storage
+        self.sessionID = sessionID
+        super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemGroupedBackground
+        mode.selectedSegmentIndex = 0
+        mode.addTarget(self, action: #selector(changeMode), for: .valueChanged)
+        summary.font = .preferredFont(forTextStyle: .subheadline)
+        summary.adjustsFontForContentSizeCategory = true
+        summary.textColor = .secondaryLabel
+        summary.numberOfLines = 0
+        let controls = UIStackView(arrangedSubviews: [mode, summary])
+        controls.axis = .vertical
+        controls.spacing = 12
+        controls.isLayoutMarginsRelativeArrangement = true
+        controls.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 20, bottom: 4, trailing: 20)
+        let content = UIStackView(arrangedSubviews: [controls, table])
+        content.axis = .vertical
+        content.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(content)
+        NSLayoutConstraint.activate([
+            content.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            content.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            content.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
+        table.dataSource = self
+        table.delegate = self
+        table.rowHeight = UITableView.automaticDimension
+        table.estimatedRowHeight = 140
+        NotificationCenter.default.addObserver(self, selector: #selector(reload), name: .updateDataNotificationByEditData, object: nil)
+    }
+    deinit { NotificationCenter.default.removeObserver(self) }
+    override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); reload() }
+    @objc private func changeMode() { table.setContentOffset(.zero, animated: false); render() }
+    @objc private func reload() {
+        guard UUID(uuidString: sessionID) != nil else { return }
+        games = storage.loadGamesForResult(uuidString: sessionID).sorted { $0.gameID > $1.gameID }
+        players = storage.loadAllPlayers(uuidString: sessionID).filter { player in player.isPlaying || player.counts > 0 || games.contains { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) } }
+        render()
+    }
+    private func render() {
+        let recorded = games.filter { !MatchResultSummary.sets($0.score).isEmpty }.count
+        summary.text = "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)"
+        if mode.selectedSegmentIndex == 0 && games.isEmpty {
+            var empty = UIContentUnavailableConfiguration.empty()
+            empty.image = UIImage(systemName: "sportscourt")
+            empty.text = "まだ終了した試合はありません"
+            empty.secondaryText = "試合が終わると、ここで結果を確認・入力できます。"
+            table.backgroundView = UIContentUnavailableView(configuration: empty)
+        } else { table.backgroundView = nil }
+        table.reloadData()
+    }
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { mode.selectedSegmentIndex == 0 ? games.count : players.count }
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+        var config = cell.defaultContentConfiguration()
+        config.textProperties.numberOfLines = 0
+        config.secondaryTextProperties.numberOfLines = 0
+        config.directionalLayoutMargins.top = 16
+        config.directionalLayoutMargins.bottom = 16
+        if mode.selectedSegmentIndex == 0 {
+            let game = games[indexPath.row]
+            let sets = MatchResultSummary.sets(game.score)
+            let number = games.count - indexPath.row
+            let a = MatchResultSummary.teamNames(game: game, players: players, teamA: true)
+            let b = MatchResultSummary.teamNames(game: game, players: players, teamA: false)
+            config.text = "第\(number)試合\n\(a)\n対 \(b)"
+            if sets.isEmpty {
+                config.secondaryText = "スコア未入力・タップして記録"
+                config.image = UIImage(systemName: "square.and.pencil")
+            } else {
+                let wins = MatchResultSummary.wins(sets)
+                config.secondaryText = "セット \(wins.a) − \(wins.b)\n" + sets.map { "\($0[0]) − \($0[1])" }.joined(separator: " ／ ")
+                if let time = game.score?.playTime, !time.isEmpty { config.secondaryText? += "\n記録時間 \(time)分" }
+                config.image = UIImage(systemName: "checkmark.circle")
+            }
+            cell.accessoryType = .disclosureIndicator
+            cell.accessibilityTraits = .button
+            cell.accessibilityHint = sets.isEmpty ? "スコアを入力" : "スコアを修正"
+        } else {
+            let player = players[indexPath.row]
+            let matches = games.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) }
+            var wins = 0, losses = 0, draws = 0, missing = 0
+            for game in matches {
+                let sets = MatchResultSummary.sets(game.score)
+                if sets.isEmpty { missing += 1; continue }
+                let result = MatchResultSummary.wins(sets)
+                let isA = [game.driveA, game.backA].contains(player.playerID)
+                let own = isA ? result.a : result.b, other = isA ? result.b : result.a
+                if own > other { wins += 1 } else if own < other { losses += 1 } else { draws += 1 }
+            }
+            config.text = "\(player.name ?? "選手")　出場\(player.counts)回"
+            config.secondaryText = "記録済み：\(wins)勝 \(losses)敗 \(draws)分\nスコア未入力 \(missing)試合"
+            cell.selectionStyle = .none
+        }
+        cell.contentConfiguration = config
+        return cell
+    }
+    func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+        mode.selectedSegmentIndex == 1 ? "成績はこのセッションの入力済みスコアから集計します。出場回数には手動の補正も含まれます。" : nil
+    }
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard mode.selectedSegmentIndex == 0 else { return }
+        let editor = ScoreEntryViewController(game: games[indexPath.row], justFinished: false, storage: storage)
+        editor.onSaved = { [weak self] in self?.reload() }
+        let navigation = UINavigationController(rootViewController: editor)
+        navigation.sheetPresentationController?.detents = [.large()]
+        present(navigation, animated: true)
+    }
+}

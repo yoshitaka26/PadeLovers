@@ -1,8 +1,97 @@
 import XCTest
 import CoreData
+import UIKit
 @testable import PadeLovers
 
 final class GameSetupTests: XCTestCase {
+    @MainActor
+    func testResultsAndScoreEntryRenderWithoutChangingRecords() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        XCTAssertTrue(storage.saveResult(game: game, sets: [[6, 4], [7, 5]], playTime: "24"))
+        let counts = storage.loadAllPlayers(uuidString: id).map(\.counts)
+        let results = MatchResultsViewController(sessionID: id, storage: storage)
+        let editor = ScoreEntryViewController(game: game, justFinished: false, storage: storage)
+        for (name, controller) in [("results", results as UIViewController), ("score-entry", editor as UIViewController)] {
+            let navigation = UINavigationController(rootViewController: controller)
+            navigation.loadViewIfNeeded()
+            navigation.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+            navigation.beginAppearanceTransition(true, animated: false)
+            navigation.endAppearanceTransition()
+            navigation.view.setNeedsLayout()
+            navigation.view.layoutIfNeeded()
+            controller.view.layoutIfNeeded()
+            let image = UIGraphicsImageRenderer(bounds: navigation.view.bounds).image { context in
+                navigation.view.layer.render(in: context.cgContext)
+            }
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("padel-\(name).png")
+            try XCTUnwrap(image.pngData()).write(to: url)
+            print("RESULT_UI_SNAPSHOT \(url.path)")
+            XCTAssertEqual(controller.view.bounds.width, 390)
+        }
+        XCTAssertEqual(editor.numberOfSections(in: editor.tableView), 4)
+        XCTAssertEqual(storage.loadAllPlayers(uuidString: id).map(\.counts), counts)
+        XCTAssertEqual(MatchResultSummary.sets(game.score), [[6, 4], [7, 5]])
+    }
+
+    @MainActor
+    func testScoreRecordingAndCorrectionPreserveAppearancesAndHistory() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        XCTAssertFalse(storage.saveResult(game: game, sets: [[6, 4]], playTime: nil))
+        let courtID = Int(try XCTUnwrap(game.court).courtID)
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: courtID)
+        let positions = [game.driveA, game.backA, game.driveB, game.backB]
+        let counts = storage.loadAllPlayers(uuidString: id).map(\.counts)
+        XCTAssertTrue(storage.saveResult(game: game, sets: [[6, 4], [4, 6], [10, 8]], playTime: "25"))
+        let score = try XCTUnwrap(game.score)
+        XCTAssertEqual(score.totalA, 2)
+        XCTAssertEqual(score.totalB, 1)
+        XCTAssertEqual(MatchResultSummary.sets(score), [[6, 4], [4, 6], [10, 8]])
+        XCTAssertTrue(storage.saveResult(game: game, sets: [[3, 6]], playTime: score.playTime))
+        XCTAssertEqual(game.score?.objectID, score.objectID)
+        storage.managerObjectContext.refresh(score, mergeChanges: false)
+        XCTAssertEqual(score.score2A, 0)
+        XCTAssertEqual(score.score3B, 0)
+        XCTAssertEqual(score.totalA, 0)
+        XCTAssertEqual(score.totalB, 1)
+        XCTAssertEqual(score.playTime, "25")
+        XCTAssertEqual(storage.loadAllPlayers(uuidString: id).map(\.counts), counts)
+        XCTAssertEqual([game.driveA, game.backA, game.driveB, game.backB], positions)
+        XCTAssertTrue(game.isEnd)
+        XCTAssertNil(game.court)
+    }
+
+    @MainActor
+    func testScoreValidationDoesNotOverwriteExistingResult() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        XCTAssertTrue(storage.saveResult(game: game, sets: [[4, 4]], playTime: nil))
+        for invalid in [[], [[0, 0]], [[-1, 6]], [[100, 6]], [[6]], [[6, 4], [0, 0]], [[6, 4], [6, 4], [6, 4], [6, 4]]] {
+            XCTAssertFalse(storage.saveResult(game: game, sets: invalid, playTime: "999"))
+        }
+        XCTAssertEqual(MatchResultSummary.sets(game.score), [[4, 4]])
+        XCTAssertNil(game.score?.playTime)
+        let wins = MatchResultSummary.wins(MatchResultSummary.sets(game.score))
+        XCTAssertEqual(wins.a, 0)
+        XCTAssertEqual(wins.b, 0)
+        XCTAssertTrue(MatchResultSummary.sets(nil).isEmpty)
+    }
+
     @MainActor
     func testElapsedMatchLabelsAtMinuteAndHourBoundaries() {
         let start = Date(timeIntervalSince1970: 1000)

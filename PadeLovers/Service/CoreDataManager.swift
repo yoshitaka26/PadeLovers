@@ -677,6 +677,32 @@ extension CoreDataManager: CoreDataManagerable {
         if saveImmediately { saveContext() }
         return game
     }
+    // 入力途中は永続化せず、終了済み試合のスコアだけをまとめて保存する。
+    func saveResult(game: Game, sets: [[Int]], playTime: String?) -> Bool {
+        guard game.managedObjectContext === managerObjectContext, !game.isDeleted, game.isEnd,
+              (1...3).contains(sets.count),
+              sets.allSatisfy({ $0.count == 2 && $0.allSatisfy { (0...99).contains($0) } && $0.contains { $0 > 0 } }) else { return false }
+        let existing = game.score
+        let score = existing ?? (createNewObject(objectType: .score) as! Score)
+        let keys = ["score1A", "score1B", "score2A", "score2B", "score3A", "score3B", "totalA", "totalB", "playTime", "padelID"]
+        let previous = score.dictionaryWithValues(forKeys: keys)
+        let padded = sets + Array(repeating: [0, 0], count: 3 - sets.count)
+        score.score1A = Int16(padded[0][0]); score.score1B = Int16(padded[0][1])
+        score.score2A = Int16(padded[1][0]); score.score2B = Int16(padded[1][1])
+        score.score3A = Int16(padded[2][0]); score.score3B = Int16(padded[2][1])
+        let wins = MatchResultSummary.wins(sets)
+        score.totalA = Int16(wins.a); score.totalB = Int16(wins.b)
+        score.playTime = playTime
+        score.padelID = game.padelID
+        game.score = score
+        do { try managerObjectContext.save(); return true }
+        catch {
+            if existing == nil { game.score = nil; managerObjectContext.delete(score) }
+            else { score.setValuesForKeys(previous) }
+            return false
+        }
+    }
+
     func recordScore(uuidString: String, game: Game, scoreData: ScoreData) {
         let score = createNewObject(objectType: .score) as! Score
         guard let padel = loadPadel(uuidString: uuidString) else { return }
