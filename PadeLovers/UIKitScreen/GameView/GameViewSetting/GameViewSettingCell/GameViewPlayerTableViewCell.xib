@@ -17,11 +17,8 @@
                 <rect key="frame" x="0.0" y="0.0" width="320" height="44"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
-                    <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8RX-6M-xHx">
+                    <switch horizontalCompressionResistancePriority="1000" opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8RX-6M-xHx">
                         <rect key="frame" x="260" y="6.5" width="52" height="31"/>
-                        <constraints>
-                            <constraint firstAttribute="width" constant="50" id="TxB-w3-PJX"/>
-                        </constraints>
                     </switch>
                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="プレイヤー" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="ps4-JI-yq6">
                         <rect key="frame" x="20" y="11.5" width="230" height="21"/>
@@ -34,7 +31,7 @@
                     <constraint firstItem="8RX-6M-xHx" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="0oH-ek-n9O"/>
                     <constraint firstItem="ps4-JI-yq6" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="59Y-FH-btL"/>
                     <constraint firstItem="ps4-JI-yq6" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="20" id="AUp-Mb-83v"/>
-                    <constraint firstAttribute="trailing" secondItem="8RX-6M-xHx" secondAttribute="trailing" constant="10" id="VCc-AU-kSM"/>
+                    <constraint firstAttribute="trailing" secondItem="8RX-6M-xHx" secondAttribute="trailing" constant="20" id="VCc-AU-kSM"/>
                     <constraint firstItem="8RX-6M-xHx" firstAttribute="leading" secondItem="ps4-JI-yq6" secondAttribute="trailing" constant="10" id="wTE-X1-7Am"/>
                 </constraints>
             </tableViewCellContentView>

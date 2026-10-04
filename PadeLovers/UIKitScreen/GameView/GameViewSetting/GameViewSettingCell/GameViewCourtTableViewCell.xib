@@ -23,15 +23,12 @@
                         <nil key="textColor"/>
                         <nil key="highlightedColor"/>
                     </label>
-                    <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Csf-Uj-asf">
+                    <switch horizontalCompressionResistancePriority="1000" opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Csf-Uj-asf">
                         <rect key="frame" x="260" y="6.5" width="52" height="31"/>
-                        <constraints>
-                            <constraint firstAttribute="width" constant="50" id="44E-cu-xpP"/>
-                        </constraints>
                     </switch>
                 </subviews>
                 <constraints>
-                    <constraint firstAttribute="trailing" secondItem="Csf-Uj-asf" secondAttribute="trailing" constant="10" id="G1s-LL-UZX"/>
+                    <constraint firstAttribute="trailing" secondItem="Csf-Uj-asf" secondAttribute="trailing" constant="20" id="G1s-LL-UZX"/>
                     <constraint firstItem="Csf-Uj-asf" firstAttribute="leading" secondItem="0op-ox-JjM" secondAttribute="trailing" constant="10" id="HFC-bo-K0r"/>
                     <constraint firstItem="0op-ox-JjM" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="20" id="gVE-qQ-w9q"/>
                     <constraint firstItem="0op-ox-JjM" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="jBv-kS-hGY"/>

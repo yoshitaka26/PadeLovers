@@ -23,16 +23,13 @@
                         <nil key="textColor"/>
                         <nil key="highlightedColor"/>
                     </label>
-                    <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="bQ8-qd-87N">
+                    <switch horizontalCompressionResistancePriority="1000" opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="bQ8-qd-87N">
                         <rect key="frame" x="260" y="6.5" width="52" height="31"/>
-                        <constraints>
-                            <constraint firstAttribute="width" constant="50" id="eBg-dq-fn1"/>
-                        </constraints>
                     </switch>
                 </subviews>
                 <constraints>
                     <constraint firstItem="QhA-eS-BV9" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="20" id="AfJ-Mh-lJd"/>
-                    <constraint firstAttribute="trailing" secondItem="bQ8-qd-87N" secondAttribute="trailing" constant="10" id="UST-vZ-Ywk"/>
+                    <constraint firstAttribute="trailing" secondItem="bQ8-qd-87N" secondAttribute="trailing" constant="20" id="UST-vZ-Ywk"/>
                     <constraint firstItem="bQ8-qd-87N" firstAttribute="leading" secondItem="QhA-eS-BV9" secondAttribute="trailing" constant="10" id="iY5-Yz-6vb"/>
                     <constraint firstItem="bQ8-qd-87N" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="nMh-cz-EiI"/>
                     <constraint firstItem="QhA-eS-BV9" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="vXV-IJ-esM"/>
