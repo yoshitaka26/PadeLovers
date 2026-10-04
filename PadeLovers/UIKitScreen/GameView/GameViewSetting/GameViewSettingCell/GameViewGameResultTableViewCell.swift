@@ -14,7 +14,7 @@ class GameViewGameResultTableViewCell: UITableViewCell {
 
     @IBOutlet private weak var gameResultLabel: UILabel! {
         didSet {
-            gameResultLabel.text = "試合終了時に結果を入力"
+            gameResultLabel.text = "試合結果を記録"
             gameResultLabel.numberOfLines = 0
             gameResultLabel.font = .preferredFont(forTextStyle: .body)
             gameResultLabel.adjustsFontForContentSizeCategory = true
@@ -36,8 +36,8 @@ class GameViewGameResultTableViewCell: UITableViewCell {
 
     func render(delegate: GameViewPlayerTableDelegate, gameResult: Bool) {
         gameResultSwitch.setOn(gameResult, animated: false)
-        gameResultSwitch.accessibilityLabel = "試合終了時に結果を入力"
-        gameResultSwitch.accessibilityHint = "オフでも試合結果から後で入力できます"
+        gameResultSwitch.accessibilityLabel = "試合結果を記録"
+        gameResultSwitch.accessibilityHint = "オフでは勝敗・スコア・順位を表示しません。保存済みの結果は保持します"
 
         gameResultSwitch.rx.controlEvent(.valueChanged)
             .withLatestFrom(gameResultSwitch.rx.value)

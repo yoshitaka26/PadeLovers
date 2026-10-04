@@ -6,6 +6,41 @@ import PDFKit
 
 final class GameSetupTests: XCTestCase {
     @MainActor
+    func testRecordingOffHidesResultsAndOnRestoresSavedScores() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let id = try XCTUnwrap(GameSetupViewModel(storage: storage).startNormalSession()).uuidString
+        let session = try XCTUnwrap(storage.loadPadel(uuidString: id))
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        XCTAssertTrue(storage.saveQuickResult(game: game, result: QuickMatchResult(kind: .games, a: 6, b: 4, playTime: nil)))
+        let results = MatchResultsViewController(sessionID: id, storage: storage)
+        results.loadViewIfNeeded()
+        let table = try XCTUnwrap(results.view.subviews.first { $0 is UITableView } as? UITableView)
+        let header = try XCTUnwrap(table.tableHeaderView as? UIStackView)
+        let mode = try XCTUnwrap(header.arrangedSubviews.first as? UISegmentedControl)
+        let actions = try XCTUnwrap(header.arrangedSubviews.last as? UIStackView)
+        session.showResult = false
+        results.viewWillAppear(false)
+        XCTAssertTrue(mode.isHidden)
+        XCTAssertTrue(actions.isHidden)
+        XCTAssertEqual(mode.selectedSegmentIndex, 1)
+        let offCell = results.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
+        XCTAssertFalse(offCell.accessibilityLabel?.contains("勝") ?? true)
+        XCTAssertFalse(offCell.accessibilityLabel?.contains("未入力") ?? true)
+        XCTAssertTrue(offCell.accessibilityLabel?.contains("補正・履歴") == true)
+        session.showResult = true
+        results.viewWillAppear(false)
+        XCTAssertFalse(mode.isHidden)
+        XCTAssertFalse(actions.isHidden)
+        mode.selectedSegmentIndex = 0
+        let onCell = results.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
+        XCTAssertTrue(onCell.accessibilityLabel?.contains("ゲーム数") == true)
+        XCTAssertEqual(storage.quickResult(for: game)?.a, 6)
+    }
+
+    @MainActor
     func testFinalResultsPDFPaginatesAndPreservesTiedRanks() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }

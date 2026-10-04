@@ -7,6 +7,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     private let summary = UILabel()
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private var games: [Game] = []
+    private var recordsEnabled = false
     private let filter = UISegmentedControl(items: ["すべて", "未入力"])
     private let batchButton = UIButton(type: .system)
     private let shareButton = UIButton(type: .system)
@@ -95,6 +96,8 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     @objc private func changeMode() { table.setContentOffset(.zero, animated: false); render() }
     @objc private func reload() {
         guard UUID(uuidString: sessionID) != nil else { return }
+        recordsEnabled = storage.loadPadel(uuidString: sessionID)?.showResult ?? false
+        if !recordsEnabled { mode.selectedSegmentIndex = 1 }
         games = storage.loadGamesForResult(uuidString: sessionID).sorted { $0.gameID > $1.gameID }
         players = storage.loadAllPlayers(uuidString: sessionID).filter { player in player.isPlaying || player.counts > 0 || !(storage.appearanceAdjustments(for: player)?.isEmpty ?? true) || games.contains { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) } }
         render()
@@ -102,7 +105,9 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     private func render() {
         standings = MatchResultSummary.standings(players: players, games: games, storage: storage).sorted { $0.player.playerID < $1.player.playerID }
         let recorded = games.filter { MatchResultSummary.outcome($0, storage: storage) != nil }.count
-        summary.text = "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)"
+        summary.text = recordsEnabled ? "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)" : "選手の記録 · 終了 \(games.count)試合"
+        mode.isHidden = !recordsEnabled
+        actions.isHidden = !recordsEnabled
         filter.isHidden = mode.selectedSegmentIndex != 0
         batchButton.isHidden = mode.selectedSegmentIndex != 0 || recorded == games.count
         batchButton.isEnabled = recorded < games.count
@@ -183,12 +188,13 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             stats.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
             stats.spacing = 12
             stats.distribution = .fillEqually
-            content.addArrangedSubview(stats)
+            if recordsEnabled { content.addArrangedSubview(stats) }
             let time = MatchResultSummary.playTimeSummary(matches, storage: storage).replacingOccurrences(of: "合計プレイ時間：", with: "プレイ時間 ")
             let activity = "終了 \(matches.count)試合  ·  \(time)"
             content.addArrangedSubview(resultLabel(activity, style: .subheadline, color: .secondaryLabel))
-            spoken = [heading, "\(standing.wins)勝、\(standing.losses)敗、\(standing.draws)引き分け", activity]
-            if standing.missing > 0 {
+            spoken = [heading, activity]
+            if recordsEnabled { spoken.insert("\(standing.wins)勝、\(standing.losses)敗、\(standing.draws)引き分け", at: 1) }
+            if recordsEnabled && standing.missing > 0 {
                 let missing = "結果未入力 \(standing.missing)試合"
                 content.addArrangedSubview(resultLabel(missing, style: .subheadline, color: .secondaryLabel))
                 spoken.append(missing)
@@ -230,7 +236,9 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        mode.selectedSegmentIndex == 1 ? "順位は「最終結果を見る」から確認できます。\nこのセッションの終了試合を集計しています。プレイ時間は組み合わせ作成から終了までの記録時間（分単位）の合計です。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。進行中の試合と時間未記録の試合は合計に含みません。勝敗だけ・ゲーム数・セット別の記録を共通で集計します。" : nil
+        guard mode.selectedSegmentIndex == 1 else { return nil }
+        let note = "終了した試合数とプレイ時間を表示しています。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。時間未記録の試合は合計に含みません。"
+        return recordsEnabled ? "順位は「最終結果を見る」から確認できます。\n" + note : note
     }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
@@ -247,11 +255,12 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
 
     @objc private func startBatch() {
         reload()
-        guard let game = MatchResultSummary.unrecordedGames(games, storage: storage).last else { return }
+        guard recordsEnabled, let game = MatchResultSummary.unrecordedGames(games, storage: storage).last else { return }
         openEditor(game: game, batch: true)
     }
 
     private func openEditor(game: Game, batch: Bool) {
+        guard storage.loadPadel(uuidString: sessionID)?.showResult == true else { reload(); return }
         let editor = ScoreEntryViewController(game: game, justFinished: false, storage: storage)
         editor.savesAndContinues = batch
         editor.navigationItem.prompt = "第\(games.count - (games.firstIndex(of: game) ?? 0))試合"
@@ -276,6 +285,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
 
     @objc private func openFinalResults() {
         reload()
+        guard recordsEnabled else { return }
         let report = FinalResultsReport(players: players, games: games, ongoing: storage.loadOnGames(uuidString: sessionID).count, storage: storage)
         let results = FinalResultsViewController(report: report)
         present(UINavigationController(rootViewController: results), animated: true)

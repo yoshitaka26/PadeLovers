@@ -34,7 +34,7 @@ struct DefaultGameTabView: View {
             case .gameData:
                 "試合組合せ"
             case .gameResult:
-                "試合結果"
+                "記録"
             }
         }
     }
@@ -56,7 +56,7 @@ struct DefaultGameTabView: View {
             GameResultRepresentable()
                 .tabItem {
                     Image(systemName: "doc.text.magnifyingglass")
-                    Text("試合結果")
+                    Text("記録")
                 }
                 .tag(Screen.gameResult)
         }
