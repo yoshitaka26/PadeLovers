@@ -71,7 +71,8 @@ final class PadelDataTableViewController: BaseTableViewController {
         let dateFormatter = DateFormatter()
         dateFormatter.calendar = Calendar(identifier: .gregorian)
         dateFormatter.locale = Locale(identifier: "ja_JP")
-        dateFormatter.dateStyle = .long
+        dateFormatter.dateStyle = .short
+        dateFormatter.timeStyle = .short
         guard let date = padelData[indexPath.row].date else { return cell }
         let dateString = dateFormatter.string(from: date)
         firstLabel.text = dateString

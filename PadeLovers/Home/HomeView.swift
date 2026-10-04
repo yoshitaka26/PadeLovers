@@ -143,7 +143,7 @@ struct HomeView: View {
 
     private func sessionDescription(_ session: Padel) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if let date = session.date { Text(date, format: .dateTime.year().month().day()) }
+            if let date = session.date { Text(date, format: .dateTime.year().month().day().hour().minute()) }
             let games = session.games?.array as? [Game] ?? []
             Text("終了 \(games.filter(\.isEnd).count)試合・進行中 \(games.filter { !$0.isEnd }.count)試合")
                 .font(.subheadline)
