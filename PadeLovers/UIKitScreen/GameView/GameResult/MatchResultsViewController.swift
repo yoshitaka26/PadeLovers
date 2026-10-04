@@ -3,7 +3,7 @@ import UIKit
 final class MatchResultsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     private let sessionID: String
     private let storage: CoreDataManager
-    private let mode = UISegmentedControl(items: ["試合", "順位・選手"])
+    private let mode = UISegmentedControl(items: ["試合", "選手の記録"])
     private let summary = UILabel()
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private var games: [Game] = []
@@ -36,8 +36,8 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         filter.addTarget(self, action: #selector(changeMode), for: .valueChanged)
         batchButton.setTitle("未入力をまとめて記録", for: .normal)
         batchButton.addTarget(self, action: #selector(startBatch), for: .touchUpInside)
-        shareButton.setTitle("結果を共有", for: .normal)
-        shareButton.addTarget(self, action: #selector(shareResults), for: .touchUpInside)
+        shareButton.setTitle("最終結果を見る", for: .normal)
+        shareButton.addTarget(self, action: #selector(openFinalResults), for: .touchUpInside)
         for button in [batchButton, shareButton] {
             button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
             var configuration = UIButton.Configuration.plain()
@@ -100,7 +100,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         render()
     }
     private func render() {
-        standings = MatchResultSummary.standings(players: players, games: games, storage: storage)
+        standings = MatchResultSummary.standings(players: players, games: games, storage: storage).sorted { $0.player.playerID < $1.player.playerID }
         let recorded = games.filter { MatchResultSummary.outcome($0, storage: storage) != nil }.count
         summary.text = "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)"
         filter.isHidden = mode.selectedSegmentIndex != 0
@@ -173,8 +173,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             let standing = standings[indexPath.row]
             let player = standing.player
             let matches = games.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) }
-            let rank = standing.rank.map { "\($0)位" } ?? "順位なし"
-            let heading = "\(rank)  \(player.name ?? "選手")"
+            let heading = player.name ?? "選手"
             content.addArrangedSubview(resultLabel(heading, style: .headline))
             let stats = UIStackView(arrangedSubviews: [
                 resultMetric("\(standing.wins)", caption: "勝利"),
@@ -231,7 +230,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        mode.selectedSegmentIndex == 1 ? "勝利数が多い順、同数は同順位です（1位・1位・3位）。記録のない選手には順位を付けません。出場数が異なる場合も勝利数で比較します。\nこのセッションの終了試合を集計しています。プレイ時間は組み合わせ作成から終了までの記録時間（分単位）の合計です。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。進行中の試合と時間未記録の試合は合計に含みません。勝敗だけ・ゲーム数・セット別の記録を共通で集計します。" : nil
+        mode.selectedSegmentIndex == 1 ? "順位は「最終結果を見る」から確認できます。\nこのセッションの終了試合を集計しています。プレイ時間は組み合わせ作成から終了までの記録時間（分単位）の合計です。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。進行中の試合と時間未記録の試合は合計に含みません。勝敗だけ・ゲーム数・セット別の記録を共通で集計します。" : nil
     }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
@@ -263,10 +262,9 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             if let next = MatchResultSummary.unrecordedGames(self.games, storage: self.storage).last {
                 self.openEditor(game: next, batch: true)
             } else {
-                let alert = UIAlertController(title: "すべて記録しました", message: "順位・選手で成績を確認できます。", preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: "順位を見る", style: .default) { [weak self] _ in
-                    self?.mode.selectedSegmentIndex = 1
-                    self?.render()
+                let alert = UIAlertController(title: "すべて記録しました", message: "最終結果で順位を確認できます。", preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "最終結果を見る", style: .default) { [weak self] _ in
+                    self?.openFinalResults()
                 })
                 self.present(alert, animated: true)
             }
@@ -276,25 +274,10 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         present(navigation, animated: true)
     }
 
-    @objc private func shareResults() {
+    @objc private func openFinalResults() {
         reload()
-        let text = MatchResultSummary.shareText(players: players, games: games, storage: storage)
-        let preview = UIViewController()
-        preview.title = "共有内容"
-        let textView = UITextView()
-        textView.text = text
-        textView.isEditable = false
-        textView.font = .preferredFont(forTextStyle: .body)
-        textView.adjustsFontForContentSizeCategory = true
-        preview.view = textView
-        let navigation = UINavigationController(rootViewController: preview)
-        preview.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak navigation] _ in navigation?.dismiss(animated: true) })
-        preview.navigationItem.rightBarButtonItem = UIBarButtonItem(title: "共有", primaryAction: UIAction { [weak preview] _ in
-            guard let preview else { return }
-            let activity = UIActivityViewController(activityItems: [text], applicationActivities: nil)
-            activity.popoverPresentationController?.barButtonItem = preview.navigationItem.rightBarButtonItem
-            preview.present(activity, animated: true)
-        })
-        present(navigation, animated: true)
+        let report = FinalResultsReport(players: players, games: games, ongoing: storage.loadOnGames(uuidString: sessionID).count, storage: storage)
+        let results = FinalResultsViewController(report: report)
+        present(UINavigationController(rootViewController: results), animated: true)
     }
 }

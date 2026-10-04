@@ -1,9 +1,45 @@
 import XCTest
 import CoreData
 import UIKit
+import PDFKit
 @testable import PadeLovers
 
 final class GameSetupTests: XCTestCase {
+    @MainActor
+    func testFinalResultsPDFPaginatesAndPreservesTiedRanks() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let id = try XCTUnwrap(GameSetupViewModel(storage: storage).startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        XCTAssertTrue(storage.saveQuickResult(game: game, result: QuickMatchResult(kind: .games, a: 6, b: 4, playTime: "20")))
+        let players = storage.loadAllPlayers(uuidString: id)
+        let named = try XCTUnwrap(players.first)
+        named.name = "長い選手名を折り返して表示するテスト・山田たろう"
+        let games = storage.loadGamesForResult(uuidString: id)
+        let report = FinalResultsReport(players: players, games: games, ongoing: 1, storage: storage)
+        XCTAssertEqual(report.rows.filter { $0.rank == 1 }.count, 2)
+        XCTAssertEqual(report.completed, 1)
+        XCTAssertEqual(report.missing, 0)
+        let data = report.pdfData()
+        let pdfURL = FileManager.default.temporaryDirectory.appendingPathComponent("final-results.pdf")
+        try data.write(to: pdfURL)
+        print("FINAL_PDF_FILE \(pdfURL.path)")
+        let pdf = try XCTUnwrap(PDFDocument(data: data))
+        XCTAssertGreaterThan(pdf.pageCount, 1)
+        XCTAssertTrue(pdf.string?.contains("山田たろう") == true)
+        XCTAssertTrue(pdf.string?.contains("進行中 1試合") == true)
+        for index in 0..<pdf.pageCount {
+            let page = try XCTUnwrap(pdf.page(at: index))
+            XCTAssertTrue(page.string?.contains("順位 / 選手") == true)
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("final-results-page-\(index).png")
+            try XCTUnwrap(page.thumbnail(of: CGSize(width: 1190, height: 1684), for: .mediaBox).pngData()).write(to: url)
+            print("FINAL_PDF_IMAGE \(url.path)")
+        }
+        XCTAssertEqual(storage.quickResult(for: game)?.a, 6)
+    }
+
     @MainActor
     func testAppearanceAdjustmentsPersistAndDoNotChangeResults() throws {
         let previous = UserDefaultsUtil.shared.padelID
