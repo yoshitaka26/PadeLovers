@@ -42,22 +42,14 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         top.spacing = 10
         var previousConfiguration = UIButton.Configuration.tinted()
         previousConfiguration.title = "前の試合"
-        previousConfiguration.image = UIImage(systemName: "chevron.left")
-        previousConfiguration.imagePadding = 8
         previousButton.configuration = previousConfiguration
         previousButton.addTarget(self, action: #selector(previousMatch), for: .touchUpInside)
         var nextConfiguration = UIButton.Configuration.filled()
         nextConfiguration.title = "次の試合"
-        nextConfiguration.image = UIImage(systemName: "chevron.right")
-        nextConfiguration.imagePlacement = .trailing
-        nextConfiguration.imagePadding = 8
         nextButton.configuration = nextConfiguration
         nextButton.addTarget(self, action: #selector(nextMatch), for: .touchUpInside)
         var currentConfiguration = UIButton.Configuration.plain()
         currentConfiguration.subtitle = "現在の試合を表示"
-        currentConfiguration.image = UIImage(systemName: "arrow.up.to.line")
-        currentConfiguration.imagePlacement = .trailing
-        currentConfiguration.imagePadding = 12
         currentConfiguration.titleAlignment = .center
         currentConfiguration.titlePadding = 4
         currentButton.configuration = currentConfiguration
@@ -153,7 +145,6 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         currentButton.configuration?.subtitle = busy ? "作成中…" : "現在の試合を表示"
         let isLast = total > 0 && current + 1 == total
         nextButton.configuration?.title = isLast ? "最後の試合" : "次の試合"
-        nextButton.configuration?.image = isLast ? nil : UIImage(systemName: "chevron.right")
         progressLabel.text = busy ? "\(selectedCount)人の対戦表を作成中…" : "\(viewModel.playerNumber.value)人・1コート・全\(total)試合"
         if busy { spinner.startAnimating() } else { spinner.stopAnimating() }
         tableView.isUserInteractionEnabled = !busy
