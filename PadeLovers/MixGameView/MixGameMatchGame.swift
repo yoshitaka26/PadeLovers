@@ -21,15 +21,18 @@ class MixGameMatchGame: ObservableObject, Identifiable {
     }
 
     func replacePlayer(from: MixGamePlayer, to: MixGamePlayer) {
+        guard !isFinished, !to.isOnGame,
+              let fromIndex = players.firstIndex(where: { $0.id == from.id }),
+              !players.contains(where: { $0.id == to.id }) else { return }
         from.resetGame()
         to.startGame()
-        guard let fromIndex = players.firstIndex(where: { $0.id == from.id }) else { return }
         var newPlayers = players
         newPlayers[fromIndex] = to
         players = newPlayers // 配列全体を更新
     }
 
     func finishGame(totalPlayers: [Int]) {
+        guard !isFinished else { return }
         isFinished = true
         players.forEach { player in
             player.finishGame(

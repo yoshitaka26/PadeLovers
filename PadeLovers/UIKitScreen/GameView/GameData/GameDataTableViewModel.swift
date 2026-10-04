@@ -12,6 +12,7 @@ import RxCocoa
 
 enum MessageAlert {
     case lessPlayersError
+    case pairingUnavailable
     case noCourtError
     case gameEndAlert(Int)
     case gameEnd
@@ -83,7 +84,10 @@ extension GameDataTableViewModel {
                 return
             }
             for _ in 0...emptyCourtNum - 1 {
-                self.gameCreateManager.organaizeMatch()
+                if !self.gameCreateManager.organaizeMatch() {
+                    self.messageAlert.onNext(.pairingUnavailable)
+                    break
+                }
             }
             self.loadGameData.onNext(())
         }).disposed(by: disposeBag)
@@ -110,7 +114,9 @@ extension GameDataTableViewModel {
                     self.messageAlert.onNext(.lessPlayersError)
                     return
                 }
-                self.gameCreateManager.organaizeMatch(courtID: courtID)
+                if !self.gameCreateManager.organaizeMatch(courtID: courtID) {
+                    self.messageAlert.onNext(.pairingUnavailable)
+                }
                 self.loadGameData.onNext(())
             }
         }).disposed(by: disposeBag)
@@ -134,7 +140,9 @@ extension GameDataTableViewModel {
         }).disposed(by: disposeBag)
         reOrganaizeGame.subscribe(onNext: { [weak self] courtID in
             guard let self = self else { return }
-            self.gameCreateManager.reOrganizeGame(courtID: courtID)
+            if !self.gameCreateManager.reOrganizeGame(courtID: courtID) {
+                self.messageAlert.onNext(.pairingUnavailable)
+            }
             self.loadGameData.onNext(())
         }).disposed(by: disposeBag)
     }

@@ -1,0 +1,200 @@
+import XCTest
+import CoreData
+@testable import PadeLovers
+
+final class SportsPairingIntegrationTests: XCTestCase {
+    func testHistoryRestorationPreservesAdjustedCountsAndSeparatesTeams() {
+        let input = (0..<5).map { PairingParticipant(id: $0, playCount: 12) }
+        let match = PairingResult(teamA: [0, 1], teamB: [2, 3])
+        let restored = SportsPairingAdapter.restoringHistory(participants: input, completedMatches: [match, match])
+        XCTAssertEqual(restored[0].playCount, 12)
+        XCTAssertEqual(restored[0].partnerCounts, [1: 2])
+        XCTAssertEqual(restored[0].opponentCounts, [2: 2, 3: 2])
+        XCTAssertTrue(restored[4].partnerCounts.isEmpty)
+    }
+
+    func testFixedPairsAndUnavailablePartner() throws {
+        let participants = (0..<8).map { PairingParticipant(id: $0, playCount: 0) }
+        for _ in 0..<12 {
+            let match = try SportsPairingAdapter.makeMatch(participants: participants, fixedPairs: [[0, 1], [2, 3]])
+            for pair in [[0, 1], [2, 3]] where !Set(pair).isDisjoint(with: match.ids) {
+                XCTAssertTrue(Set(pair).isSubset(of: Set(match.teamA)) || Set(pair).isSubset(of: Set(match.teamB)))
+            }
+        }
+        let match = try SportsPairingAdapter.makeMatch(participants: Array(participants.dropFirst()), fixedPairs: [[0, 1]])
+        XCTAssertFalse(match.ids.contains(1))
+        XCTAssertThrowsError(try SportsPairingAdapter.makeMatch(participants: Array(participants.prefix(3))))
+    }
+
+    func testRepeatedRoundsRemainFairAndAvoidImmediatePartnerRepeat() throws {
+        var participants = (0..<8).map { PairingParticipant(id: $0, playCount: 0) }
+        var history: [PairingResult<Int>] = []
+        for _ in 0..<20 {
+            let restored = SportsPairingAdapter.restoringHistory(participants: participants, completedMatches: history)
+            let match = try SportsPairingAdapter.makeMatch(participants: restored)
+            XCTAssertEqual(Set(match.ids).count, 4)
+            for index in participants.indices where match.ids.contains(participants[index].id) { participants[index].playCount += 1 }
+            history.append(match)
+            let counts = participants.map(\.playCount)
+            XCTAssertLessThanOrEqual(counts.max()! - counts.min()!, 1)
+        }
+        let four = (0..<4).map { PairingParticipant(id: $0, playCount: 1) }
+        let previous = PairingResult(teamA: [0, 1], teamB: [2, 3])
+        let next = try SportsPairingAdapter.makeMatch(participants: SportsPairingAdapter.restoringHistory(participants: four, completedMatches: [previous]))
+        XCTAssertNotEqual(Set(next.teamA), Set(previous.teamA))
+        XCTAssertNotEqual(Set(next.teamA), Set(previous.teamB))
+    }
+
+    func testNumberedTableIncludesAllCardsForFourThroughEightPlayers() throws {
+        for count in 4...8 {
+            let table = try XCTUnwrap(RandomNumberTableManager.shared.generateTable(playerNumber: count))
+            let expected = count * (count - 1) * (count - 2) * (count - 3) / 8
+            XCTAssertEqual(table.count, expected)
+            var keys = Set<String>()
+            var appearances: [Int: Int] = [:]
+            for match in table {
+                let a = [match.pair1.player1, match.pair1.player2].sorted()
+                let b = [match.pair2.player1, match.pair2.player2].sorted()
+                XCTAssertEqual(Set(a + b).count, 4)
+                XCTAssertTrue(match.contains(number: match.pair2.player2))
+                keys.insert([a.map(String.init).joined(separator: ","), b.map(String.init).joined(separator: ",")].sorted().joined(separator: "|"))
+                for id in a + b { appearances[id, default: 0] += 1 }
+            }
+            XCTAssertEqual(keys.count, expected)
+            XCTAssertEqual(Set(appearances.values).count, 1)
+        }
+    }
+
+    @MainActor
+    func testMixReplacementCompletionAndCancellation() throws {
+        let players = (0..<5).map { MixGamePlayer(id: $0, name: "選手\($0)", isMale: true) }
+        let court = MixGameCourt(name: "A")
+        players.prefix(4).forEach { $0.startGame() }
+        let match = court.setGame(players: Array(players.prefix(4)))
+        match.replacePlayer(from: players[0], to: players[4])
+        court.finishGame(totalPlayers: players.map(\.id))
+        match.finishGame(totalPlayers: players.map(\.id))
+        XCTAssertEqual(players[0].playedCount, 0)
+        XCTAssertEqual(players[4].playedCount, 1)
+        XCTAssertEqual(players[4].encounterCounts, [1: 1, 2: 1, 3: 1])
+        XCTAssertTrue(players.allSatisfy { !$0.isOnGame })
+        players.prefix(4).forEach { $0.startGame() }
+        _ = court.setGame(players: Array(players.prefix(4)))
+        court.resetGame()
+        XCTAssertNil(court.game)
+        XCTAssertEqual(players[1].playedCount, 1)
+        XCTAssertTrue(players.allSatisfy { !$0.isOnGame })
+    }
+
+    @MainActor
+    func testMixViewModelUsesEngineAndRemovesCancelledMatch() {
+        let players = (0..<9).map { MixGamePlayer(id: $0, name: "選手\($0)", isMale: true) }
+        players[8].isPlaying = false
+        let courts = [MixGameCourt(name: "A"), MixGameCourt(name: "B")]
+        let viewModel = MixGameViewModel(players: players, courts: courts)
+        viewModel.setGame(court: courts[0])
+        viewModel.setGame(court: courts[1])
+        XCTAssertEqual(Set(viewModel.matchGame.flatMap { $0.players.map(\.id) }).count, 8)
+        XCTAssertFalse(players[8].isOnGame)
+        viewModel.setGame(court: courts[0])
+        XCTAssertEqual(viewModel.matchGame.count, 2)
+        viewModel.resetGame(court: courts[0])
+        XCTAssertEqual(viewModel.matchGame.count, 1)
+        XCTAssertEqual(players.filter(\.isOnGame).count, 4)
+        XCTAssertTrue(players.allSatisfy { $0.playedCount == 0 && $0.encounterCounts.isEmpty })
+        viewModel.setGame(court: courts[0])
+        XCTAssertEqual(viewModel.matchGame.count, 2)
+    }
+
+    @MainActor
+    func testNormalModeEndCancelRegenerateAndReopenWithoutMigration() throws {
+        // 実利用のストアとUserDefaultsの選択を汚さない独立したSQLiteで検証する。
+        let originalID = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = originalID }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = directory.appendingPathComponent("legacy.sqlite")
+        let modelURL = try XCTUnwrap(Bundle.main.url(forResource: "PadeLovers", withExtension: "momd"))
+        let model = try XCTUnwrap(NSManagedObjectModel(contentsOf: modelURL))
+        func open() throws -> CoreDataManager {
+            let manager = CoreDataManager()
+            let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
+            try coordinator.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL,
+                options: [NSMigratePersistentStoresAutomaticallyOption: false, NSInferMappingModelAutomaticallyOption: false])
+            let context = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+            context.persistentStoreCoordinator = coordinator
+            manager.managerObjectContext = context
+            return manager
+        }
+        var opened: [CoreDataManager] = []
+        defer {
+            // SQLite を開いたまま一時ファイルを削除しない。
+            for manager in opened {
+                manager.managerObjectContext.reset()
+                if let coordinator = manager.managerObjectContext.persistentStoreCoordinator {
+                    for store in coordinator.persistentStores { try? coordinator.remove(store) }
+                }
+            }
+        }
+        let storage = try open()
+        opened.append(storage)
+        let id = storage.initPadel(players: [], courts: ["A", "B"])
+        UserDefaultsUtil.shared.padelID = id
+        let padel = try XCTUnwrap(storage.loadPadel(uuidString: id))
+        padel.isReady = true
+        let players = storage.loadAllPlayers(uuidString: id)
+        for (index, player) in players.enumerated() { player.isPlaying = index < 8 }
+        padel.pairingA?.isOn = true
+        padel.pairingA?.addToPairing(players[0])
+        padel.pairingA?.addToPairing(players[1])
+        padel.save()
+        let organizer = GameOrganizeManager(coreDataManager: storage)
+        XCTAssertTrue(organizer.organaizeMatch(courtID: 0))
+        XCTAssertTrue(organizer.organaizeMatch(courtID: 1))
+        let active = storage.loadOnGames(uuidString: id)
+        for match in active where [match.driveA, match.backA, match.driveB, match.backB].contains(players[0].playerID) {
+            let pair = Set([players[0].playerID, players[1].playerID])
+            XCTAssertTrue(pair == Set([match.driveA, match.backA]) || pair == Set([match.driveB, match.backB]))
+        }
+        XCTAssertEqual(Set(active.flatMap { [$0.driveA, $0.backA, $0.driveB, $0.backB] }).count, 8)
+        XCTAssertFalse(organizer.organaizeMatch())
+        XCTAssertEqual(padel.games?.count, 2)
+        XCTAssertTrue(organizer.reOrganizeGame(courtID: 0))
+        XCTAssertEqual(padel.games?.count, 2)
+        let before = try XCTUnwrap(storage.loadOnGames(uuidString: id).first { $0.court?.courtID == 0 })
+        let beforeIDs = [before.driveA, before.backA, before.driveB, before.backB]
+        let selectedPlayers = before.players?.allObjects as? [Player] ?? []
+        selectedPlayers.forEach { $0.isPlaying = false }
+        XCTAssertFalse(organizer.reOrganizeGame(courtID: 0))
+        XCTAssertEqual([before.driveA, before.backA, before.driveB, before.backB], beforeIDs)
+        selectedPlayers.forEach { $0.isPlaying = true }
+        organizer.gameEnd(courtID: 0)
+        organizer.gameEnd(courtID: 0)
+        XCTAssertEqual(players.reduce(0) { $0 + Int($1.counts) }, 4)
+        XCTAssertEqual(padel.gameCounts, 2)
+        organizer.gameDelete(courtID: 1)
+        XCTAssertEqual(padel.gameCounts, 1)
+        XCTAssertEqual(players.reduce(0) { $0 + Int($1.counts) }, 4)
+        let finished = try XCTUnwrap(storage.loadGamesForResult(uuidString: id).first)
+        XCTAssertEqual(finished.players?.count ?? 0, 0)
+        let snapshot = [finished.driveA, finished.backA, finished.driveB, finished.backB]
+        let reopened = try open()
+        opened.append(reopened)
+        let restored = try XCTUnwrap(reopened.loadGamesForResult(uuidString: id).first)
+        XCTAssertEqual([restored.driveA, restored.backA, restored.driveB, restored.backB], snapshot)
+        let resumedOrganizer = GameOrganizeManager(coreDataManager: reopened)
+        XCTAssertTrue(resumedOrganizer.organaizeMatch(courtID: 0))
+        let resumedGame = try XCTUnwrap(reopened.loadOnGames(uuidString: id).first)
+        let outgoing = try XCTUnwrap((resumedGame.players?.allObjects as? [Player])?.first)
+        let incoming = try XCTUnwrap(reopened.loadPlayersForNewGame(uuidString: id).first)
+        let oldCount = outgoing.counts
+        let incomingCount = incoming.counts
+        XCTAssertNotNil(resumedOrganizer.replacePlayersFromWaiting(player1: outgoing, _player2: incoming))
+        resumedOrganizer.gameEnd(courtID: 0)
+        XCTAssertEqual(outgoing.counts, oldCount)
+        XCTAssertEqual(incoming.counts, incomingCount + 1)
+        XCTAssertFalse([resumedGame.driveA, resumedGame.backA, resumedGame.driveB, resumedGame.backB].contains(outgoing.playerID))
+        XCTAssertTrue([resumedGame.driveA, resumedGame.backA, resumedGame.driveB, resumedGame.backB].contains(incoming.playerID))
+    }
+}

@@ -646,10 +646,9 @@ extension CoreDataManager: CoreDataManagerable {
         guard let padel = loadPadel(uuidString: uuidString) else { return false }
         return padel.isReady
     }
-    func setGame(uuidString: String) -> Game? {
+    func setGame(uuidString: String, saveImmediately: Bool = true) -> Game? {
+        guard let padel = loadPadel(uuidString: uuidString), padel.isReady else { return nil }
         let game = createNewObject(objectType: .game) as! Game
-        guard let padel = loadPadel(uuidString: uuidString) else { return nil }
-        guard padel.isReady else { return nil }
         game.padelID = UUID(uuidString: uuidString)
         game.gameID = padel.gameIDNumber
         game.startAt = Date()
@@ -657,7 +656,7 @@ extension CoreDataManager: CoreDataManagerable {
         padel.addToGames(game)
         padel.gameIDNumber += 1
         padel.gameCounts += 1
-        saveContext()
+        if saveImmediately { saveContext() }
         return game
     }
     func recordScore(uuidString: String, game: Game, scoreData: ScoreData) {

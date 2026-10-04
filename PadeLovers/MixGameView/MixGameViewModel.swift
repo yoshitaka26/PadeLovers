@@ -42,19 +42,16 @@ final class MixGameViewModel: ObservableObject {
 
     var cancellables = Set<AnyCancellable>()
 
-    init(groupID: String) {
-        let playersData = CoreDataManager.shared.loadMasterPlayers(groupID: groupID)
-        let courtData = UserDefaultsUtil.shared.courtNames
-
-        self.players = playersData
+    convenience init(groupID: String) {
+        let players = CoreDataManager.shared.loadMasterPlayers(groupID: groupID)
             .sorted { $0.order < $1.order }
-            .map {
-                return MixGamePlayer(id: Int($0.order), name: $0.name ?? "ゲスト", isMale: $0.gender)
-            }
-        self.courts = courtData.map {
-            return MixGameCourt(name: $0)
-        }
+            .map { MixGamePlayer(id: Int($0.order), name: $0.name ?? "ゲスト", isMale: $0.gender) }
+        self.init(players: players, courts: UserDefaultsUtil.shared.courtNames.map { MixGameCourt(name: $0) })
+    }
 
+    init(players: [MixGamePlayer], courts: [MixGameCourt]) {
+        self.players = players
+        self.courts = courts
         self.players.forEach { player in
             player.$isPlaying.dropFirst().sink { [weak self] isPlaying in
                 if isPlaying == true {
@@ -131,30 +128,24 @@ final class MixGameViewModel: ObservableObject {
     }
 
     func setGame(court: MixGameCourt) {
-        let players = players.filter { $0.isPlaying && !$0.isOnGame }
-        guard players.count >= 4 else { return } // 4人以上いないと試合を始められない
-
-        var candidates = makeCandidates(excludingIds: [])
-        let one = candidates.randomElement()!
-
-        candidates = filterCandidates(pairedWith: one, excludingIds: [one.id])
-        let two = candidates.randomElement()!
-
-        candidates = filterCandidates(pairedWith: two, excludingIds: [one.id, two.id])
-        let three = candidates.randomElement()!
-
-        candidates = filterCandidates(pairedWith: three, excludingIds: [one.id, two.id, three.id])
-        let four = candidates.randomElement()!
-
-        let set = [one, two, three, four]
-        set.forEach { $0.startGame() }
-        let game = court.setGame(players: set)
-        matchGame.append(game)
+        guard court.isOn, court.game == nil else { return }
+        let available = players.filter { $0.isPlaying && !$0.isOnGame }
+        let participants = available.map {
+            PairingParticipant(id: $0.id, playCount: $0.playedCount, partnerCounts: $0.encounterCounts)
+        }
+        guard let result = try? SportsPairingAdapter.makeMatch(participants: participants, groupOnly: true) else {
+            toastObject.showToast(text: "参加可能なプレイヤーを4人以上選んでください")
+            return
+        }
+        let selected = result.ids.compactMap { id in available.first { $0.id == id } }
+        selected.forEach { $0.startGame() }
+        matchGame.append(court.setGame(players: selected))
     }
 
     func resetGame(court: MixGameCourt) {
+        let gameID = court.gameId
         court.resetGame()
-        matchGame.removeAll(where: { $0.id == court.gameId })
+        matchGame.removeAll(where: { $0.id == gameID })
         toastObject.showToast(text: "取消しました")
     }
 
@@ -181,21 +172,4 @@ final class MixGameViewModel: ObservableObject {
             .min() ?? 0
     }
 
-    private func makeCandidates(excludingIds: [Int]) -> [MixGamePlayer] {
-        let nonPlayingPlayers = playingPlayers.filter { !$0.isOnGame && !excludingIds.contains($0.id) }
-        if let minCount = nonPlayingPlayers.map({ $0.playedCount }).min() {
-            return nonPlayingPlayers.filter { $0.playedCount == minCount }
-        }
-        return []
-    }
-
-    private func filterCandidates(pairedWith: MixGamePlayer, excludingIds: [Int]) -> [MixGamePlayer] {
-        var candidates = makeCandidates(excludingIds: excludingIds)
-        candidates = candidates.filter { !pairedWith.pairedPlayers.contains($0.id) }
-        if candidates.isEmpty {
-            return makeCandidates(excludingIds: excludingIds)
-        } else {
-            return candidates
-        }
-    }
 }

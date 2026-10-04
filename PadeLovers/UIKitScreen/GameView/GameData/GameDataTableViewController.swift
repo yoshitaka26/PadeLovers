@@ -71,6 +71,8 @@ final class GameDataTableViewController: BaseTableViewController {
                 vc.scrollToPlayersCount()
                 self.tabBarController?.selectedViewController = vc
                 self.warningAlertView(withTitle: "プレイヤが不足しています")
+            case .pairingUnavailable:
+                self.warningAlertView(withTitle: "試合を作成できません", message: "参加可能なプレイヤーが4人以上いるか、固定ペアの2人が参加できるか確認してください。")
             case .noCourtError:
                 self.warningAlertView(withTitle: "コートが空いていません")
             case let .gameEndAlert(courtID):

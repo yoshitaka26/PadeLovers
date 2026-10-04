@@ -19,7 +19,8 @@ class MixGamePlayer: Identifiable, ObservableObject {
     let name: String
     let isMale: Bool
 
-    var pairedPlayers: [Int] = []
+    // チーム未定のため、同じ試合に参加した回数を累積する。
+    var encounterCounts: [Int: Int] = [:]
 
     init(id: Int, name: String, isMale: Bool) {
         self.id = id
@@ -54,10 +55,8 @@ class MixGamePlayer: Identifiable, ObservableObject {
     func finishGame(afterPlayingWith players: [Int], from totalPlayers: [Int]) {
         playedCount += 1
         isOnGame = false
-        pairedPlayers.append(contentsOf: players.filter { $0 != id })
-
-        if totalPlayers.allSatisfy({ $0 == id || pairedPlayers.contains($0) }) {
-            pairedPlayers.removeAll { totalPlayers.contains($0) }
+        for otherID in Set(players) where otherID != id {
+            encounterCounts[otherID, default: 0] += 1
         }
     }
 }
