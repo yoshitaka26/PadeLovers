@@ -50,7 +50,7 @@ enum SportsPairingAdapter {
                 for opponent in opponents { participants[index].opponentCounts[opponent, default: 0] += 1 }
             }
         }
-        // 出場回数には途中参加補正や手動調整があるので、終了試合数で上書きしない。
+        // 試合回数には途中参加補正や手動調整があるので、終了試合数で上書きしない。
         return participants
     }
 

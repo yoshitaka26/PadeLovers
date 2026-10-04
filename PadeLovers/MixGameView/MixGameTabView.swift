@@ -54,7 +54,7 @@ struct MixGameTabView: View {
                 path.removeAll()
             }
         } message: {
-            Text("「4人だけ選ぶ」の試合は保存されません。終了すると現在の組み合わせと出場回数は失われます。")
+            Text("「4人だけ選ぶ」の試合は保存されません。終了すると現在の組み合わせと試合回数は失われます。")
         }
         .customAlert(for: viewModel.alertObject)
         .customToast(for: viewModel.toastObject)
@@ -100,13 +100,13 @@ struct PlayerDetail: View {
                 Button(action: {
                     player.minusPlayCount()
                 }, label: {
-                    Label("出場回数を減らす", systemImage: "minus.circle").labelStyle(.iconOnly)
+                    Label("試合回数を減らす", systemImage: "minus.circle").labelStyle(.iconOnly)
                 })
                 .buttonStyle(.bordered)
                 Button(action: {
                     player.addPlayCount()
                 }, label: {
-                    Label("出場回数を増やす", systemImage: "plus.circle").labelStyle(.iconOnly)
+                    Label("試合回数を増やす", systemImage: "plus.circle").labelStyle(.iconOnly)
                 })
                 .buttonStyle(.bordered)
             }
@@ -294,7 +294,7 @@ struct GameView: View {
             Button("組み合わせを取消", role: .destructive) { viewModel.resetGame(court: court) }
             Button("キャンセル", role: .cancel) { }
         } message: {
-            Text("出場回数には加算せず、4人を待機状態に戻します。")
+            Text("試合回数には加算せず、4人を待機状態に戻します。")
         }
     }
 }

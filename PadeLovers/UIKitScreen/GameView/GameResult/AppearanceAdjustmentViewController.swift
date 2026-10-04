@@ -21,7 +21,7 @@ final class AppearanceAdjustmentViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "出場回数の補正"
+        title = "試合回数の補正"
         navigationItem.prompt = player.name ?? "選手"
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: "キャンセル", style: .plain, target: self, action: #selector(close))
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "保存", style: .done, target: self, action: #selector(save))
@@ -32,7 +32,7 @@ final class AppearanceAdjustmentViewController: UITableViewController {
         tableView.keyboardDismissMode = .onDrag
         countField.text = String(originalCount)
         countField.keyboardType = .numberPad
-        countField.accessibilityLabel = "出場回数"
+        countField.accessibilityLabel = "試合回数"
         countField.addAction(UIAction { [weak self] _ in self?.countField.selectAll(nil) }, for: .editingDidBegin)
 
     }
@@ -41,7 +41,7 @@ final class AppearanceAdjustmentViewController: UITableViewController {
         section == 0 ? 2 : max(1, history?.count ?? 0)
     }
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        section == 0 ? "出場回数" : "変更履歴"
+        section == 0 ? "試合回数" : "変更履歴"
     }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         section == 0 ? "0〜999回で補正できます。次の組み合わせの出場優先度に反映されます。終了した試合・勝敗・順位・プレイ時間は変わりません。" : "この画面で保存した手動補正を記録します。過去の補正や試合終了による自動加算は含みません。"
@@ -69,7 +69,7 @@ final class AppearanceAdjustmentViewController: UITableViewController {
             config.secondaryTextProperties.numberOfLines = 0
             if indexPath.section == 0 {
                 config.text = "実際に終了した試合：\(completedCount)試合"
-                config.secondaryText = "現在の出場回数：\(originalCount)回"
+                config.secondaryText = "現在の試合回数：\(originalCount)回"
             } else if let history, !history.isEmpty {
                 let entry = history[indexPath.row]
                 config.text = "\(entry.before)回 → \(entry.after)回"

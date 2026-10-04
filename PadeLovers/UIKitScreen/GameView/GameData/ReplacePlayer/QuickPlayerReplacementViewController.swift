@@ -79,7 +79,7 @@ final class QuickPlayerReplacementViewController: UITableViewController {
             cell.selectionStyle = .none
         } else if indexPath.section == 1 && indexPath.row == players.count {
             config.text = "待機中からおまかせ"
-            config.secondaryText = "出場回数の少ない人を優先"
+            config.secondaryText = "試合回数の少ない人を優先"
             config.image = UIImage(systemName: "shuffle")
             cell.accessibilityTraits = .button
         } else {

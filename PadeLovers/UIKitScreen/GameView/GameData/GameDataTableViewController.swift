@@ -121,7 +121,7 @@ final class GameDataTableViewController: BaseTableViewController {
             case .noCourtError:
                 self.warningAlertView(withTitle: "コートが空いていません")
             case let .gameEndAlert(courtID):
-                self.confirmationAlertView(withTitle: "本当に試合を終了しますか？", message: "出場回数と対戦履歴に加算します。取消は「交代・組み直し」から行えます。", cancelString: "キャンセル", confirmString: "試合終了") {
+                self.confirmationAlertView(withTitle: "本当に試合を終了しますか？", message: "試合回数と対戦履歴に加算します。取消は「交代・組み直し」から行えます。", cancelString: "キャンセル", confirmString: "試合終了") {
                     self.viewModel.endGameAfterAlert.onNext(courtID)
                 }
             case .gameEnd:
@@ -214,7 +214,7 @@ extension GameDataTableViewController {
             else {
                 let player = waitingPlayers[indexPath.row]
                 config.text = player.name ?? "選手"
-                config.secondaryText = "出場 \(player.counts)回（補正込み）"
+                config.secondaryText = "試合回数 \(player.counts)回（補正込み）"
             }
             config.textProperties.numberOfLines = 0
             cell.contentConfiguration = config
