@@ -15,6 +15,7 @@ final class GameViewSettingViewController: UIViewController {
 
     @IBOutlet private weak var tableView: UITableView! {
         didSet {
+            tableView.allowsSelection = true
             tableView.register(GameViewCourtTableViewCell.nib(), forCellReuseIdentifier: GameViewCourtTableViewCell.identifier)
             tableView.register(GameViewGameResultTableViewCell.nib(), forCellReuseIdentifier: GameViewGameResultTableViewCell.identifier)
             tableView.register(GameViewPairingTableViewCell.nib(), forCellReuseIdentifier: GameViewPairingTableViewCell.identifier)
@@ -37,6 +38,9 @@ final class GameViewSettingViewController: UIViewController {
                 self.tableView.deselectRow(at: indexPath, animated: true)
                 if GameViewSettingSection(rawValue: indexPath.section) == .pairingSection {
                     self.openFixedPairs()
+                } else if GameViewSettingSection(rawValue: indexPath.section) == .playerSection, indexPath.row > 0 {
+                    let player = self.viewModel.playerList.value[indexPath.row - 1]
+                    self.presentPlayerNameEditor(player: player) { [weak self] in self?.tableView.reloadData() }
                 }
             }).disposed(by: disposeBag)
 
@@ -143,6 +147,7 @@ extension GameViewSettingViewController: UITableViewDataSource {
         return 5
     }
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        if GameViewSettingSection(rawValue: section) == .playerSection { return "参加者・名前をタップして変更" }
         return GameViewSettingSection(rawValue: section)?.headerTitle
     }
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {

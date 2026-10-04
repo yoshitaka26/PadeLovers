@@ -153,7 +153,7 @@ final class GameTableViewCell: UITableViewCell {
                 button.configuration?.baseBackgroundColor = .tertiarySystemFill
                 button.configuration?.titleLineBreakMode = .byWordWrapping
                 button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-                button.accessibilityLabel = "\(title)、\(player.name ?? "選手")を交代・入れ替え"
+                button.accessibilityLabel = "\(title)、\(player.name ?? "選手")の操作：名前変更・交代・入れ替え"
                 button.addAction(UIAction { [weak self] _ in self?.onSelectPlayer?(player.playerID) }, for: .touchUpInside)
                 row.addArrangedSubview(button)
             }

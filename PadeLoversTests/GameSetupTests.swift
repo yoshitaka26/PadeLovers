@@ -17,6 +17,36 @@ final class GameSetupTests: XCTestCase {
     }
 
     @MainActor
+    func testRenamingSessionPlayerPreservesIdentityPairAndMasterRoster() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        model.useRoster = true
+        model.fixedPairs = [[0, 1]]
+        let masterNames = storage.loadMasterPlayers(groupID: model.groupID).map(\.name)
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let player = try XCTUnwrap(storage.loadPlayingPlayers(uuidString: id).first)
+        let playerID = player.playerID
+        let count = player.counts
+        let game = player.onGame
+        let pairs = storage.loadFixedPairs(uuidString: id)
+        XCTAssertTrue(storage.renamePlayer(player, to: "  山田 太郎 🏓  "))
+        storage.managerObjectContext.refresh(player, mergeChanges: false)
+        XCTAssertEqual(player.name, "山田 太郎 🏓")
+        XCTAssertEqual(player.playerID, playerID)
+        XCTAssertEqual(player.counts, count)
+        XCTAssertEqual(player.onGame, game)
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id), pairs)
+        XCTAssertEqual(storage.loadMasterPlayers(groupID: model.groupID).map(\.name), masterNames)
+        XCTAssertFalse(storage.renamePlayer(player, to: " \n "))
+        XCTAssertEqual(player.name, "山田 太郎 🏓")
+        let otherStorage = try self.storage()
+        XCTAssertFalse(otherStorage.renamePlayer(player, to: "別ストア"))
+        XCTAssertEqual(player.name, "山田 太郎 🏓")
+    }
+
+    @MainActor
     func testPausedPairPersistsWithoutChangingCurrentMatchAndResumes() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }

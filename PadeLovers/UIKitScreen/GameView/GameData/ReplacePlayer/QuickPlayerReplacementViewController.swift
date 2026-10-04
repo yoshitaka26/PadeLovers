@@ -23,7 +23,8 @@ final class QuickPlayerReplacementViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "交代・入れ替え"
+        title = "選手の操作"
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "名前を変更", style: .plain, target: self, action: #selector(renameSource))
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: "閉じる", style: .plain, target: self, action: #selector(close))
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 64
@@ -32,10 +33,19 @@ final class QuickPlayerReplacementViewController: UITableViewController {
 
     @objc private func close() { dismiss(animated: true) }
 
+    @objc private func renameSource() {
+        guard let source, !choosingSource else { return }
+        presentPlayerNameEditor(player: source) { [weak self] in
+            self?.rebuild()
+            self?.onReplaced?()
+        }
+    }
+
     private func rebuild() {
+        navigationItem.rightBarButtonItem?.isEnabled = source != nil && !choosingSource
         let storage = CoreDataManager.shared
         let current = storage.loadPlayersOfGameByCourtID(uuidString: sessionID, courtID: courtID)
-        sections = [("交代する選手", choosingSource ? current : source.map { [$0] } ?? [])]
+        sections = [("操作する選手", choosingSource ? current : source.map { [$0] } ?? [])]
         if !choosingSource, let source {
             let candidates = storage.loadPlayingPlayers(uuidString: sessionID).filter { $0 != source }
             sections += [
@@ -54,7 +64,7 @@ final class QuickPlayerReplacementViewController: UITableViewController {
     }
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? { sections[section].0 }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        if section == 0 { return choosingSource ? "交代したい選手をタップしてください。" : "相手をタップすると反映します。別コート・固定ペアに影響する場合は確認します。" }
+        if section == 0 { return choosingSource ? "名前変更・交代する選手をタップしてください。" : "相手をタップすると反映します。別コート・固定ペアに影響する場合は確認します。" }
         return nil
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {

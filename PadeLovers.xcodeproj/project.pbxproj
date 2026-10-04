@@ -13,6 +13,7 @@
 		33079D86F697FACC74EEE2CC /* FixedPairFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957715E5CB74D1A4A8CFE365 /* FixedPairFields.swift */; };
 		4117F7E9D897F4E05FCF2983 /* Pods_PadeLoversTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1E8E00D46858BDE1A8D64873 /* Pods_PadeLoversTests.framework */; };
 		411CC6F27054773A99773C96 /* SportsPairing in Frameworks */ = {isa = PBXBuildFile; productRef = F620B4FB12EB85516CCA0C63 /* SportsPairing */; };
+		77DE602AB31B588352230854 /* PlayerNameEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F553EE7189F9A98DE7486EE /* PlayerNameEditor.swift */; };
 		81E95CE3932DB1A2D25D9A0A /* SportsPairingIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99B4F087DD335E6876BD1116 /* SportsPairingIntegrationTests.swift */; };
 		B7C49D69804C4EA3B9AA5C13 /* Pods_PadeLovers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BBB530121C8F675D2684E078 /* Pods_PadeLovers.framework */; };
 		DAA641EBD387D7804CD58CD4 /* GameSetupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47EAEA75293DB8CE6BAB44CC /* GameSetupTests.swift */; };
@@ -183,6 +184,7 @@
 
 /* Begin PBXFileReference section */
 		1E8E00D46858BDE1A8D64873 /* Pods_PadeLoversTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PadeLoversTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		2F553EE7189F9A98DE7486EE /* PlayerNameEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayerNameEditor.swift; sourceTree = "<group>"; };
 		47EAEA75293DB8CE6BAB44CC /* GameSetupTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameSetupTests.swift; sourceTree = "<group>"; };
 		5CB78E83C5CDDC6E62D6CAC4 /* Pods-PadeLoversTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLoversTests.debug.xcconfig"; path = "Target Support Files/Pods-PadeLoversTests/Pods-PadeLoversTests.debug.xcconfig"; sourceTree = "<group>"; };
 		621A020FB01D3566D822BC7F /* Pods-PadeLovers.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLovers.debug.xcconfig"; path = "Target Support Files/Pods-PadeLovers/Pods-PadeLovers.debug.xcconfig"; sourceTree = "<group>"; };
@@ -618,6 +620,7 @@
 				E436135A254B7BAB00A2DB3E /* ReplacePlayerViewController.swift */,
 				E4E3DA242673AA8F0009D809 /* ReplacePlayerViewModel.swift */,
 				B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */,
+				2F553EE7189F9A98DE7486EE /* PlayerNameEditor.swift */,
 			);
 			path = ReplacePlayer;
 			sourceTree = "<group>";
@@ -1265,6 +1268,7 @@
 				DB66A4C3E975FF7C8EF382B6 /* SessionFixedPairsView.swift in Sources */,
 				2B83CCEFF19E52E824254889 /* FixedPairStorage.swift in Sources */,
 				F990434F7F67DB2E391F9422 /* QuickPlayerReplacementViewController.swift in Sources */,
+				77DE602AB31B588352230854 /* PlayerNameEditor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

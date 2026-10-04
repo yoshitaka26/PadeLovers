@@ -315,6 +315,22 @@ extension CoreDataManager: CoreDataManagerable {
             fatalError("loadData error")
         }
     }
+    // 表示名だけを変え、選手IDで管理する組み合わせ・履歴・固定ペアは維持する。
+    func renamePlayer(_ player: Player, to name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !player.isDeleted,
+              player.managedObjectContext === managerObjectContext else { return false }
+        let previous = player.name
+        player.name = trimmed
+        do {
+            try managerObjectContext.save()
+            return true
+        } catch {
+            player.name = previous
+            return false
+        }
+    }
+
     func loadPlayersForNewGame(uuidString: String) -> [Player] {
         let fetchRequest = createRequest(objectType: .player)
         let uuid = NSUUID(uuidString: uuidString)
