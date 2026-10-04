@@ -168,6 +168,7 @@
 		E4F29F662A076DE9006BC063 /* MasterPlayer+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F29F622A076DE9006BC063 /* MasterPlayer+CoreDataProperties.swift */; };
 		E4F29F682A077811006BC063 /* MasterPlayerGroup+Additional.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F29F672A077811006BC063 /* MasterPlayerGroup+Additional.swift */; };
 		F197F09594C9BD4B6EB94A7E /* SportsPairingAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */; };
+		F990434F7F67DB2E391F9422 /* QuickPlayerReplacementViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -190,6 +191,7 @@
 		957715E5CB74D1A4A8CFE365 /* FixedPairFields.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FixedPairFields.swift; sourceTree = "<group>"; };
 		97C643B51F4A71C4E639DEDD /* Pods-PadeLoversTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLoversTests.release.xcconfig"; path = "Target Support Files/Pods-PadeLoversTests/Pods-PadeLoversTests.release.xcconfig"; sourceTree = "<group>"; };
 		99B4F087DD335E6876BD1116 /* SportsPairingIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SportsPairingIntegrationTests.swift; sourceTree = "<group>"; };
+		B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickPlayerReplacementViewController.swift; sourceTree = "<group>"; };
 		BBB530121C8F675D2684E078 /* Pods_PadeLovers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PadeLovers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB8DD44F3D2018C3A143A4E8 /* SessionFixedPairsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SessionFixedPairsView.swift; sourceTree = "<group>"; };
 		DDD353E3F444B3138FD5B8D6 /* GameSetupParticipant.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameSetupParticipant.swift; sourceTree = "<group>"; };
@@ -615,6 +617,7 @@
 				E431C4142AB83B0F00734523 /* ReplacePlayer.storyboard */,
 				E436135A254B7BAB00A2DB3E /* ReplacePlayerViewController.swift */,
 				E4E3DA242673AA8F0009D809 /* ReplacePlayerViewModel.swift */,
+				B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */,
 			);
 			path = ReplacePlayer;
 			sourceTree = "<group>";
@@ -1261,6 +1264,7 @@
 				33079D86F697FACC74EEE2CC /* FixedPairFields.swift in Sources */,
 				DB66A4C3E975FF7C8EF382B6 /* SessionFixedPairsView.swift in Sources */,
 				2B83CCEFF19E52E824254889 /* FixedPairStorage.swift in Sources */,
+				F990434F7F67DB2E391F9422 /* QuickPlayerReplacementViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

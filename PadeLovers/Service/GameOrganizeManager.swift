@@ -84,6 +84,50 @@ final class GameOrganizeManager {
         guard !selectedGame.isEnd else { fatalError("終了済みの試合は消せない") }
         coreDataManager.deleteGame(uuidString: padelID, gameID: selectedGame.gameID)
     }
+    // 表示後に試合状態が変わっていた場合は、意図しない相手への交換を行わない。
+    func replacePlayer(source: Player, target: Player, expectedSourceGame: Game, expectedTargetGame: Game?) -> Bool {
+        guard source != target, !source.isDeleted, !target.isDeleted,
+              source.isPlaying, target.isPlaying, source.padelID == target.padelID,
+              let game = source.onGame, game == expectedSourceGame, !game.isDeleted, !game.isEnd,
+              target.onGame == expectedTargetGame else { return false }
+        let other = target.onGame
+        guard other == nil || (other?.isEnd == false && other?.isDeleted == false) else { return false }
+        let affected = other == nil || other == game ? [game] : [game, other!]
+        let snapshot = affected.map { ($0, [$0.driveA, $0.backA, $0.driveB, $0.backB], $0.players ?? NSSet()) }
+        guard snapshot.allSatisfy({ Set($0.1).count == 4 }),
+              snapshot[0].1.contains(source.playerID),
+              other == nil || snapshot.contains(where: { $0.0 == other && $0.1.contains(target.playerID) }) else { return false }
+        for current in affected {
+            let swapped = [current.driveA, current.backA, current.driveB, current.backB].map { id in
+                if id == source.playerID { return target.playerID }
+                if id == target.playerID { return source.playerID }
+                return id
+            }
+            current.driveA = swapped[0]; current.backA = swapped[1]
+            current.driveB = swapped[2]; current.backB = swapped[3]
+        }
+        if other != game {
+            game.removeFromPlayers(source)
+            other?.removeFromPlayers(target)
+            game.addToPlayers(target)
+            other?.addToPlayers(source)
+        }
+        do {
+            try coreDataManager.managerObjectContext.save()
+            return true
+        } catch {
+            // 他の編集までrollbackせず、この交換で変更した試合だけ元に戻す。
+            for (current, _, _) in snapshot {
+                if let players = current.players { current.removeFromPlayers(players) }
+            }
+            for (current, ids, players) in snapshot {
+                current.driveA = ids[0]; current.backA = ids[1]; current.driveB = ids[2]; current.backB = ids[3]
+                current.addToPlayers(players)
+            }
+            return false
+        }
+    }
+
     func replacePlayersFromWaiting(player1: Player, _player2: Player?) -> Player? {
         let padelID = UserDefaultsUtil.shared.padelID ?? ""
         guard let padel = coreDataManager.loadPadel(uuidString: padelID) else { fatalError("padelデータが存在しない") }

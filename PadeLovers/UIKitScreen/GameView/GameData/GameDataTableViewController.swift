@@ -90,6 +90,16 @@ final class GameDataTableViewController: BaseTableViewController {
             }
         }).disposed(by: disposeBag)
     }
+    private func openReplacement(courtID: Int, playerID: Int16?) {
+        guard let id = UserDefaultsUtil.shared.padelID else { return }
+        let controller = QuickPlayerReplacementViewController(sessionID: id, courtID: courtID, selectedPlayerID: playerID)
+        controller.onReplaced = { [weak self] in self?.viewModel.loadGameData.onNext(()) }
+        let navigation = UINavigationController(rootViewController: controller)
+        navigation.sheetPresentationController?.detents = [.large()]
+        navigation.sheetPresentationController?.prefersGrabberVisible = true
+        present(navigation, animated: true)
+    }
+
     @objc
     func actionButtonPressed(_ sender: UIButton) {
         viewModel.actionButtonPressed.onNext(sender.tag)
@@ -110,13 +120,7 @@ final class GameDataTableViewController: BaseTableViewController {
             self.viewModel.reOrganaizeGame.onNext(sender.tag)
         }
         let action3 = UIAlertAction(title: "プレイヤー交代", style: .default) { _ in
-            let storyboard = UIStoryboard(name: "ReplacePlayer", bundle: nil)
-            let modalVC = storyboard.instantiateViewController(identifier: "ReplacePlayer")
-            if let replaceVC = modalVC as? ReplacePlayerViewController {
-                replaceVC.delegate = self
-                replaceVC.courtID = sender.tag
-                self.present(modalVC, animated: true)
-            }
+            self.openReplacement(courtID: sender.tag, playerID: nil)
         }
         let actionCancel = UIAlertAction(title: "キャンセル", style: .cancel)
         let actions = [action3, action2, action1, actionCancel]
@@ -141,6 +145,8 @@ extension GameDataTableViewController {
         
         cell.playerChangeButton.addTarget(self, action: #selector(GameDataTableViewController.moveToChangePlayerView), for: .touchUpInside)
         cell.gameFinishButton.addTarget(self, action: #selector(GameDataTableViewController.actionButtonPressed), for: .touchUpInside)
+        let courtID = Int(viewModel.onCourts.value[indexPath.row].courtID)
+        cell.onSelectPlayer = { [weak self] playerID in self?.openReplacement(courtID: courtID, playerID: playerID) }
         cell.setGameCell(court: viewModel.onCourts.value[indexPath.row])
         return cell
     }

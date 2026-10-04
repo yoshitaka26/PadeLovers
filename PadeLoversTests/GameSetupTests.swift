@@ -209,4 +209,67 @@ final class GameSetupTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testQuickReplacementUpdatesSlotsAndMembershipAcrossAllRoutes() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        model.playerCount = 9
+        model.courtCount = 2
+        model.fixedPairs = [[0, 1]]
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let organizer = GameOrganizeManager(coreDataManager: storage)
+        let games = storage.loadOnGames(uuidString: id).sorted { $0.gameID < $1.gameID }
+        let game = games[0], other = games[1]
+        let source = try XCTUnwrap(game.fetchAllPlayers()[.driveA])
+        let teammate = try XCTUnwrap(game.fetchAllPlayers()[.backA])
+        XCTAssertTrue(organizer.replacePlayer(source: source, target: teammate, expectedSourceGame: game, expectedTargetGame: game))
+        XCTAssertEqual(game.driveA, teammate.playerID)
+        XCTAssertEqual(game.backA, source.playerID)
+        let crossCourt = try XCTUnwrap(other.fetchAllPlayers()[.driveB])
+        XCTAssertTrue(organizer.replacePlayer(source: source, target: crossCourt, expectedSourceGame: game, expectedTargetGame: other))
+        XCTAssertEqual(game.backA, crossCourt.playerID)
+        XCTAssertEqual(other.driveB, source.playerID)
+        XCTAssertEqual(source.onGame, other)
+        XCTAssertEqual(crossCourt.onGame, game)
+        let waiting = try XCTUnwrap(storage.loadPlayersForNewGame(uuidString: id).first)
+        XCTAssertTrue(organizer.replacePlayer(source: crossCourt, target: waiting, expectedSourceGame: game, expectedTargetGame: nil))
+        XCTAssertEqual(game.backA, waiting.playerID)
+        XCTAssertNil(crossCourt.onGame)
+        XCTAssertEqual(waiting.onGame, game)
+        for match in games {
+            let ids = Set([match.driveA, match.backA, match.driveB, match.backB])
+            XCTAssertEqual(ids.count, 4)
+            XCTAssertEqual(ids, Set((match.players?.allObjects as? [Player] ?? []).map(\.playerID)))
+        }
+        XCTAssertEqual(storage.loadAllPlayers(uuidString: id).reduce(0) { $0 + $1.counts }, 0)
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id), [[0, 1]])
+        organizer.gameEnd(courtID: Int(game.court!.courtID))
+        XCTAssertEqual(waiting.counts, 1)
+        XCTAssertEqual(crossCourt.counts, 0)
+    }
+
+    @MainActor
+    func testQuickReplacementRejectsSameInactiveAndStaleTargets() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        model.playerCount = 9
+        model.courtCount = 2
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let organizer = GameOrganizeManager(coreDataManager: storage)
+        let games = storage.loadOnGames(uuidString: id)
+        let source = try XCTUnwrap(games[0].fetchAllPlayers()[.driveA])
+        let target = try XCTUnwrap(games[1].fetchAllPlayers()[.driveA])
+        let before = [games[0].driveA, games[0].backA, games[0].driveB, games[0].backB]
+        XCTAssertFalse(organizer.replacePlayer(source: source, target: source, expectedSourceGame: games[0], expectedTargetGame: games[0]))
+        XCTAssertFalse(organizer.replacePlayer(source: source, target: target, expectedSourceGame: games[0], expectedTargetGame: nil))
+        let waiting = try XCTUnwrap(storage.loadPlayersForNewGame(uuidString: id).first)
+        waiting.isPlaying = false
+        XCTAssertFalse(organizer.replacePlayer(source: source, target: waiting, expectedSourceGame: games[0], expectedTargetGame: nil))
+        XCTAssertEqual([games[0].driveA, games[0].backA, games[0].driveB, games[0].backB], before)
+    }
+
 }
