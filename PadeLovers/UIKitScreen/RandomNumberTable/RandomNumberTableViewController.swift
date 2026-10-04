@@ -40,21 +40,46 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         let top = UIStackView(arrangedSubviews: [settings, status])
         top.axis = .vertical
         top.spacing = 10
-        previousButton.configuration = .tinted()
-        previousButton.setTitle("前へ", for: .normal)
+        var previousConfiguration = UIButton.Configuration.tinted()
+        previousConfiguration.title = "前の試合"
+        previousConfiguration.image = UIImage(systemName: "chevron.left")
+        previousConfiguration.imagePadding = 8
+        previousButton.configuration = previousConfiguration
         previousButton.addTarget(self, action: #selector(previousMatch), for: .touchUpInside)
-        nextButton.configuration = .filled()
-        nextButton.setTitle("次へ", for: .normal)
+        var nextConfiguration = UIButton.Configuration.filled()
+        nextConfiguration.title = "次の試合"
+        nextConfiguration.image = UIImage(systemName: "chevron.right")
+        nextConfiguration.imagePlacement = .trailing
+        nextConfiguration.imagePadding = 8
+        nextButton.configuration = nextConfiguration
         nextButton.addTarget(self, action: #selector(nextMatch), for: .touchUpInside)
-        currentButton.configuration = .plain()
+        var currentConfiguration = UIButton.Configuration.plain()
+        currentConfiguration.subtitle = "現在の試合を表示"
+        currentConfiguration.image = UIImage(systemName: "arrow.up.to.line")
+        currentConfiguration.imagePlacement = .trailing
+        currentConfiguration.imagePadding = 12
+        currentConfiguration.titleAlignment = .center
+        currentConfiguration.titlePadding = 4
+        currentButton.configuration = currentConfiguration
         currentButton.addTarget(self, action: #selector(scrollToCurrent), for: .touchUpInside)
         currentButton.accessibilityHint = "現在の試合まで一覧を移動します"
-        let bottom = UIStackView(arrangedSubviews: [previousButton, currentButton, nextButton])
+        let actions = UIStackView(arrangedSubviews: [previousButton, nextButton])
+        actions.spacing = 12
+        actions.distribution = .fillEqually
+        let bottom = UIStackView(arrangedSubviews: [currentButton, actions])
+        bottom.axis = .vertical
         bottom.spacing = 8
-        bottom.distribution = .fillEqually
-        for child in [top, tableView, bottom] {
+        let dock = UIView()
+        dock.backgroundColor = .secondarySystemGroupedBackground
+        let separator = UIView()
+        separator.backgroundColor = .separator
+        for child in [top, tableView, dock] {
             child.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(child)
+        }
+        for child in [bottom, separator] {
+            child.translatesAutoresizingMaskIntoConstraints = false
+            dock.addSubview(child)
         }
         NSLayoutConstraint.activate([
             top.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
@@ -63,11 +88,20 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
             tableView.topAnchor.constraint(equalTo: top.bottomAnchor, constant: 4),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: bottom.topAnchor, constant: -8),
+            tableView.bottomAnchor.constraint(equalTo: dock.topAnchor),
+            dock.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            dock.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            dock.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            separator.topAnchor.constraint(equalTo: dock.topAnchor),
+            separator.leadingAnchor.constraint(equalTo: dock.leadingAnchor),
+            separator.trailingAnchor.constraint(equalTo: dock.trailingAnchor),
+            separator.heightAnchor.constraint(equalToConstant: 0.5),
+            bottom.topAnchor.constraint(equalTo: dock.topAnchor, constant: 8),
             bottom.leadingAnchor.constraint(equalTo: top.leadingAnchor),
             bottom.trailingAnchor.constraint(equalTo: top.trailingAnchor),
             bottom.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -8),
-            previousButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 48),
+            previousButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 50),
+            currentButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             settings.heightAnchor.constraint(greaterThanOrEqualToConstant: 48)
         ])
         viewModel.reloadView.subscribe(onNext: { [weak self] in
@@ -115,7 +149,11 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         previousButton.isEnabled = !busy && current > 0
         nextButton.isEnabled = !busy && current + 1 < total
         currentButton.isEnabled = !busy && total > 0
-        currentButton.setTitle(total > 0 ? "第\(current + 1)試合" : "未作成", for: .normal)
+        currentButton.configuration?.title = total > 0 ? "第\(current + 1)試合 / 全\(total)試合" : "対戦表を準備中"
+        currentButton.configuration?.subtitle = busy ? "作成中…" : "現在の試合を表示"
+        let isLast = total > 0 && current + 1 == total
+        nextButton.configuration?.title = isLast ? "最後の試合" : "次の試合"
+        nextButton.configuration?.image = isLast ? nil : UIImage(systemName: "chevron.right")
         progressLabel.text = busy ? "\(selectedCount)人の対戦表を作成中…" : "\(viewModel.playerNumber.value)人・1コート・全\(total)試合"
         if busy { spinner.startAnimating() } else { spinner.stopAnimating() }
         tableView.isUserInteractionEnabled = !busy
