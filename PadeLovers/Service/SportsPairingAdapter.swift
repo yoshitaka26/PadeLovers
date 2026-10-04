@@ -86,7 +86,7 @@ enum SportsPairingAdapter {
     }
 
     static func numberedMatches(playerCount: Int) -> [PairingResult<Int>]? {
-        guard (4...8).contains(playerCount),
+        guard (4...16).contains(playerCount),
               let matches = try? SportsPairing.RoundRobinGenerator().generate(playerCount: playerCount) else { return nil }
         return matches.map { PairingResult(teamA: $0.teamA.numbers, teamB: $0.teamB.numbers) }
     }

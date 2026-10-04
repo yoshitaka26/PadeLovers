@@ -104,7 +104,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("乱数表を使う", systemImage: "tablecells")
                             .font(.headline)
-                        Text("4〜8人の対戦表を、名前の登録なしで作成")
+                        Text("4〜16人の対戦表を、名前の登録なしで作成")
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 8)

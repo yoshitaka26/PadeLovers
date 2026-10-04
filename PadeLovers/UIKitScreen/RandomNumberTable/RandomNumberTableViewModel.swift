@@ -1,55 +1,42 @@
-//
-//  RandomNumberTableViewModel.swift
-//  PadeLovers
-//
-//  Created by Yoshitaka on 2021/06/25.
-//  Copyright © 2021 Yoshitaka. All rights reserved.
-//
-
 import Foundation
 import RxSwift
 import RxCocoa
 
 final class RandomNumberTableViewModel: BaseViewModel {
-    let randomNumberManager = RandomNumberTableManager.shared
-    
-    var playerNumber: BehaviorRelay<Int> = BehaviorRelay(value: 6)
-    let generateNumbers = PublishSubject<Void>()
-    var numberTables: BehaviorRelay<[Match]> = BehaviorRelay(value: [])
-    var onMatchNumber: BehaviorRelay<Int> = BehaviorRelay(value: 0)
-    let backAndNextButtonPressed = PublishSubject<Bool>()
+    let playerNumber = BehaviorRelay<Int>(value: 6)
+    let numberTables = BehaviorRelay<[Match]>(value: [])
+    let onMatchNumber = BehaviorRelay<Int>(value: 0)
+    let isGenerating = BehaviorRelay<Bool>(value: false)
     let reloadView = PublishSubject<Void>()
     let errorAlert = PublishSubject<Void>()
-    
-    override init() {
-        super.init()
-        self.mutate()
-    }
-}
-extension RandomNumberTableViewModel {
-    func mutate() {
-        generateNumbers.subscribe(onNext: { [weak self] _ in
-            guard let self = self else { return }
-            if let matches = self.randomNumberManager.generateTable(playerNumber: self.playerNumber.value) {
+    private let scheduler = SerialDispatchQueueScheduler(qos: .userInitiated)
+
+    func generate(playerCount: Int) {
+        guard !isGenerating.value, (4...16).contains(playerCount) else { return }
+        isGenerating.accept(true)
+        // 総当たりの評価は人数に応じて重くなるため、UIスレッドから分離する。
+        Observable.deferred {
+            Observable.just(RandomNumberTableManager.shared.generateTable(playerNumber: playerCount))
+        }
+        .subscribe(on: scheduler)
+        .observe(on: MainScheduler.instance)
+        .subscribe(onNext: { [weak self] matches in
+            guard let self else { return }
+            if let matches, !matches.isEmpty {
+                self.playerNumber.accept(playerCount)
                 self.numberTables.accept(matches)
-                self.reloadView.onNext(())
+                self.onMatchNumber.accept(0)
             } else {
                 self.errorAlert.onNext(())
             }
+            self.isGenerating.accept(false)
+            self.reloadView.onNext(())
         }).disposed(by: disposeBag)
-        backAndNextButtonPressed.subscribe(onNext: { [weak self] flag in
-            guard let self = self else { return }
-            if flag {
-                let temp = self.onMatchNumber.value
-                guard temp != self.numberTables.value.count - 1 else { return }
-                self.onMatchNumber.accept(temp + 1)
-                self.reloadView.onNext(())
-            } else {
-                let temp = self.onMatchNumber.value
-                guard temp != 0 else { return }
-                self.onMatchNumber.accept(temp - 1)
-                self.reloadView.onNext(())
-            }
-        }).disposed(by: disposeBag)
+    }
+
+    func move(to index: Int) {
+        guard !isGenerating.value, numberTables.value.indices.contains(index) else { return }
+        onMatchNumber.accept(index)
+        reloadView.onNext(())
     }
 }

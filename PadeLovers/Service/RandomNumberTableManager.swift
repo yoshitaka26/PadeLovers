@@ -35,9 +35,7 @@ struct Match {
     var group: String {
         var list = [pair1.player1, pair1.player2, pair2.player1, pair2.player2]
         list.sort()
-        var string = ""
-        list.forEach { string.append("\($0)") }
-        return string
+        return list.map(String.init).joined(separator: ",")
     }
 }
 

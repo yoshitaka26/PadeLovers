@@ -51,8 +51,8 @@ final class SportsPairingIntegrationTests: XCTestCase {
         XCTAssertNotEqual(Set(next.teamA), Set(previous.teamB))
     }
 
-    func testNumberedTableIncludesAllCardsForFourThroughEightPlayers() throws {
-        for count in 4...8 {
+    func testNumberedTableIncludesAllCardsThroughSixteenPlayers() throws {
+        for count in Array(4...9) + [12, 16] {
             let table = try XCTUnwrap(RandomNumberTableManager.shared.generateTable(playerNumber: count))
             let expected = count * (count - 1) * (count - 2) * (count - 3) / 8
             XCTAssertEqual(table.count, expected)
@@ -69,6 +69,28 @@ final class SportsPairingIntegrationTests: XCTestCase {
             XCTAssertEqual(keys.count, expected)
             XCTAssertEqual(Set(appearances.values).count, 1)
         }
+    }
+
+    func testNumberedTableRejectsUnsupportedCounts() {
+        XCTAssertNil(RandomNumberTableManager.shared.generateTable(playerNumber: 3))
+        XCTAssertNil(RandomNumberTableManager.shared.generateTable(playerNumber: 17))
+    }
+
+    @MainActor
+    func testNumberedTableNavigationBounds() {
+        let model = RandomNumberTableViewModel()
+        model.move(to: 1)
+        XCTAssertEqual(model.onMatchNumber.value, 0)
+        model.numberTables.accept(RandomNumberTableManager.shared.generateTable(playerNumber: 4)!)
+        model.move(to: 2)
+        XCTAssertEqual(model.onMatchNumber.value, 2)
+        model.move(to: 3)
+        XCTAssertEqual(model.onMatchNumber.value, 2)
+        model.move(to: -1)
+        XCTAssertEqual(model.onMatchNumber.value, 2)
+        model.isGenerating.accept(true)
+        model.move(to: 0)
+        XCTAssertEqual(model.onMatchNumber.value, 2)
     }
 
     @MainActor
