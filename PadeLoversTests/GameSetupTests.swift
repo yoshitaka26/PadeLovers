@@ -161,6 +161,39 @@ final class GameSetupTests: XCTestCase {
     }
 
     @MainActor
+    func testScoreEditorExpandsQuickGamesWithoutRestoringOverriddenSets() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        XCTAssertTrue(storage.saveResult(game: game, sets: [[6, 4], [6, 2]], playTime: "20"))
+        XCTAssertTrue(storage.saveQuickResult(game: game, result: QuickMatchResult(kind: .games, a: 4, b: 3, playTime: "20")))
+        let editor = ScoreEntryViewController(game: game, justFinished: false, storage: storage)
+        editor.loadViewIfNeeded()
+        func fields(_ view: UIView) -> [UITextField] {
+            (view as? UITextField).map { [$0] } ?? view.subviews.flatMap { fields($0) }
+        }
+        func value(_ team: Int) throws -> String? {
+            let cell = editor.tableView(editor.tableView, cellForRowAt: IndexPath(row: team, section: 1))
+            return try XCTUnwrap(fields(cell).first).text
+        }
+        XCTAssertEqual(editor.numberOfSections(in: editor.tableView), 3)
+        XCTAssertEqual(try value(0), "4")
+        XCTAssertEqual(try value(1), "3")
+        editor.tableView(editor.tableView, didSelectRowAt: IndexPath(row: 0, section: 2))
+        XCTAssertEqual(editor.numberOfSections(in: editor.tableView), 4)
+        XCTAssertEqual(editor.tableView(editor.tableView, titleForHeaderInSection: 1), "第1セット")
+        XCTAssertEqual(try value(0), "4")
+        XCTAssertEqual(try value(1), "3")
+        // セット追加は下書きだけを変更し、保存済み結果には影響しない。
+        XCTAssertEqual(storage.quickResult(for: game)?.a, 4)
+        XCTAssertEqual(MatchResultSummary.sets(game.score), [[6, 4], [6, 2]])
+    }
+
+    @MainActor
     func testResultsAndScoreEntryRenderWithoutChangingRecords() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }
