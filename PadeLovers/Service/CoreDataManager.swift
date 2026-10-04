@@ -866,8 +866,26 @@ extension CoreDataManager {
 
     func removeQuickResults(uuidString: String) {
         let prefix = "matchResult.quick.v1.\(uuidString.lowercased())."
-        for key in resultDefaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) {
+        for key in resultDefaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) || key.hasPrefix("matchTime.v1.\(uuidString.lowercased()).") {
             resultDefaults.removeObject(forKey: key)
         }
+    }
+}
+
+
+extension CoreDataManager {
+    private func elapsedTimeKey(_ game: Game) -> String? {
+        quickResultKey(game)?.replacingOccurrences(of: "matchResult.quick.v1.", with: "matchTime.v1.")
+    }
+
+    func recordEndedTime(_ game: Game, endedAt: Date) {
+        guard game.managedObjectContext === managerObjectContext, game.isEnd, !game.isDeleted,
+              let start = game.startAt, let key = elapsedTimeKey(game), resultDefaults.object(forKey: key) == nil else { return }
+        resultDefaults.set(Int(max(0, endedAt.timeIntervalSince(start)) / 60), forKey: key)
+    }
+
+    func recordedPlayTime(_ game: Game) -> String? {
+        if let key = elapsedTimeKey(game), let value = resultDefaults.object(forKey: key) as? Int, value >= 0 { return String(value) }
+        return quickResult(for: game)?.playTime ?? game.score?.playTime
     }
 }

@@ -14,7 +14,8 @@ class GameViewGameResultTableViewCell: UITableViewCell {
 
     @IBOutlet private weak var gameResultLabel: UILabel! {
         didSet {
-            gameResultLabel.text = String(localized: "Game Result")
+            gameResultLabel.text = "試合終了時に結果を入力"
+            gameResultLabel.numberOfLines = 0
         }
     }
     @IBOutlet private weak var gameResultSwitch: UISwitch!

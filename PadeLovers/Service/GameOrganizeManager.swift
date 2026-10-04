@@ -56,7 +56,7 @@ final class GameOrganizeManager {
         return min
     }
     
-    func gameEnd(courtID: Int) {
+    func gameEnd(courtID: Int, endedAt: Date = Date()) {
         let padelID = UserDefaultsUtil.shared.padelID ?? ""
         guard let padel = coreDataManager.loadPadel(uuidString: padelID),
               let game = coreDataManager.loadOnGames(uuidString: padelID).first(where: {
@@ -68,8 +68,9 @@ final class GameOrganizeManager {
         game.isEnd = true
         game.court = nil
         if let related = game.players { game.removeFromPlayers(related) }
-        padel.date = Date()
+        padel.date = endedAt
         padel.save()
+        coreDataManager.recordEndedTime(game, endedAt: endedAt)
     }
 
     func gameDelete(courtID: Int) {

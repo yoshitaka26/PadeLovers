@@ -12,6 +12,7 @@ final class GameDataTableViewController: BaseTableViewController {
     private var viewModel = GameDataTableViewModel()
     private var elapsedTimer: Timer?
     private var screenVisible = false
+    private var waitingPlayers: [Player] = []
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -81,7 +82,6 @@ final class GameDataTableViewController: BaseTableViewController {
         rxViewWillAppear.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
             self.viewModel.loadGameData.onNext(())
-            self.viewModel.assistGameOrganize.onNext(())
             UIApplication.shared.isIdleTimerDisabled = true
         }).disposed(by: disposeBag)
         rxViewWillDisappear.subscribe(onNext: { [weak self] in
@@ -90,6 +90,9 @@ final class GameDataTableViewController: BaseTableViewController {
         }).disposed(by: disposeBag)
         viewModel.reloadTableView.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
+            let storage = CoreDataManager.shared
+            self.waitingPlayers = storage.loadAllPlayers(uuidString: self.viewModel.padelID.value)
+                .filter { $0.isPlaying && $0.onGame == nil }.sorted { $0.playerID < $1.playerID }
             self.tableView.reloadData()
         }).disposed(by: disposeBag)
         viewModel.askToOrganizeNewGames.subscribe(onNext: { [weak self] in
@@ -101,7 +104,7 @@ final class GameDataTableViewController: BaseTableViewController {
         viewModel.showResultModalView.subscribe(onNext: { [weak self] game in
             guard let self = self else { return }
             let editor = ScoreEntryViewController(game: game, justFinished: true)
-            editor.onSaved = { [weak self] in self?.viewModel.loadGameData.onNext(()) }
+            editor.onClosed = { [weak self] in self?.offerNextMatch() }
             let navigation = UINavigationController(rootViewController: editor)
             navigation.sheetPresentationController?.detents = [.large()]
             self.present(navigation, animated: true)
@@ -110,10 +113,7 @@ final class GameDataTableViewController: BaseTableViewController {
             guard let self = self else { return }
             switch messageType {
             case .lessPlayersError:
-                guard let vc = self.tabBarController?.viewControllers?[0] as? GameViewSettingViewController else { return }
-                vc.scrollToPlayersCount()
-                self.tabBarController?.selectedViewController = vc
-                self.warningAlertView(withTitle: "プレイヤが不足しています")
+                self.warningAlertView(withTitle: "プレイヤーが不足しています", message: "試合設定で参加者を4人以上にしてください。")
             case .pairingUnavailable:
                 self.warningAlertView(withTitle: "試合を作成できません", message: "参加可能なプレイヤーが4人以上いるか、固定ペアの2人が参加できるか確認してください。")
             case .noCourtError:
@@ -123,12 +123,21 @@ final class GameDataTableViewController: BaseTableViewController {
                     self.viewModel.endGameAfterAlert.onNext(courtID)
                 }
             case .gameEnd:
-                self.infoAlertViewWithTitle(title: "試合を終了しました") {
-                    self.viewModel.assistGameOrganize.onNext(())
-                }
+                self.offerNextMatch()
             }
         }).disposed(by: disposeBag)
     }
+    private func offerNextMatch() {
+        viewModel.loadGameData.onNext(())
+        guard CoreDataManager.shared.returnEmptyCourtNum(uuidString: viewModel.padelID.value) > 0 else { return }
+        let alert = UIAlertController(title: "試合が終了しました", message: "空いているコートに次の組み合わせを作れます。", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "あとで", style: .cancel))
+        alert.addAction(UIAlertAction(title: "次の組み合わせ", style: .default) { [weak self] _ in
+            self?.viewModel.organizeGame.onNext(())
+        })
+        present(alert, animated: true)
+    }
+
     private func openReplacement(courtID: Int, playerID: Int16?) {
         guard let id = UserDefaultsUtil.shared.padelID else { return }
         let controller = QuickPlayerReplacementViewController(sessionID: id, courtID: courtID, selectedPlayerID: playerID)
@@ -174,12 +183,36 @@ final class GameDataTableViewController: BaseTableViewController {
 
 extension GameDataTableViewController {
     
+    override func numberOfSections(in tableView: UITableView) -> Int { 2 }
+
+    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        section == 1 ? "待機中の選手（\(waitingPlayers.count)人）" : nil
+    }
+
+    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+        section == 1 ? "参加がオンで、試合に入っていない選手です。固定ペアの相方が休憩中・試合中の場合は待機が続きます。次の出場を確約する順番ではありません。" : nil
+    }
+
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        viewModel.onCourts.value.count
+        section == 0 ? viewModel.onCourts.value.count : max(1, waitingPlayers.count)
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         
+        if indexPath.section == 1 {
+            let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+            var config = cell.defaultContentConfiguration()
+            if waitingPlayers.isEmpty { config.text = "待機中の選手はいません" }
+            else {
+                let player = waitingPlayers[indexPath.row]
+                config.text = player.name ?? "選手"
+                config.secondaryText = "出場 \(player.counts)回（補正込み）"
+            }
+            config.textProperties.numberOfLines = 0
+            cell.contentConfiguration = config
+            cell.selectionStyle = .none
+            return cell
+        }
         let cell = tableView.dequeueReusableCell(withIdentifier: "GameCell", for: indexPath) as! GameTableViewCell
         
         cell.playerChangeButton.addTarget(self, action: #selector(GameDataTableViewController.moveToChangePlayerView), for: .touchUpInside)

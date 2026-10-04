@@ -5,6 +5,40 @@ import UIKit
 
 final class GameSetupTests: XCTestCase {
     @MainActor
+    func testEndTimeSurvivesSkippedResultsAndLaterRecording() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "EndTimes.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.resultDefaults = defaults
+        let id = try XCTUnwrap(GameSetupViewModel(storage: storage).startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        let court = Int(try XCTUnwrap(game.court).courtID)
+        let start = try XCTUnwrap(game.startAt)
+        let manager = GameOrganizeManager(coreDataManager: storage)
+        manager.gameEnd(courtID: court, endedAt: start.addingTimeInterval(1259))
+        XCTAssertNil(game.score)
+        XCTAssertNil(storage.quickResult(for: game))
+        XCTAssertNil(MatchResultSummary.outcome(game, storage: storage))
+        XCTAssertEqual(storage.recordedPlayTime(game), "20")
+        let counts = storage.loadAllPlayers(uuidString: id).map(\.counts)
+        manager.gameEnd(courtID: court, endedAt: start.addingTimeInterval(7200))
+        storage.recordEndedTime(game, endedAt: start.addingTimeInterval(7200))
+        XCTAssertEqual(storage.recordedPlayTime(game), "20")
+        XCTAssertEqual(storage.loadAllPlayers(uuidString: id).map(\.counts), counts)
+        let reader = CoreDataManager()
+        reader.managerObjectContext = storage.managerObjectContext
+        reader.resultDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        XCTAssertEqual(reader.recordedPlayTime(game), "20")
+        XCTAssertTrue(reader.saveResult(game: game, sets: [[6, 3]], playTime: reader.recordedPlayTime(game)))
+        XCTAssertEqual(game.score?.playTime, "20")
+        XCTAssertTrue(storage.deletePadel(uuidString: id))
+        XCTAssertFalse(defaults.dictionaryRepresentation().keys.contains { $0.hasPrefix("matchTime.v1.") })
+    }
+
+    @MainActor
     func testQuickResultsPersistAndDetailedSaveReplacesTheirOutcome() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }
@@ -17,7 +51,7 @@ final class GameSetupTests: XCTestCase {
         let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
         let win = QuickMatchResult(kind: .outcome, a: 1, b: 0, playTime: "25")
         XCTAssertFalse(storage.saveQuickResult(game: game, result: win))
-        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID), endedAt: try XCTUnwrap(game.startAt).addingTimeInterval(25 * 60))
         let counts = storage.loadAllPlayers(uuidString: id).map(\.counts)
         XCTAssertTrue(storage.saveQuickResult(game: game, result: win))
         XCTAssertNil(game.score)
@@ -79,6 +113,14 @@ final class GameSetupTests: XCTestCase {
         XCTAssertNil(rows.first { $0.player.playerID == 4 }?.rank)
         XCTAssertEqual(rows.first { $0.player.playerID == 3 }?.losses, 2)
         XCTAssertFalse(QuickMatchResult(kind: .outcome, a: 1, b: 1, playTime: nil).isValid)
+        XCTAssertEqual(MatchResultSummary.unrecordedGames([quick, detailed, draw, missing], storage: storage), [missing])
+        let text = MatchResultSummary.shareText(players: players, games: [quick, detailed, draw, missing], storage: storage)
+        XCTAssertTrue(text.contains("終了 4試合・結果未入力 1試合"))
+        XCTAssertTrue(text.contains("2勝 0敗 1分・4試合"))
+        XCTAssertTrue(text.contains("同数は同順位"))
+        XCTAssertTrue(text.contains("順位なし"))
+        XCTAssertTrue(storage.saveQuickResult(game: missing, result: QuickMatchResult(kind: .outcome, a: 0, b: 0, playTime: nil)))
+        XCTAssertTrue(MatchResultSummary.unrecordedGames([quick, detailed, draw, missing], storage: storage).isEmpty)
     }
 
     @MainActor

@@ -54,7 +54,7 @@ struct StartGameView: View {
                     Text("ペアまで決める").tag(true)
                     Text("4人だけ選ぶ").tag(false)
                 }
-                if model.choosePairs { Toggle("スコアを記録する", isOn: $model.recordScores) }
+                if model.choosePairs { Toggle("試合終了時に結果を入力", isOn: $model.recordScores) }
             } header: {
                 Text("組み合わせ方法")
             } footer: {

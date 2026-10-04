@@ -3,7 +3,7 @@ import Foundation
 struct MatchResultSummary {
     static func playTimeSummary(_ games: [Game], storage: CoreDataManager? = nil) -> String {
         let minutes = games.compactMap { game -> Int? in
-            guard let text = storage?.quickResult(for: game)?.playTime ?? game.score?.playTime,
+            guard let text = storage?.recordedPlayTime(game) ?? game.score?.playTime,
                   let value = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)), value >= 0 else { return nil }
             return value
         }
@@ -90,5 +90,24 @@ extension MatchResultSummary {
             rows[index].rank = rows.filter { $0.recorded > 0 && $0.wins > rows[index].wins }.count + 1
         }
         return rows
+    }
+}
+
+
+extension MatchResultSummary {
+    static func unrecordedGames(_ games: [Game], storage: CoreDataManager) -> [Game] {
+        games.filter { $0.isEnd && outcome($0, storage: storage) == nil }
+    }
+
+    static func shareText(players: [Player], games: [Game], storage: CoreDataManager) -> String {
+        let ended = games.filter(\.isEnd)
+        let missing = unrecordedGames(ended, storage: storage).count
+        let rows = standings(players: players, games: ended, storage: storage)
+        var lines = ["PadeLovers 試合結果", "終了 \(ended.count)試合・結果未入力 \(missing)試合", "順位は勝利数順・同数は同順位（試合数の補正なし）", ""]
+        lines += rows.map { row in
+            let count = ended.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(row.player.playerID) }.count
+            return "\(row.rank.map { "\($0)位" } ?? "順位なし") \(row.player.name ?? "選手")：\(row.wins)勝 \(row.losses)敗 \(row.draws)分・\(count)試合"
+        }
+        return lines.joined(separator: "\n")
     }
 }

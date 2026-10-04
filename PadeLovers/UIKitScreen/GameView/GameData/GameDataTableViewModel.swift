@@ -102,8 +102,8 @@ extension GameDataTableViewModel {
                     return
                 }
                 if padel.showResult {
-                    self.showResultModalView.onNext((game))
                     self.gameCreateManager.gameEnd(courtID: courtID)
+                    self.showResultModalView.onNext((game))
                 } else {
                     self.gameCreateManager.gameEnd(courtID: courtID)
                     self.messageAlert.onNext(.gameEnd)
@@ -125,8 +125,8 @@ extension GameDataTableViewModel {
             guard let padel = self.coreDataManager.loadPadel(uuidString: self.padelID.value) else { return }
             guard let game = self.coreDataManager.loadGameByCourtId(uuidString: self.padelID.value, courtID: Int16(courtID)) else { return }
             if padel.showResult {
-                self.showResultModalView.onNext((game))
                 self.gameCreateManager.gameEnd(courtID: courtID)
+                self.showResultModalView.onNext((game))
             } else {
                 self.gameCreateManager.gameEnd(courtID: courtID)
                 self.messageAlert.onNext(.gameEnd)

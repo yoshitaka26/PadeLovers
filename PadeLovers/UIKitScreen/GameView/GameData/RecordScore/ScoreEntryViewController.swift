@@ -11,6 +11,8 @@ final class ScoreEntryViewController: UITableViewController {
     private var gameCounts = ["0", "0"]
     private let players: [Player]
     var onSaved: (() -> Void)?
+    var onClosed: (() -> Void)?
+    var savesAndContinues = false
 
     init(game: Game, justFinished: Bool, storage: CoreDataManager = .shared) {
         self.storage = storage
@@ -27,7 +29,7 @@ final class ScoreEntryViewController: UITableViewController {
             while values.count > 1 && values.last == [0, 0] { values.removeLast() }
             drafts = values.map { $0.map(String.init) }
         } else { drafts = [["0", "0"]] }
-        if let saved = quick?.playTime ?? game.score?.playTime { playTime = saved }
+        if let saved = storage.recordedPlayTime(game) { playTime = saved }
         else if justFinished, let start = game.startAt { playTime = String(Int(max(0, Date().timeIntervalSince(start)) / 60)) }
         else { playTime = nil }
         players = game.padelID.map { storage.loadAllPlayers(uuidString: $0.uuidString) } ?? []
@@ -39,7 +41,7 @@ final class ScoreEntryViewController: UITableViewController {
         super.viewDidLoad()
         title = "結果を記録"
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: justFinished ? "あとで入力" : "キャンセル", style: .plain, target: self, action: #selector(close))
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "保存", style: .done, target: self, action: #selector(save))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: savesAndContinues ? "保存して次へ" : "保存", style: .done, target: self, action: #selector(save))
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 70
         tableView.keyboardDismissMode = .onDrag
@@ -48,7 +50,7 @@ final class ScoreEntryViewController: UITableViewController {
             controller.tableView.reloadData()
         }
     }
-    @objc private func close() { dismiss(animated: true) }
+    @objc private func close() { dismiss(animated: true, completion: onClosed) }
     override func numberOfSections(in tableView: UITableView) -> Int { entryMode == 2 ? drafts.count + 2 : 2 }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         if section == 0 { return 2 }
@@ -199,7 +201,12 @@ final class ScoreEntryViewController: UITableViewController {
             present(alert, animated: true)
             return
         }
-        onSaved?()
-        dismiss(animated: true)
+        // 閉じた画面の寿命に依存せず、次画面はdismiss完了後に開く。
+        let savedCallback = onSaved
+        let closed = onClosed
+        dismiss(animated: true) {
+            savedCallback?()
+            closed?()
+        }
     }
 }

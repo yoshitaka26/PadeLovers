@@ -7,6 +7,10 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     private let summary = UILabel()
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private var games: [Game] = []
+    private let filter = UISegmentedControl(items: ["すべて", "未入力"])
+    private let batchButton = UIButton(type: .system)
+    private let shareButton = UIButton(type: .system)
+    private var shownGames: [Game] { filter.selectedSegmentIndex == 1 ? MatchResultSummary.unrecordedGames(games, storage: storage) : games }
     private var players: [Player] = []
     private var standings: [MatchResultSummary.Standing] = []
 
@@ -26,7 +30,21 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         summary.adjustsFontForContentSizeCategory = true
         summary.textColor = .secondaryLabel
         summary.numberOfLines = 0
-        let controls = UIStackView(arrangedSubviews: [mode, summary])
+        filter.selectedSegmentIndex = 0
+        filter.addTarget(self, action: #selector(changeMode), for: .valueChanged)
+        batchButton.setTitle("未入力をまとめて記録", for: .normal)
+        batchButton.addTarget(self, action: #selector(startBatch), for: .touchUpInside)
+        shareButton.setTitle("結果を共有", for: .normal)
+        shareButton.addTarget(self, action: #selector(shareResults), for: .touchUpInside)
+        for button in [batchButton, shareButton] {
+            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+            button.titleLabel?.font = .preferredFont(forTextStyle: .subheadline)
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
+            button.titleLabel?.numberOfLines = 0
+        }
+        let actions = UIStackView(arrangedSubviews: [batchButton, shareButton])
+        actions.distribution = .fillEqually
+        let controls = UIStackView(arrangedSubviews: [mode, summary, filter, actions])
         controls.axis = .vertical
         controls.spacing = 12
         controls.isLayoutMarginsRelativeArrangement = true
@@ -60,16 +78,19 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         standings = MatchResultSummary.standings(players: players, games: games, storage: storage)
         let recorded = games.filter { MatchResultSummary.outcome($0, storage: storage) != nil }.count
         summary.text = "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)"
-        if mode.selectedSegmentIndex == 0 && games.isEmpty {
+        filter.isHidden = mode.selectedSegmentIndex != 0
+        batchButton.isEnabled = recorded < games.count
+        shareButton.isEnabled = !games.isEmpty
+        if mode.selectedSegmentIndex == 0 && shownGames.isEmpty {
             var empty = UIContentUnavailableConfiguration.empty()
             empty.image = UIImage(systemName: "sportscourt")
-            empty.text = "まだ終了した試合はありません"
-            empty.secondaryText = "試合が終わると、ここで結果を確認・入力できます。"
+            empty.text = games.isEmpty ? "まだ終了した試合はありません" : "未入力の試合はありません"
+            empty.secondaryText = games.isEmpty ? "試合が終わると、ここで結果を確認・入力できます。" : "すべての試合を記録済みです。"
             table.backgroundView = UIContentUnavailableView(configuration: empty)
         } else { table.backgroundView = nil }
         table.reloadData()
     }
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { mode.selectedSegmentIndex == 0 ? games.count : players.count }
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { mode.selectedSegmentIndex == 0 ? shownGames.count : players.count }
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
         var config = cell.defaultContentConfiguration()
@@ -78,16 +99,16 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         config.directionalLayoutMargins.top = 16
         config.directionalLayoutMargins.bottom = 16
         if mode.selectedSegmentIndex == 0 {
-            let game = games[indexPath.row]
+            let game = shownGames[indexPath.row]
             let sets = MatchResultSummary.sets(game.score)
             let quick = storage.quickResult(for: game)
-            let number = games.count - indexPath.row
+            let number = games.count - (games.firstIndex(of: game) ?? 0)
             let a = MatchResultSummary.teamNames(game: game, players: players, teamA: true)
             let b = MatchResultSummary.teamNames(game: game, players: players, teamA: false)
             config.text = "第\(number)試合\n\(a)\n対 \(b)"
             if let quick {
                 config.secondaryText = quick.displayText
-                if let time = quick.playTime { config.secondaryText? += "\n記録時間 \(time)分" }
+
                 config.image = UIImage(systemName: "checkmark.circle")
             } else if sets.isEmpty {
                 config.secondaryText = "結果未入力・タップして記録"
@@ -95,9 +116,10 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             } else {
                 let wins = MatchResultSummary.wins(sets)
                 config.secondaryText = "セット \(wins.a) − \(wins.b)\n" + sets.map { "\($0[0]) − \($0[1])" }.joined(separator: " ／ ")
-                if let time = game.score?.playTime, !time.isEmpty { config.secondaryText? += "\n記録時間 \(time)分" }
+
                 config.image = UIImage(systemName: "checkmark.circle")
             }
+            if let time = storage.recordedPlayTime(game) { config.secondaryText? += "\n記録時間 \(time)分" }
             cell.accessoryType = .disclosureIndicator
             cell.accessibilityTraits = .button
             cell.accessibilityHint = sets.isEmpty && quick == nil ? "結果を入力" : "結果を修正"
@@ -122,10 +144,58 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         guard mode.selectedSegmentIndex == 0 else { return }
-        let editor = ScoreEntryViewController(game: games[indexPath.row], justFinished: false, storage: storage)
-        editor.onSaved = { [weak self] in self?.reload() }
+        openEditor(game: shownGames[indexPath.row], batch: false)
+    }
+
+    @objc private func startBatch() {
+        reload()
+        guard let game = MatchResultSummary.unrecordedGames(games, storage: storage).last else { return }
+        openEditor(game: game, batch: true)
+    }
+
+    private func openEditor(game: Game, batch: Bool) {
+        let editor = ScoreEntryViewController(game: game, justFinished: false, storage: storage)
+        editor.savesAndContinues = batch
+        editor.navigationItem.prompt = "第\(games.count - (games.firstIndex(of: game) ?? 0))試合"
+        editor.onSaved = { [weak self] in
+            guard let self else { return }
+            self.reload()
+            guard batch else { return }
+            if let next = MatchResultSummary.unrecordedGames(self.games, storage: self.storage).last {
+                self.openEditor(game: next, batch: true)
+            } else {
+                let alert = UIAlertController(title: "すべて記録しました", message: "順位・選手で成績を確認できます。", preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "順位を見る", style: .default) { [weak self] _ in
+                    self?.mode.selectedSegmentIndex = 1
+                    self?.render()
+                })
+                self.present(alert, animated: true)
+            }
+        }
         let navigation = UINavigationController(rootViewController: editor)
         navigation.sheetPresentationController?.detents = [.large()]
+        present(navigation, animated: true)
+    }
+
+    @objc private func shareResults() {
+        reload()
+        let text = MatchResultSummary.shareText(players: players, games: games, storage: storage)
+        let preview = UIViewController()
+        preview.title = "共有内容"
+        let textView = UITextView()
+        textView.text = text
+        textView.isEditable = false
+        textView.font = .preferredFont(forTextStyle: .body)
+        textView.adjustsFontForContentSizeCategory = true
+        preview.view = textView
+        let navigation = UINavigationController(rootViewController: preview)
+        preview.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak navigation] _ in navigation?.dismiss(animated: true) })
+        preview.navigationItem.rightBarButtonItem = UIBarButtonItem(title: "共有", primaryAction: UIAction { [weak preview] _ in
+            guard let preview else { return }
+            let activity = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+            activity.popoverPresentationController?.barButtonItem = preview.navigationItem.rightBarButtonItem
+            preview.present(activity, animated: true)
+        })
         present(navigation, animated: true)
     }
 }
