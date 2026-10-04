@@ -28,7 +28,7 @@
                             <constraint firstItem="vDu-zF-Fre" firstAttribute="trailing" secondItem="txd-Cj-TmD" secondAttribute="trailing" id="FB8-a6-3Cf"/>
                             <constraint firstItem="txd-Cj-TmD" firstAttribute="top" secondItem="vDu-zF-Fre" secondAttribute="top" id="MfQ-79-781"/>
                             <constraint firstItem="txd-Cj-TmD" firstAttribute="leading" secondItem="vDu-zF-Fre" secondAttribute="leading" id="gQD-0l-0UR"/>
-                            <constraint firstItem="vDu-zF-Fre" firstAttribute="bottom" secondItem="txd-Cj-TmD" secondAttribute="bottom" id="y49-8b-nat"/>
+                            <constraint firstItem="5EZ-qb-Rvc" firstAttribute="bottom" secondItem="txd-Cj-TmD" secondAttribute="bottom" id="y49-8b-nat"/>
                         </constraints>
                     </view>
                     <tabBarItem key="tabBarItem" title="試合設定" image="person.crop.rectangle.stack" id="XE7-KA-bWu"/>
