@@ -17,6 +17,31 @@ final class GameSetupTests: XCTestCase {
     }
 
     @MainActor
+    func testIndividualPairEditsPreserveOtherPairsAndRejectStaleChanges() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "PairEditing.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        storage.fixedPairDefaults = defaults
+        let model = GameSetupViewModel(storage: storage)
+        let id = try XCTUnwrap(model.startNormalSession()).uuidString
+        XCTAssertTrue(storage.saveFixedPairs([[0, 1], [2, 3]], uuidString: id, pausedPairs: ["2:3"]))
+        XCTAssertTrue(storage.updateFixedPair(original: [1, 0], replacement: [0, 4], enabled: false, uuidString: id))
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id), [[0, 4], [2, 3]])
+        XCTAssertEqual(storage.loadPausedFixedPairs(uuidString: id), ["0:4", "2:3"])
+        XCTAssertFalse(storage.updateFixedPair(original: [0, 1], replacement: [0, 5], enabled: true, uuidString: id))
+        XCTAssertFalse(storage.updateFixedPair(original: [0, 4], replacement: [0, 2], enabled: true, uuidString: id))
+        XCTAssertEqual(storage.loadPausedFixedPairs(uuidString: id), ["0:4", "2:3"])
+        XCTAssertTrue(storage.updateFixedPair(original: nil, replacement: [5, 6], enabled: true, uuidString: id))
+        XCTAssertEqual(storage.loadActiveFixedPairs(uuidString: id), [[5, 6]])
+        XCTAssertTrue(storage.updateFixedPair(original: [0, 4], replacement: nil, enabled: false, uuidString: id))
+        XCTAssertEqual(storage.loadFixedPairs(uuidString: id), [[2, 3], [5, 6]])
+        XCTAssertEqual(storage.loadPausedFixedPairs(uuidString: id), ["2:3"])
+    }
+
+    @MainActor
     func testRenamingCourtPreservesGameAndAvailability() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }

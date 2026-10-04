@@ -74,6 +74,25 @@ extension CoreDataManager {
         return true
     }
 
+    // 最新の登録を読み直し、対象の1組だけを変更する。別ペアの編集を上書きしない。
+    func updateFixedPair(original: [Int16]?, replacement: [Int16]?, enabled: Bool, uuidString: String) -> Bool {
+        guard var current = loadFixedPairs(uuidString: uuidString),
+              var paused = loadPausedFixedPairs(uuidString: uuidString) else { return false }
+        if let original {
+            let key = Self.fixedPairKey(original)
+            guard let index = current.firstIndex(where: { Self.fixedPairKey($0) == key }) else { return false }
+            current.remove(at: index)
+            paused.remove(key)
+            if let replacement { current.insert(replacement, at: index) }
+        } else if let replacement { current.append(replacement) }
+        else { return false }
+        if let replacement {
+            let key = Self.fixedPairKey(replacement)
+            if enabled { paused.remove(key) } else { paused.insert(key) }
+        }
+        return saveFixedPairs(current, uuidString: uuidString, pausedPairs: paused)
+    }
+
     func removeExtraFixedPairs(uuidString: String) {
         fixedPairDefaults.removeObject(forKey: extraPairsKey(uuidString))
     }

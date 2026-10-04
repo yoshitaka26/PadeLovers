@@ -29,7 +29,7 @@ struct FixedPairFields: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(names)
                     if allowsPause {
-                        Label(pausedPairs.contains(key) ? "一時停止中" : "固定が有効", systemImage: pausedPairs.contains(key) ? "pause.circle" : "link")
+                        Label(pausedPairs.contains(key) ? "一時停止中" : "固定が有効", systemImage: pausedPairs.contains(key) ? "lock.open" : "lock.fill")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

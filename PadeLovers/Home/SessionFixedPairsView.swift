@@ -8,43 +8,92 @@ struct SessionFixedPairsView: View {
     @State private var pausedPairs: Set<String> = []
     @State private var loaded = false
     @State private var error: String?
+    @State private var editingPair: [Int] = []
+    @State private var showsEditor = false
 
     var body: some View {
         NavigationStack {
-            Form {
-                if loaded { FixedPairFields(players: players, pairs: $pairs, pausedPairs: $pausedPairs, allowsPause: true) }
+            List {
+                if loaded {
+                    Section {
+                        if pairs.isEmpty {
+                            ContentUnavailableView("固定ペアはありません", systemImage: "person.2", description: Text("いつも一緒に組む2人を登録できます。"))
+                        }
+                        ForEach(pairs, id: \.self) { pair in
+                            let enabled = !pausedPairs.contains(key(pair))
+                            Button { editingPair = pair; showsEditor = true } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: enabled ? "lock.fill" : "lock.open")
+                                        .foregroundStyle(.secondary)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(pair.map { name($0) }.joined(separator: " ＋ ")).foregroundStyle(.primary)
+                                        Text(enabled ? "固定オン" : "固定オフ・登録は保持").font(.subheadline).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                                }.frame(minHeight: 44)
+                            }
+                        }
+                        Button("ペアを追加", systemImage: "plus") { editingPair = []; showsEditor = true }
+                            .disabled(pairs.count >= 10 || players.count - pairs.count * 2 < 2)
+                    } header: { Text("登録済み・\(pairs.count)組") } footer: {
+                        Text("ペアをタップしてメンバーや固定のオン／オフを変更できます。変更は各編集画面で保存します。")
+                    }
+                }
                 if let error { Text(error).foregroundStyle(.red) }
             }
-            .tint(.appSpecialRed)
             .navigationTitle("固定ペア")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
-                        guard CoreDataManager.shared.saveFixedPairs(pairs.map { $0.map { Int16($0) } }, uuidString: sessionID, pausedPairs: pausedPairs) else {
-                            error = "保存できませんでした。選手の重複や設定内容をご確認ください。"; return
-                        }
-                        NotificationCenter.default.post(name: .updateDataNotificationByEditPair, object: nil)
-                        dismiss()
-                    }
-                    .disabled(!loaded)
-                }
+                ToolbarItem(placement: .confirmationAction) { Button("完了") { dismiss() } }
             }
-            .onAppear {
-                guard !loaded else { return }
-                let storage = CoreDataManager.shared
-                guard let saved = storage.loadFixedPairs(uuidString: sessionID),
-                      let paused = storage.loadPausedFixedPairs(uuidString: sessionID) else {
-                    error = "固定ペアを読み込めませんでした。既存の設定は変更していません。"; return
-                }
-                players = storage.loadAllPlayers(uuidString: sessionID).map {
-                    GameSetupParticipant(id: Int($0.playerID), name: ($0.name ?? "選手") + ($0.isPlaying ? "" : "（休憩中）"), isMale: $0.gender, isSelected: $0.isPlaying)
-                }
-                pairs = saved.map { $0.map(Int.init) }
-                pausedPairs = paused
-                loaded = true
+            .navigationDestination(isPresented: $showsEditor) {
+                FixedPairSelectionView(
+                    players: players,
+                    unavailableIDs: Set(pairs.filter { $0 != editingPair }.flatMap { $0 }),
+                    initialPair: editingPair,
+                    enabled: !pausedPairs.contains(key(editingPair)),
+                    onSave: { selected, enabled in save(original: editingPair, replacement: selected, enabled: enabled) },
+                    onDelete: editingPair.isEmpty ? nil : { save(original: editingPair, replacement: nil, enabled: false) }
+                )
             }
+            .onAppear { if !loaded { reload() } }
         }
+        // 編集中のスワイプ終了による入力の消失を防ぐ。戻る操作では下書きを破棄できる。
+        .tint(.appSpecialRed)
+        .interactiveDismissDisabled(showsEditor)
+    }
+
+    private func key(_ pair: [Int]) -> String { CoreDataManager.fixedPairKey(pair.map { Int16($0) }) }
+    private func name(_ id: Int) -> String { players.first { $0.id == id }?.name ?? "選手" }
+
+    private func reload() {
+        let storage = CoreDataManager.shared
+        guard let saved = storage.loadFixedPairs(uuidString: sessionID),
+              let paused = storage.loadPausedFixedPairs(uuidString: sessionID) else {
+            error = "固定ペアを読み込めませんでした。設定は変更していません。"
+            loaded = false
+            return
+        }
+        players = storage.loadAllPlayers(uuidString: sessionID).map {
+            GameSetupParticipant(id: Int($0.playerID), name: ($0.name ?? "選手") + ($0.isPlaying ? "" : "（休憩中）"), isMale: $0.gender, isSelected: $0.isPlaying)
+        }
+        pairs = saved.map { $0.map(Int.init) }
+        pausedPairs = paused
+        error = nil
+        loaded = true
+    }
+
+    private func save(original: [Int], replacement: [Int]?, enabled: Bool) -> String? {
+        let storage = CoreDataManager.shared
+        guard storage.updateFixedPair(
+            original: original.isEmpty ? nil : original.map { Int16($0) },
+            replacement: replacement?.map { Int16($0) }, enabled: enabled, uuidString: sessionID
+        ) else {
+            return "保存できませんでした。設定が変わった可能性があります。一度戻って開き直してください。"
+        }
+        reload()
+        NotificationCenter.default.post(name: .updateDataNotificationByEditPair, object: nil)
+        return nil
     }
 }
