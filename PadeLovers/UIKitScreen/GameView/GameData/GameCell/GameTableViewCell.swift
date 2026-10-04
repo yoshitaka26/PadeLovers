@@ -1,89 +1,98 @@
-//
-//  TableViewCell.swift
-//  PadeLovers
-//
-//  Created by Yoshitaka on 2020/10/27.
-//  Copyright © 2020 Yoshitaka. All rights reserved.
-//
-
 import UIKit
 
 final class GameTableViewCell: UITableViewCell {
+    let playerChangeButton = UIButton(type: .system)
+    let gameFinishButton = UIButton(type: .system)
+    private let courtLabel = UILabel()
+    private let timeLabel = UILabel()
+    private let teamALabel = UILabel()
+    private let teamBLabel = UILabel()
+    private let emptyLabel = UILabel()
+    private let teams = UIStackView()
 
-    @IBOutlet weak var playerChangeButton: UIButton! // swiftlint:disable:this private_outlet
-    @IBOutlet weak var gameFinishButton: UIButton! // swiftlint:disable:this private_outlet
-
-    @IBOutlet private weak var courtLabel: UILabel!
-    @IBOutlet private weak var driveALabel: UILabel!
-    @IBOutlet private weak var backALabel: UILabel!
-    @IBOutlet private weak var driveBLabel: UILabel!
-    @IBOutlet private weak var backBLabel: UILabel!
-    @IBOutlet private weak var timeLabel: UILabel!
-    
-    override func awakeFromNib() {
-        super.awakeFromNib()
-
-        playerChangeButton.layer.cornerRadius = playerChangeButton.frame.size.height / 4
-        gameFinishButton.layer.cornerRadius = gameFinishButton.frame.size.height / 4
-        
-        playerChangeButton.layer.borderColor = UIColor.gray.cgColor
-        playerChangeButton.layer.borderWidth = 1.0
-        
-        gameFinishButton.layer.borderColor = UIColor.gray.cgColor
-        gameFinishButton.layer.borderWidth = 1.0
-        
-        self.selectionStyle = .none
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        configureLayout()
     }
-    
-    func setGameCell(court: Court) {
-        
-        courtLabel.text = court.name ?? ""
-        
-        self.tag = Int(court.courtID)
-        gameFinishButton.tag = self.tag
-        playerChangeButton.tag = self.tag
-        
-        switch  self.tag {
-        case 0:
-            self.backgroundColor = .appSpecialYellow
-        case 1:
-            self.backgroundColor = .appSpecialGreen
-        default:
-            self.backgroundColor = .appSpecialBlue
+
+    required init?(coder: NSCoder) { super.init(coder: coder) }
+
+    private func configureLayout() {
+        selectionStyle = .none
+        backgroundColor = .systemGroupedBackground
+        let card = UIView()
+        card.backgroundColor = .secondarySystemGroupedBackground
+        card.layer.cornerRadius = 16
+        card.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(card)
+        let content = UIStackView(arrangedSubviews: [courtLabel, timeLabel, teams, emptyLabel, playerChangeButton, gameFinishButton])
+        content.axis = .vertical
+        content.spacing = 12
+        content.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(content)
+        teams.axis = .vertical
+        teams.spacing = 12
+        teams.addArrangedSubview(teamALabel)
+        teams.addArrangedSubview(teamBLabel)
+        for label in [courtLabel, timeLabel, teamALabel, teamBLabel, emptyLabel] {
+            label.numberOfLines = 0
+            label.font = .preferredFont(forTextStyle: .body)
+            label.adjustsFontForContentSizeCategory = true
+            label.textColor = .label
         }
-        
-        guard let game = court.onGame else {
-            timeLabel.text = ""
-            driveALabel.text = ""
-            backALabel.text = ""
-            driveBLabel.text = ""
-            backBLabel.text = ""
-            playerChangeButton.isHidden = true
-            gameFinishButton.setTitle("試合を組む", for: .normal)
+        courtLabel.font = .preferredFont(forTextStyle: .headline)
+        courtLabel.accessibilityTraits = .header
+        timeLabel.font = .preferredFont(forTextStyle: .subheadline)
+        timeLabel.textColor = .secondaryLabel
+        emptyLabel.textColor = .secondaryLabel
+        playerChangeButton.configuration = .tinted()
+        playerChangeButton.configuration?.title = "交代・組み直し"
+        playerChangeButton.configuration?.image = UIImage(systemName: "arrow.left.arrow.right")
+        playerChangeButton.configuration?.imagePadding = 8
+        gameFinishButton.configuration = .filled()
+        for button in [playerChangeButton, gameFinishButton] {
+            button.configuration?.cornerStyle = .medium
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
+            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            card.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
+            card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
+            card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            content.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
+            content.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -16),
+            content.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            content.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16)
+        ])
+    }
+
+    func setGameCell(court: Court) {
+        courtLabel.text = court.name ?? "コート"
+        tag = Int(court.courtID)
+        playerChangeButton.tag = tag
+        gameFinishButton.tag = tag
+        let game = court.onGame
+        teams.isHidden = game == nil
+        emptyLabel.isHidden = game != nil
+        playerChangeButton.isHidden = game == nil
+        emptyLabel.text = "次の試合を待っています。参加者と固定ペアの条件を満たすと組み合わせを作れます。"
+        gameFinishButton.configuration?.title = game == nil ? "組み合わせを作る" : "試合終了"
+        gameFinishButton.accessibilityLabel = "\(courtLabel.text ?? "")：\(game == nil ? "組み合わせを作る" : "試合終了")"
+        playerChangeButton.accessibilityLabel = "\(courtLabel.text ?? "")：交代・組み直し"
+        guard let game else {
+            timeLabel.text = "待機中"
+            teamALabel.text = nil
+            teamBLabel.text = nil
             return
         }
-        playerChangeButton.isHidden = false
-        gameFinishButton.setTitle("試合終了", for: .normal)
-        
         let players = game.fetchAllPlayers()
-        guard players.count == 4 else { return }
-        guard let driveA = players[.driveA] else { return }
-        guard let backA = players[.backA] else { return }
-        guard let driveB = players[.driveB] else { return }
-        guard let backB = players[.backB] else { return }
-        guard let court = game.court else { return }
-        driveALabel.attributedText = NSAttributedString.setNameOnLabel(name: driveA.name ?? "", gender: driveA.gender)
-        backALabel.attributedText = NSAttributedString.setNameOnLabel(name: backA.name ?? "", gender: backA.gender)
-        driveBLabel.attributedText = NSAttributedString.setNameOnLabel(name: driveB.name ?? "", gender: driveB.gender)
-        backBLabel.attributedText = NSAttributedString.setNameOnLabel(name: backB.name ?? "", gender: backB.gender)
-        courtLabel.text = court.name ?? ""
-        
-        let dateFormatter = DateFormatter()
-        dateFormatter.calendar = Calendar(identifier: .gregorian)
-        dateFormatter.locale = Locale(identifier: "ja_JP")
-        dateFormatter.timeStyle = .short
-        timeLabel.text = dateFormatter.string(from: game.startAt ?? Date())
-        
-        self.selectionStyle = .none
+        teamALabel.text = "チームA\n\(players[.driveA]?.name ?? "未設定") ・ \(players[.backA]?.name ?? "未設定")"
+        teamBLabel.text = "チームB\n\(players[.driveB]?.name ?? "未設定") ・ \(players[.backB]?.name ?? "未設定")"
+        if let date = game.startAt {
+            timeLabel.text = "試合中・\(date.formatted(date: .omitted, time: .shortened))開始"
+        } else {
+            timeLabel.text = "試合中"
+        }
     }
 }

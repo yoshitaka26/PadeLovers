@@ -29,7 +29,11 @@ final class GameDataTableViewController: BaseTableViewController {
             guard let self = self else { return }
             self.viewModel.setPadelID.onNext(())
             self.navigationController?.isNavigationBarHidden = false
-            self.tableView.register(UINib(nibName: "GameTableViewCell", bundle: nil), forCellReuseIdentifier: "GameCell")
+            self.tableView.register(GameTableViewCell.self, forCellReuseIdentifier: "GameCell")
+            self.tableView.rowHeight = UITableView.automaticDimension
+            self.tableView.estimatedRowHeight = 320
+            self.tableView.separatorStyle = .none
+            self.tableView.backgroundColor = .systemGroupedBackground
             self.tableView.bounces = false
             self.viewModel.loadGameData.onNext(())
         }).disposed(by: disposeBag)
@@ -76,7 +80,7 @@ final class GameDataTableViewController: BaseTableViewController {
             case .noCourtError:
                 self.warningAlertView(withTitle: "コートが空いていません")
             case let .gameEndAlert(courtID):
-                self.confirmationAlertView(withTitle: "本当に試合を終了しますか？", message: "試合の取消は「チェンジ」\nを選択してください💡", cancelString: "キャンセル", confirmString: "試合終了") {
+                self.confirmationAlertView(withTitle: "本当に試合を終了しますか？", message: "出場回数と対戦履歴に加算します。取消は「交代・組み直し」から行えます。", cancelString: "キャンセル", confirmString: "試合終了") {
                     self.viewModel.endGameAfterAlert.onNext(courtID)
                 }
             case .gameEnd:
@@ -102,9 +106,8 @@ final class GameDataTableViewController: BaseTableViewController {
             self.viewModel.deleteGame.onNext(sender.tag)
             self.infoAlertViewWithTitle(title: "試合を取り消しました")
         }
-        let action2 = UIAlertAction(title: "もう一度組み合わせ", style: .destructive) { _ in
+        let action2 = UIAlertAction(title: "組み合わせを作り直す", style: .default) { _ in
             self.viewModel.reOrganaizeGame.onNext(sender.tag)
-            self.infoAlertViewWithTitle(title: "\(title)の試合を変更しました")
         }
         let action3 = UIAlertAction(title: "プレイヤー交代", style: .default) { _ in
             let storyboard = UIStoryboard(name: "ReplacePlayer", bundle: nil)
@@ -116,14 +119,11 @@ final class GameDataTableViewController: BaseTableViewController {
             }
         }
         let actionCancel = UIAlertAction(title: "キャンセル", style: .cancel)
-        let actions = [action1, action2, action3, actionCancel]
+        let actions = [action3, action2, action1, actionCancel]
         actions.forEach { alert.addAction($0) }
         
-        if UIDevice.current.userInterfaceIdiom == .pad {
-                alert.popoverPresentationController?.sourceView = self.view
-                let screenSize = UIScreen.main.bounds
-                alert.popoverPresentationController?.sourceRect = CGRect(x: screenSize.size.width / 2, y: screenSize.size.height, width: 0, height: 0)
-            }
+        alert.popoverPresentationController?.sourceView = sender
+        alert.popoverPresentationController?.sourceRect = sender.bounds
         
         present(alert, animated: true, completion: nil)
     }
