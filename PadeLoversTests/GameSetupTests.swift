@@ -6,6 +6,38 @@ import PDFKit
 
 final class GameSetupTests: XCTestCase {
     @MainActor
+    func testRosterEditsPreserveSlotsAndLegacyData() throws {
+        let storage = try storage()
+        let model = CommonDataViewModel(storage: storage)
+        let group = try XCTUnwrap(model.selectedGroup)
+        let member = try XCTUnwrap(model.members.first)
+        let originalID = member.objectID
+        member.gender = false
+        try member.managedObjectContext?.save()
+        XCTAssertTrue(model.renamePlayer(member, text: "  新しい名前  "))
+        XCTAssertEqual(member.name, "新しい名前")
+        XCTAssertFalse(member.gender)
+        XCTAssertFalse(model.renamePlayer(member, text: "  "))
+        XCTAssertFalse(model.renamePlayer(member, text: String(repeating: "あ", count: 31)))
+        XCTAssertEqual(member.name, "新しい名前")
+        XCTAssertTrue(model.renameGroup("週末の名簿"))
+        XCTAssertTrue(model.removePlayer(member))
+        XCTAssertEqual(model.members.count, 20)
+        XCTAssertEqual(model.players.count, 21)
+        XCTAssertEqual(model.emptySlot?.objectID, originalID)
+        XCTAssertTrue(model.renamePlayer(try XCTUnwrap(model.emptySlot), text: "追加した選手"))
+        model.select(model.groups[1])
+        XCTAssertFalse(model.renamePlayer(member, text: "別の名簿から更新"))
+        model.select(group)
+        XCTAssertEqual(model.members.count, 21)
+        XCTAssertEqual(member.objectID, originalID)
+        XCTAssertFalse(member.gender)
+        member.managedObjectContext?.refresh(member, mergeChanges: false)
+        XCTAssertEqual(member.name, "追加した選手")
+        XCTAssertEqual(group.name, "週末の名簿")
+    }
+
+    @MainActor
     func testRecordingOffHidesResultsAndOnRestoresSavedScores() throws {
         let previous = UserDefaultsUtil.shared.padelID
         defer { UserDefaultsUtil.shared.padelID = previous }
@@ -29,7 +61,7 @@ final class GameSetupTests: XCTestCase {
         let offCell = results.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
         XCTAssertFalse(offCell.accessibilityLabel?.contains("勝") ?? true)
         XCTAssertFalse(offCell.accessibilityLabel?.contains("未入力") ?? true)
-        XCTAssertTrue(offCell.accessibilityLabel?.contains("補正・履歴") == true)
+        XCTAssertEqual(offCell.accessibilityHint, "試合回数を変更")
         session.showResult = true
         results.viewWillAppear(false)
         XCTAssertFalse(mode.isHidden)

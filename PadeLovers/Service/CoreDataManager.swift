@@ -97,7 +97,6 @@ extension CoreDataManager: CoreDataManagerable {
             player.playerID = Int16(index)
             if index < players.count {
                 player.name = players[index].name
-                player.gender = players[index].gender
                 player.isPlaying = index < 12 ? true : false
             } else {
                 player.name = "ゲスト\(index - players.count + 1)"

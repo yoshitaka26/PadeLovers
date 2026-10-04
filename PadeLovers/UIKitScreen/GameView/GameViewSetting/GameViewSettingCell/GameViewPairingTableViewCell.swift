@@ -63,8 +63,8 @@ class GameViewPairingTableViewCell: UITableViewCell {
             break
         }
         self.pairingFirstLabel.text = sortedPairs[0].name
-        self.pairingFirstLabel.textColor = sortedPairs[0].gender ? .label : .red
+        self.pairingFirstLabel.textColor = .label
         self.pairingSecondLabel.text = sortedPairs[1].name
-        self.pairingSecondLabel.textColor = sortedPairs[1].gender ? .label : .red
+        self.pairingSecondLabel.textColor = .label
     }
 }

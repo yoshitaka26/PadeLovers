@@ -21,15 +21,14 @@ final class PlayerTableViewCell: UITableViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
         self.disposeBag = DisposeBag()
-        genderSegment.rx.value.subscribe(onNext: { [weak self] value in
-            guard let self = self else { return }
-            self.genderSegment.selectedSegmentTintColor = value == 0 ? .appBlue : .appRed
-        }).disposed(by: disposeBag)
     }
 
-    func set(name: String?, gender: Bool) {
-        self.nameTextField.text = name
-        self.genderSegment.selectedSegmentIndex = gender ? 0 : 1
-        self.genderSegment.selectedSegmentTintColor = gender ? .appBlue : .appRed
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        genderSegment.isHidden = true
+    }
+
+    func set(name: String?) {
+        nameTextField.text = name
     }
 }

@@ -22,9 +22,9 @@ final class EditDataViewController: BaseViewController {
     var playerID: Int?
     
     override func bind() {
+        genderSegment.isHidden = true
         disposeBag.insert(
             nameTextField.rx.text <-> viewModel.playerName,
-            genderSegment.rx.value <-> viewModel.playerGender,
             viewModel.gameCountsForLabel.bind(to: gameCounts.rx.text),
             gameCountStepper.rx.value <-> viewModel.gameCountsForStepper
         )
@@ -41,10 +41,6 @@ final class EditDataViewController: BaseViewController {
         cancelButton.rx.tap.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
             self.dismiss(animated: true, completion: nil)
-        }).disposed(by: disposeBag)
-        viewModel.playerGender.subscribe(onNext: { [weak self] value in
-            guard let self = self else { return }
-            self.genderSegment.selectedSegmentTintColor = value != 0 ? .appRed : .appBlue
         }).disposed(by: disposeBag)
         viewModel.dataSaved.subscribe(onNext: { [weak self] _ in
             guard let self = self else { return }

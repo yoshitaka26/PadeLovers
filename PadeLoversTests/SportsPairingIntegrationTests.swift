@@ -95,7 +95,7 @@ final class SportsPairingIntegrationTests: XCTestCase {
 
     @MainActor
     func testMixReplacementCompletionAndCancellation() throws {
-        let players = (0..<5).map { MixGamePlayer(id: $0, name: "選手\($0)", isMale: true) }
+        let players = (0..<5).map { MixGamePlayer(id: $0, name: "選手\($0)") }
         let court = MixGameCourt(name: "A")
         players.prefix(4).forEach { $0.startGame() }
         let match = court.setGame(players: Array(players.prefix(4)))
@@ -116,7 +116,7 @@ final class SportsPairingIntegrationTests: XCTestCase {
 
     @MainActor
     func testMixViewModelUsesEngineAndRemovesCancelledMatch() {
-        let players = (0..<9).map { MixGamePlayer(id: $0, name: "選手\($0)", isMale: true) }
+        let players = (0..<9).map { MixGamePlayer(id: $0, name: "選手\($0)") }
         players[8].isPlaying = false
         let courts = [MixGameCourt(name: "A"), MixGameCourt(name: "B")]
         let viewModel = MixGameViewModel(players: players, courts: courts)

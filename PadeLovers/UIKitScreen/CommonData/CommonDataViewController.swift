@@ -1,251 +1,159 @@
-//
-//  CommonDataViewController.swift
-//  PadeLovers
-//
-//  Created by Yoshitaka on 2021/06/22.
-//  Copyright © 2021 Yoshitaka. All rights reserved.
-//
-
 import UIKit
-import RxSwift
-import RxCocoa
 
-final class CommonDataViewController: BaseViewController {
-    
+final class CommonDataViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     private let viewModel = CommonDataViewModel()
-    private let validationManager = ValidationManager.shared
-    
-    @IBOutlet private weak var tableView: UITableView!
-    @IBOutlet private weak var customToolbar: UIToolbar!
-    @IBOutlet private weak var courtButton: UIBarButtonItem!
-    @IBOutlet private weak var group1Button: UIBarButtonItem!
-    @IBOutlet private weak var group2Button: UIBarButtonItem!
-    @IBOutlet private weak var group3Button: UIBarButtonItem!
-    
-    override func bind() {
-        rxViewDidLoad.subscribe(onNext: { [weak self] in
-            guard let self = self else { return }
-            self.navigationController?.isNavigationBarHidden = false
-            self.configureGroupButtons()
-            self.tableView.keyboardDismissMode = .interactive
-            self.tableView.delegate = self
-            self.tableView.dataSource = self
-            self.tableView.register(UINib(nibName: "CourtTableViewCell", bundle: nil), forCellReuseIdentifier: "CourtCell")
-            self.tableView.register(UINib(nibName: "PlayerTableViewCell", bundle: nil), forCellReuseIdentifier: "PlayerCell")
-            self.tableView.tableFooterView = UIView()
-            
-            let notificationCenter = NotificationCenter.default
-            notificationCenter.addObserver(self, selector: #selector(self.adjustForKeyboard), name: UIResponder.keyboardWillHideNotification, object: nil)
-            notificationCenter.addObserver(self, selector: #selector(self.adjustForKeyboard), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
-        }).disposed(by: disposeBag)
-        rxViewWillDisappear.subscribe(onNext: { [weak self] in
-            guard let self = self else { return }
-            self.view.endEditing(true)
-            self.viewModel.tabButtonSelected.onNext(.court)
-        }).disposed(by: disposeBag)
-        viewModel.reloadTableView.subscribe(onNext: { [weak self] _ in
-            guard let self = self else { return }
-            self.updateGroupButtonSelection()
-            self.tableView.reloadData()
-        }).disposed(by: disposeBag)
-        _ = courtButton.rx.tap.subscribe(onNext: { [weak self] _ in
-            guard let self = self else { return }
-            self.view.endEditing(true)
-            self.viewModel.tabButtonSelected.onNext(.court)
-            self.viewModel.courtButtonColor.accept(.appRed)
-            self.viewModel.group1ButtonColor.accept(.appBlue)
-            self.viewModel.group2ButtonColor.accept(.appBlue)
-            self.viewModel.group3ButtonColor.accept(.appBlue)
-        }).disposed(by: disposeBag)
-        _ = group1Button.rx.tap.subscribe(onNext: { [weak self] _ in
-            guard let self = self else { return }
-            self.view.endEditing(true)
-            self.viewModel.tabButtonSelected.onNext(.group1)
-            self.viewModel.courtButtonColor.accept(.appBlue)
-            self.viewModel.group1ButtonColor.accept(.appRed)
-            self.viewModel.group2ButtonColor.accept(.appBlue)
-            self.viewModel.group3ButtonColor.accept(.appBlue)
-        }).disposed(by: disposeBag)
-        _ = group2Button.rx.tap.subscribe(onNext: { [weak self] _ in
-            guard let self = self else { return }
-            self.view.endEditing(true)
-            self.viewModel.tabButtonSelected.onNext(.group2)
-            self.viewModel.courtButtonColor.accept(.appBlue)
-            self.viewModel.group1ButtonColor.accept(.appBlue)
-            self.viewModel.group2ButtonColor.accept(.appRed)
-            self.viewModel.group3ButtonColor.accept(.appBlue)
-        }).disposed(by: disposeBag)
-        _ = group3Button.rx.tap.subscribe(onNext: { [weak self] _ in
-            guard let self = self else { return }
-            self.view.endEditing(true)
-            self.viewModel.tabButtonSelected.onNext(.group3)
-            self.viewModel.courtButtonColor.accept(.appBlue)
-            self.viewModel.group1ButtonColor.accept(.appBlue)
-            self.viewModel.group2ButtonColor.accept(.appBlue)
-            self.viewModel.group3ButtonColor.accept(.appRed)
-        }).disposed(by: disposeBag)
-        _ = viewModel.courtButtonColor.subscribe(onNext: { [weak self] color in
-            guard let self = self else { return }
-            self.courtButton.tintColor = color
-        }).disposed(by: disposeBag)
-        _ = viewModel.group1ButtonColor.subscribe(onNext: { [weak self] color in
-            guard let self = self else { return }
-            self.group1Button.tintColor = color
-        }).disposed(by: disposeBag)
-        _ = viewModel.group2ButtonColor.subscribe(onNext: { [weak self] color in
-            guard let self = self else { return }
-            self.group2Button.tintColor = color
-        }).disposed(by: disposeBag)
-        _ = viewModel.group3ButtonColor.subscribe(onNext: { [weak self] color in
-            guard let self = self else { return }
-            self.group3Button.tintColor = color
-        }).disposed(by: disposeBag)
-    }
-    
-    private func configureGroupButtons() {
-        for (button, title) in zip([courtButton, group1Button, group2Button, group3Button], ["コート", "名簿1", "名簿2", "名簿3"]) {
-            button?.image = nil
-            button?.title = title
-            button?.accessibilityLabel = title
+    private let mode = UISegmentedControl(items: ["メンバー", "コート"])
+    private let rosterButton = UIButton(type: .system)
+    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private var showsCourts: Bool { mode.selectedSegmentIndex == 1 }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemGroupedBackground
+        mode.selectedSegmentIndex = 0
+        mode.addTarget(self, action: #selector(refresh), for: .valueChanged)
+        rosterButton.configuration = .tinted()
+        rosterButton.showsMenuAsPrimaryAction = true
+        let controls = UIStackView(arrangedSubviews: [mode, rosterButton])
+        controls.axis = .vertical
+        controls.spacing = 12
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.estimatedRowHeight = 60
+        for child in [controls, tableView] {
+            child.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(child)
         }
-        updateGroupButtonSelection()
+        NSLayoutConstraint.activate([
+            controls.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            controls.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            controls.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+            rosterButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            tableView.topAnchor.constraint(equalTo: controls.bottomAnchor, constant: 8),
+            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        refresh()
     }
 
-    private func updateGroupButtonSelection() {
-        let items: [(UIBarButtonItem?, TableType, String)] = [
-            (courtButton, .court, "コート"), (group1Button, .group1, "名簿1"),
-            (group2Button, .group2, "名簿2"), (group3Button, .group3, "名簿3")
-        ]
-        for (button, type, title) in items {
-            let selected = viewModel.tableType.value == type
-            button?.title = selected ? "✓ " + title : title
-            button?.accessibilityValue = selected ? "選択中" : ""
-        }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        refresh()
     }
 
-}
+    @objc private func refresh() {
+        viewModel.reload()
+        rosterButton.isHidden = showsCourts
+        rosterButton.setTitle(viewModel.selectedGroup?.name ?? "名簿を選択", for: .normal)
+        rosterButton.accessibilityHint = "名簿を切り替えます"
+        rosterButton.menu = UIMenu(title: "名簿を選択", children: viewModel.groups.map { group in
+            UIAction(title: group.name ?? "名簿", state: group == viewModel.selectedGroup ? .on : .off) { [weak self] _ in
+                self?.viewModel.select(group)
+                self?.refresh()
+            }
+        })
+        tableView.reloadData()
+    }
 
-extension CommonDataViewController: UITableViewDelegate, UITableViewDataSource {
-    func numberOfSections(in tableView: UITableView) -> Int {
-        return 1
-    }
-    
-    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        switch viewModel.tableType.value {
-        case .court:
-            return "コート設定"
-        case .group1:
-            return "グループ1 設定"
-        case .group2:
-            return "グループ2 設定"
-        case .group3:
-            return "グループ3 設定"
-        }
-    }
-    
+    func numberOfSections(in tableView: UITableView) -> Int { showsCourts ? 1 : 2 }
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        switch viewModel.tableType.value {
-        case .court:
-            return 3
-        default:
-            return 22
-        }
+        if showsCourts { return UserDefaultsUtil.shared.courtNames.count }
+        if section == 0 { return 1 }
+        return viewModel.members.count + (viewModel.emptySlot == nil ? 0 : 1)
     }
-    
+    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        if showsCourts { return "コート名" }
+        return section == 0 ? nil : "登録メンバー · \(viewModel.members.count)人"
+    }
+    func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+        if showsCourts { return "新しく始める試合のコート名に使います。" }
+        guard section == 1 else { return nil }
+        return "1つの名簿に最大21人。ここでの変更は、すでに始めた試合には反映されません。"
+    }
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-    
-        switch viewModel.tableType.value {
-        case .court:
-            let cell = tableView.dequeueReusableCell(withIdentifier: "CourtCell", for: indexPath) as! CourtTableViewCell
-            cell.prepareForReuse()
-            cell.numberLabel.text = String(indexPath.row + 1)
-            cell.disposeBag.insert(
-                cell.courtName.rx.textInput <-> viewModel.courtList.value[indexPath.row]
-            )
-            cell.courtName.rx.controlEvent(.editingDidEnd).asDriver()
-                .drive(onNext: { [weak self] _ in
-                    guard let self = self else { return }
-                    let result: ValidationResult = self.validationManager.validate(cell.courtName.text ?? "")
-                    if result != .valid {
-                        self.warningAlertView(withTitle: "コート名が登録できません")
-                        self.viewModel.courtList.value[indexPath.row].accept("コート")
-                    }
-                }).disposed(by: cell.disposeBag)
-            return cell
-        default:
-            if indexPath.row == 0 {
-                let cell = tableView.dequeueReusableCell(withIdentifier: "TeamCell", for: indexPath)
-                let groupName = cell.contentView.viewWithTag(1) as! UITextField
-                groupName.delegate = self
-                _ = groupName.rx.textInput <-> viewModel.groupName
-                return cell
-            } else {
-                let cell = tableView.dequeueReusableCell(withIdentifier: "PlayerCell", for: indexPath) as! PlayerTableViewCell
-                cell.prepareForReuse()
-                cell.numberLabel.text = String(indexPath.row)
-
-                viewModel.masterPlayerList.value[indexPath.row - 1]
-                    .subscribe(onNext: { player in
-                        cell.set(name: player.name, gender: player.gender)
-                    })
-                    .disposed(by: cell.disposeBag)
-
-                cell.nameTextField.rx.controlEvent(.editingDidEnd).asDriver()
-                    .drive(onNext: { [weak self] _ in
-                        guard let self else { return }
-                        let result: ValidationResult = self.validationManager.validate(cell.nameTextField.text ?? "")
-                        switch result {
-                        case .valid:
-                            self.viewModel.playerCellTextFieldTextInput.accept((
-                                text: cell.nameTextField.text ?? "",
-                                index: indexPath.row - 1
-                            ))
-                        case .invalid:
-                            self.warningAlertView(withTitle: "名前が登録できません")
-                            self.viewModel.playerCellTextFieldTextInput.accept((
-                                text: String((cell.nameTextField.text ?? "").dropLast()),
-                                index: indexPath.row - 1
-                            ))
-                        }
-                    })
-                    .disposed(by: cell.disposeBag)
-
-                cell.genderSegment.rx.selectedSegmentIndex
-                    .subscribe(onNext: { [weak self] gender in
-                        guard let self else { return }
-                        self.viewModel.playerCellGenderSegment.accept((
-                            gender: gender == 0,
-                            index: indexPath.row - 1
-                        ))
-                    })
-                    .disposed(by: cell.disposeBag)
-                return cell
+        let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
+        var config = cell.defaultContentConfiguration()
+        config.textProperties.numberOfLines = 0
+        config.secondaryTextProperties.numberOfLines = 0
+        if showsCourts {
+            config.text = UserDefaultsUtil.shared.courtNames[indexPath.row]
+            config.secondaryText = "コート\(indexPath.row + 1)"
+        } else if indexPath.section == 0 {
+            config.text = "名簿名"
+            config.secondaryText = viewModel.selectedGroup?.name
+        } else if indexPath.row < viewModel.members.count {
+            config.text = viewModel.members[indexPath.row].name
+        } else {
+            config.text = "メンバーを追加"
+            config.textProperties.color = view.tintColor
+        }
+        cell.contentConfiguration = config
+        cell.accessoryType = .disclosureIndicator
+        cell.accessibilityTraits = .button
+        cell.accessibilityHint = "タップして編集"
+        return cell
+    }
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        if showsCourts {
+            let index = indexPath.row
+            editName(title: "コート名を変更", value: UserDefaultsUtil.shared.courtNames[index]) { text in
+                var names = UserDefaultsUtil.shared.courtNames
+                guard names.indices.contains(index) else { return false }
+                names[index] = text
+                UserDefaultsUtil.shared.courtNames = names
+                return true
+            }
+        } else if indexPath.section == 0 {
+            editName(title: "名簿名を変更", value: viewModel.selectedGroup?.name ?? "") { [weak self] text in
+                self?.viewModel.renameGroup(text) ?? false
+            }
+        } else {
+            let member = indexPath.row < viewModel.members.count ? viewModel.members[indexPath.row] : viewModel.emptySlot
+            guard let member else { return }
+            editName(title: member.name?.isEmpty == false ? "名前を変更" : "メンバーを追加", value: member.name ?? "") { [weak self] text in
+                self?.viewModel.renamePlayer(member, text: text) ?? false
             }
         }
     }
-}
-
-extension CommonDataViewController: UITextFieldDelegate {
-    func textFieldDidEndEditing(_ textField: UITextField) {
-        let result: ValidationResult = validationManager.validate(textField.text ?? "")
-        if result != .valid {
-            self.warningAlertView(withTitle: "グループ名が登録できません")
-            viewModel.groupName.accept("グループ")
+    private func editName(title: String, value: String, save: @escaping (String) -> Bool) {
+        let alert = UIAlertController(title: title, message: "1〜30文字で入力してください。", preferredStyle: .alert)
+        alert.addTextField { field in
+            field.text = value
+            field.placeholder = "名前"
+            field.clearButtonMode = .whileEditing
         }
+        alert.addAction(UIAlertAction(title: "キャンセル", style: .cancel))
+        alert.addAction(UIAlertAction(title: "保存", style: .default) { [weak self, weak alert] _ in
+            let text = (alert?.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty, text.count <= 30, save(text) else { self?.showError(); return }
+            self?.refresh()
+        })
+        present(alert, animated: true)
     }
-    @objc
-    func adjustForKeyboard(notification: Notification) {
-        guard let keyboardValue = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue else { return }
-
-        let keyboardScreenEndFrame = keyboardValue.cgRectValue
-        let keyboardViewEndFrame = view.convert(keyboardScreenEndFrame, from: view.window)
-
-        if notification.name == UIResponder.keyboardWillHideNotification {
-            tableView.contentInset = .zero
-        } else {
-            tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: keyboardViewEndFrame.height - view.safeAreaInsets.bottom, right: 0)
+    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard !showsCourts, indexPath.section == 1, indexPath.row < viewModel.members.count else { return nil }
+        let member = viewModel.members[indexPath.row]
+        let action = UIContextualAction(style: .destructive, title: "名簿から外す") { [weak self] _, _, completion in
+            guard let self else { completion(false); return }
+            let alert = UIAlertController(title: "\(member.name ?? "メンバー")を名簿から外しますか？", message: "開始済みの試合と記録は残ります。", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "キャンセル", style: .cancel) { _ in completion(false) })
+            alert.addAction(UIAlertAction(title: "名簿から外す", style: .destructive) { [weak self] _ in
+                guard let self else { completion(false); return }
+                let saved = self.viewModel.removePlayer(member)
+                completion(saved)
+                if saved { self.refresh() } else { self.showError() }
+            })
+            self.present(alert, animated: true)
         }
-
-        tableView.scrollIndicatorInsets = tableView.contentInset
+        let config = UISwipeActionsConfiguration(actions: [action])
+        config.performsFirstActionWithFullSwipe = false
+        return config
+    }
+    private func showError() {
+        let alert = UIAlertController(title: "保存できません", message: "1〜30文字の名前を入力して、もう一度お試しください。", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "閉じる", style: .cancel))
+        present(alert, animated: true)
     }
 }

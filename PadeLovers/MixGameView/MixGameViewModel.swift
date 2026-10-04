@@ -45,7 +45,7 @@ final class MixGameViewModel: ObservableObject {
     convenience init(groupID: String) {
         let players = CoreDataManager.shared.loadMasterPlayers(groupID: groupID)
             .sorted { $0.order < $1.order }
-            .map { MixGamePlayer(id: Int($0.order), name: $0.name ?? "ゲスト", isMale: $0.gender) }
+            .map { MixGamePlayer(id: Int($0.order), name: $0.name ?? "ゲスト") }
         self.init(players: players, courts: UserDefaultsUtil.shared.courtNames.map { MixGameCourt(name: $0) })
     }
 

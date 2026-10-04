@@ -124,10 +124,10 @@ final class RecordScoreViewModel: BaseViewModel {
                     break
                 }
             }
-            self.driveAname.accept(NSAttributedString.setNameOnLabel(name: players[.driveA]?.name ?? "", gender: players[.driveA]?.gender ?? true))
-            self.backAname.accept(NSAttributedString.setNameOnLabel(name: players[.backA]?.name ?? "", gender: players[.backA]?.gender ?? true))
-            self.driveBname.accept(NSAttributedString.setNameOnLabel(name: players[.driveB]?.name ?? "", gender: players[.driveB]?.gender ?? true))
-            self.backBname.accept(NSAttributedString.setNameOnLabel(name: players[.backB]?.name ?? "", gender: players[.backB]?.gender ?? true))
+            self.driveAname.accept(NSAttributedString.setNameOnLabel(name: players[.driveA]?.name ?? ""))
+            self.backAname.accept(NSAttributedString.setNameOnLabel(name: players[.backA]?.name ?? ""))
+            self.driveBname.accept(NSAttributedString.setNameOnLabel(name: players[.driveB]?.name ?? ""))
+            self.backBname.accept(NSAttributedString.setNameOnLabel(name: players[.backB]?.name ?? ""))
             guard !game.isEnd, let startAt = game.startAt else { return }
             let timeInterval = Date().timeIntervalSince(startAt)
             let time = Int(timeInterval)
@@ -159,10 +159,10 @@ final class RecordScoreViewModel: BaseViewModel {
                 }
             }
             
-            self.driveAname.accept(NSAttributedString.setNameOnLabel(name: players[.driveA]?.name ?? "", gender: players[.driveA]?.gender ?? true))
-            self.backAname.accept(NSAttributedString.setNameOnLabel(name: players[.backA]?.name ?? "", gender: players[.backA]?.gender ?? true))
-            self.driveBname.accept(NSAttributedString.setNameOnLabel(name: players[.driveB]?.name ?? "", gender: players[.driveB]?.gender ?? true))
-            self.backBname.accept(NSAttributedString.setNameOnLabel(name: players[.backB]?.name ?? "", gender: players[.backB]?.gender ?? true))
+            self.driveAname.accept(NSAttributedString.setNameOnLabel(name: players[.driveA]?.name ?? ""))
+            self.backAname.accept(NSAttributedString.setNameOnLabel(name: players[.backA]?.name ?? ""))
+            self.driveBname.accept(NSAttributedString.setNameOnLabel(name: players[.driveB]?.name ?? ""))
+            self.backBname.accept(NSAttributedString.setNameOnLabel(name: players[.backB]?.name ?? ""))
             self.A1Score.accept(score.score1A)
             self.B1Score.accept(score.score1B)
             self.A2Score.accept(score.score2A)

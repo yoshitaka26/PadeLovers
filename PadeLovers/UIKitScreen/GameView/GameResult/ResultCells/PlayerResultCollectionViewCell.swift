@@ -15,7 +15,7 @@ final class PlayerResultCollectionViewCell: UICollectionViewCell {
     @IBOutlet private weak var gameCountsLabel: UILabel!
     
     func setUI(player: Player, minCount: Int16) {
-        playerLabel.attributedText = NSAttributedString.setNameOnLabel(name: player.name ?? "", gender: player.gender)
+        playerLabel.attributedText = NSAttributedString.setNameOnLabel(name: player.name ?? "")
         playingStatusLabel.text = player.isPlaying ? "参加中" : "休憩中"
         self.backgroundColor = player.isPlaying ? .clear : .darkGray
         

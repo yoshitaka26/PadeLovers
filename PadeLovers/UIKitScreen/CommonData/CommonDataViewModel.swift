@@ -1,156 +1,62 @@
-//
-//  MasterDataViewModel.swift
-//  PadeLovers
-//
-//  Created by Yoshitaka on 2021/06/22.
-//  Copyright © 2021 Yoshitaka. All rights reserved.
-//
-
 import Foundation
-import RxSwift
-import RxCocoa
 
-enum TableType: Int {
-    case group1 = 0
-    case group2 = 1
-    case group3 = 2
-    case court
-}
+// 旧名簿データの読込互換性のため維持する。
+enum TableType: Int { case group1 = 0, group2 = 1, group3 = 2, court }
 
-final class CommonDataViewModel: BaseViewModel {
-    
-    override init() {
-        super.init()
-        self.dataBind()
-        self.mutate()
+final class CommonDataViewModel {
+    private let storage: CoreDataManager
+    private(set) var groups: [MasterPlayerGroup]
+    private(set) var selectedGroup: MasterPlayerGroup?
+    private(set) var players: [MasterPlayer] = []
+
+    init(storage: CoreDataManager = .shared) {
+        self.storage = storage
+        groups = storage.loadOrCreateMasterPlayerGroups()
+        selectedGroup = groups.first
+        reload()
     }
 
-    private let commonDataBrain = CommonDataBrain.shared
-    private let coreDataManager = CoreDataManager.shared
-    
-    var tableType: BehaviorRelay<TableType> = BehaviorRelay(value: .court)
-    
-    var groupName: BehaviorRelay<String> = BehaviorRelay(value: "グループ")
-    
-    var courtList: BehaviorRelay<[BehaviorRelay<String>]> = BehaviorRelay(value: [])
+    var members: [MasterPlayer] { players.filter { !($0.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+    var emptySlot: MasterPlayer? { players.first { ($0.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
 
-    var masterPlayerGroupList: [MasterPlayerGroup] = []
-    var masterPlayerList: BehaviorRelay<[BehaviorRelay<MasterPlayer>]> = BehaviorRelay(value: [])
-
-    var court1Label: BehaviorRelay<String> = BehaviorRelay(value: "コートA")
-    var court2Label: BehaviorRelay<String> = BehaviorRelay(value: "コートB")
-    var court3Label: BehaviorRelay<String> = BehaviorRelay(value: "コートC")
-
-    let tabButtonSelected = PublishSubject<TableType>()
-    let loadData = PublishSubject<Void>()
-
-    let playerCellTextFieldTextInput = PublishRelay<(text: String, index: Int)>()
-    let playerCellGenderSegment = PublishRelay<(gender: Bool, index: Int)>()
-    
-    let reloadTableView = PublishSubject<Void>()
-    
-    var courtButtonColor: BehaviorRelay<UIColor> = BehaviorRelay(value: .appRed)
-    var group1ButtonColor: BehaviorRelay<UIColor> = BehaviorRelay(value: .appBlue)
-    var group2ButtonColor: BehaviorRelay<UIColor> = BehaviorRelay(value: .appBlue)
-    var group3ButtonColor: BehaviorRelay<UIColor> = BehaviorRelay(value: .appBlue)
-}
-
-extension CommonDataViewModel {
-    func dataBind() {
-        courtList.accept([court1Label, court2Label, court3Label])
-
-        masterPlayerGroupList = coreDataManager.loadOrCreateMasterPlayerGroups()
-
-        let courtNames = UserDefaultsUtil.shared.courtNames
-        for (index, court) in courtNames.enumerated() {
-            self.courtList.value[index].accept(court)
-        }
-
-        self.reloadTableView.onNext(())
-    }
-    
-    func mutate() {
-        playerCellTextFieldTextInput
-            .subscribe(onNext: { [weak self] text, index in
-                guard let self else { return }
-                let masterPlayerRelay = self.masterPlayerList.value[index]
-                let player = masterPlayerRelay.value
-                player.name = text
-                masterPlayerRelay.accept(player)
-            })
-            .disposed(by: disposeBag)
-
-        playerCellGenderSegment
-            .subscribe(onNext: { [weak self] gender, index in
-                guard let self else { return }
-                let masterPlayerRelay = self.masterPlayerList.value[index]
-                let player = masterPlayerRelay.value
-                player.gender = gender
-                masterPlayerRelay.accept(player)
-            })
-            .disposed(by: disposeBag)
-
-        tabButtonSelected
-            .subscribe(onNext: { [weak self] type in
-                guard let self else { return }
-                guard self.masterPlayerGroupList.count == 3 else {
-                    assertionFailure()
-                    return
-                }
-
-                switch self.tableType.value {
-                case .court:
-                    let courtNames = [self.court1Label.value, self.court2Label.value, self.court3Label.value]
-                    UserDefaultsUtil.shared.courtNames = courtNames
-                default:
-                    let masterPlayerList = self.masterPlayerList.value.map { $0.value }
-                    self.saveGroupData(
-                        group: self.masterPlayerGroupList[self.tableType.value.rawValue],
-                        players: masterPlayerList
-                    )
-                }
-
-                guard self.tableType.value != type else { return }
-                self.tableType.accept(type)
-
-                self.loadData.onNext(())
-            }).disposed(by: disposeBag)
-
-        loadData
-            .subscribe(onNext: { [weak self] _ in
-                guard let self else { return }
-                guard self.masterPlayerGroupList.count == 3 else {
-                    assertionFailure()
-                    return
-                }
-
-                switch self.tableType.value {
-                case .court:
-                    let courtNames = UserDefaultsUtil.shared.courtNames
-                    for (index, court) in courtNames.enumerated() {
-                        self.courtList.value[index].accept(court)
-                    }
-                    self.reloadTableView.onNext(())
-                default:
-                    self.groupName.accept(self.masterPlayerGroupList[self.tableType.value.rawValue].name ?? "")
-                    self.reloadPlayerData(groupID: self.masterPlayerGroupList[self.tableType.value.rawValue].id!.uuidString)
-                }
-            }).disposed(by: disposeBag)
+    func select(_ group: MasterPlayerGroup) {
+        selectedGroup = group
+        reload()
     }
 
-    private func saveGroupData(group: MasterPlayerGroup, players: [MasterPlayer]) {
-        _ = coreDataManager.updateMasterPlayerGroup(
-            groupID: group.id!.uuidString,
-            groupName: groupName.value,
-            players: players
-        )
+    func reload() {
+        guard let id = selectedGroup?.id else { players = []; return }
+        players = storage.loadMasterPlayers(groupID: id.uuidString)
     }
 
-    private func reloadPlayerData(groupID: String) {
-        masterPlayerList.accept(
-            coreDataManager.loadMasterPlayers(groupID: groupID)
-                .map { BehaviorRelay(value: $0) }
-        )
-        reloadTableView.onNext(())
+    func renameGroup(_ text: String) -> Bool {
+        guard let group = selectedGroup, let name = validatedName(text) else { return false }
+        let old = group.name
+        group.name = name
+        do { try group.managedObjectContext?.save(); return true }
+        catch { group.name = old; return false }
+    }
+
+    func renamePlayer(_ player: MasterPlayer, text: String) -> Bool {
+        guard players.contains(player), let name = validatedName(text) else { return false }
+        return saveName(name, for: player)
+    }
+
+    func removePlayer(_ player: MasterPlayer) -> Bool {
+        guard players.contains(player) else { return false }
+        // 保存枠やIDは残す。進行中の試合の選手データには触れない。
+        return saveName("", for: player)
+    }
+
+    private func saveName(_ name: String, for player: MasterPlayer) -> Bool {
+        let old = player.name
+        player.name = name
+        do { try player.managedObjectContext?.save(); return true }
+        catch { player.name = old; return false }
+    }
+
+    private func validatedName(_ text: String) -> String? {
+        let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty || name.count > 30 ? nil : name
     }
 }

@@ -81,10 +81,10 @@ final class GameResultCollectionViewCell: UICollectionViewCell {
                 break
             }
         }
-        driveAname.attributedText = NSAttributedString.setNameOnLabel(name: players[.driveA]?.name ?? "", gender: players[.driveA]?.gender ?? true)
-        backAname.attributedText = NSAttributedString.setNameOnLabel(name: players[.backA]?.name ?? "", gender: players[.backA]?.gender ?? true)
-        driveBname.attributedText = NSAttributedString.setNameOnLabel(name: players[.driveB]?.name ?? "", gender: players[.driveB]?.gender ?? true)
-        backBname.attributedText = NSAttributedString.setNameOnLabel(name: players[.backB]?.name ?? "", gender: players[.backB]?.gender ?? true)
+        driveAname.attributedText = NSAttributedString.setNameOnLabel(name: players[.driveA]?.name ?? "")
+        backAname.attributedText = NSAttributedString.setNameOnLabel(name: players[.backA]?.name ?? "")
+        driveBname.attributedText = NSAttributedString.setNameOnLabel(name: players[.driveB]?.name ?? "")
+        backBname.attributedText = NSAttributedString.setNameOnLabel(name: players[.backB]?.name ?? "")
         A1score.image = nil
         B1score.image = nil
         A2score.image = nil

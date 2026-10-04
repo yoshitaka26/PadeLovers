@@ -76,7 +76,7 @@ struct SessionFixedPairsView: View {
             return
         }
         players = storage.loadAllPlayers(uuidString: sessionID).map {
-            GameSetupParticipant(id: Int($0.playerID), name: ($0.name ?? "選手") + ($0.isPlaying ? "" : "（休憩中）"), isMale: $0.gender, isSelected: $0.isPlaying)
+            GameSetupParticipant(id: Int($0.playerID), name: ($0.name ?? "選手") + ($0.isPlaying ? "" : "（休憩中）"), isSelected: $0.isPlaying)
         }
         pairs = saved.map { $0.map(Int.init) }
         pausedPairs = paused

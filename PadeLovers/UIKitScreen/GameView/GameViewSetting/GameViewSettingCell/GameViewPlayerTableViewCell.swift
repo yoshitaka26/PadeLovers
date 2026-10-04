@@ -30,7 +30,7 @@ class GameViewPlayerTableViewCell: UITableViewCell {
     func render (delegate: GameViewPlayerTableDelegate, player: Player) {
         self.playerLabel.text = player.name
         self.playerLabel.accessibilityHint = "名前の行をタップすると変更できます"
-        self.playerLabel.textColor = player.gender ? .label : .red
+        self.playerLabel.textColor = .label
         playerSwitch.setOn(player.isPlaying, animated: false)
 
         playerSwitch.rx.controlEvent(.valueChanged)

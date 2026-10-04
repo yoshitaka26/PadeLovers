@@ -20,7 +20,6 @@ final class EditDataViewModel: BaseViewModel {
     var padelID: String = UserDefaultsUtil.shared.padelID ?? ""
     
     var playerName: BehaviorRelay<String?> = BehaviorRelay(value: nil)
-    var playerGender: BehaviorRelay<Int> = BehaviorRelay(value: 0)
     var gameCountsForLabel: BehaviorRelay<String> = BehaviorRelay(value: "0")
     var gameCountsForStepper: BehaviorRelay<Double> = BehaviorRelay(value: 0.0)
     
@@ -43,7 +42,6 @@ extension EditDataViewModel {
             guard let player = self.coreDataManager.loadPlayerForEditingData(uuidString: self.padelID, playerID: playerID) else { return }
             self.playerData.accept(player)
             self.playerName.accept(player.name)
-            self.playerGender.accept(player.gender ? 0 : 1)
             self.gameCountsForLabel.accept(String(player.counts))
             self.gameCountsForStepper.accept(Double(player.counts))
         }).disposed(by: disposeBag)
@@ -57,7 +55,6 @@ extension EditDataViewModel {
             
             guard let playerData = self.playerData.value else { return }
             if let name = self.playerName.value { playerData.name = name }
-            playerData.gender = self.playerGender.value == 0 ? true :  false
             playerData.counts = Int16(self.gameCountsForStepper.value)
             playerData.save()
             self.dataSaved.onNext(())

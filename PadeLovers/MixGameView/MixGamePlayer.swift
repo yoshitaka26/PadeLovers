@@ -17,15 +17,13 @@ class MixGamePlayer: Identifiable, ObservableObject {
 
     let id: Int
     let name: String
-    let isMale: Bool
 
     // チーム未定のため、同じ試合に参加した回数を累積する。
     var encounterCounts: [Int: Int] = [:]
 
-    init(id: Int, name: String, isMale: Bool) {
+    init(id: Int, name: String) {
         self.id = id
         self.name = name
-        self.isMale = isMale
     }
 
     var switchDisabled: Bool {

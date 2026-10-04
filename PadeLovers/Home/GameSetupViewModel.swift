@@ -35,7 +35,7 @@ final class GameSetupViewModel: ObservableObject {
             .sorted { $0.order < $1.order }
             .enumerated().map { index, player in
                 GameSetupParticipant(id: index, name: player.name ?? "プレイヤー\(index + 1)",
-                                     isMale: player.gender, isSelected: index < 8)
+                                     isSelected: index < 8)
             }
         adjustCourtCount()
     }
@@ -53,7 +53,7 @@ final class GameSetupViewModel: ObservableObject {
 
     var selectedParticipants: [GameSetupParticipant] {
         if useRoster { return participants.filter(\.isSelected) }
-        return (0..<playerCount).map { GameSetupParticipant(id: $0, name: "プレイヤー\($0 + 1)", isMale: true, isSelected: true) }
+        return (0..<playerCount).map { GameSetupParticipant(id: $0, name: "プレイヤー\($0 + 1)", isSelected: true) }
     }
 
     private var courtNames: [String] {
@@ -80,7 +80,6 @@ final class GameSetupViewModel: ObservableObject {
             player.isPlaying = index < selected.count
             if index < selected.count {
                 player.name = selected[index].name
-                player.gender = selected[index].isMale
             }
         }
         for court in storage.loadCourts(uuidString: id) { court.isOn = Int(court.courtID) < courtCount }
@@ -115,7 +114,7 @@ final class GameSetupViewModel: ObservableObject {
         guard canStart else { return nil }
         isStarting = true
         let players = selectedParticipants.enumerated().map { index, player in
-            MixGamePlayer(id: index, name: player.name, isMale: player.isMale)
+            MixGamePlayer(id: index, name: player.name)
         }
         let model = MixGameViewModel(players: players, courts: courtNames.map { MixGameCourt(name: $0) })
         for court in model.courts { model.setGame(court: court) }

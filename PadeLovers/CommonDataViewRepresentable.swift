@@ -13,6 +13,7 @@ struct CommonDataView: View {
         VStack {
             CommonDataViewRepresentable()
         }
+        .ignoresSafeArea(.container, edges: .bottom)
     }
 }
 
@@ -22,9 +23,7 @@ struct CommonDataView: View {
 
 struct CommonDataViewRepresentable: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        let storyboard = UIStoryboard(name: "CommonData", bundle: nil)
-        let viewController = storyboard.instantiateViewController(identifier: "CommonData") as! CommonDataViewController
-        return viewController
+        CommonDataViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) { }

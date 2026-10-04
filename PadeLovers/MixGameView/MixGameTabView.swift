@@ -136,7 +136,7 @@ struct PlayerCell: View {
         HStack {
             Text(player.name)
                 .font(.subheadline)
-                .foregroundColor(player.isMale ? .primary : .appSpecialRed)
+                .foregroundColor(.primary)
             Spacer()
             Toggle("\(player.name)が参加する", isOn: $player.isPlaying)
                 .labelsHidden()
