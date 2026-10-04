@@ -72,6 +72,8 @@ final class GameDataTableViewController: BaseTableViewController {
             self.tableView.register(GameTableViewCell.self, forCellReuseIdentifier: "GameCell")
             self.tableView.rowHeight = UITableView.automaticDimension
             self.tableView.estimatedRowHeight = 320
+            self.tableView.sectionFooterHeight = UITableView.automaticDimension
+            self.tableView.estimatedSectionFooterHeight = 100
             self.tableView.separatorStyle = .none
             self.tableView.backgroundColor = .systemGroupedBackground
             self.tableView.bounces = false
@@ -189,8 +191,14 @@ extension GameDataTableViewController {
         section == 1 ? "待機中の選手（\(waitingPlayers.count)人）" : nil
     }
 
-    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        section == 1 ? "参加がオンで、試合に入っていない選手です。固定ペアの相方が休憩中・試合中の場合は待機が続きます。次の出場を確約する順番ではありません。" : nil
+    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        guard section == 1 else { return nil }
+        let footer = UITableViewHeaderFooterView(reuseIdentifier: nil)
+        var configuration = UIListContentConfiguration.plainFooter()
+        configuration.text = "参加がオンで、試合に入っていない選手です。固定ペアの相方が休憩中・試合中の場合は待機が続きます。次の出場を確約する順番ではありません。"
+        configuration.textProperties.numberOfLines = 0
+        footer.contentConfiguration = configuration
+        return footer
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
