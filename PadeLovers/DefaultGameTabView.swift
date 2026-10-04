@@ -42,18 +42,21 @@ struct DefaultGameTabView: View {
     var body: some View {
         TabView(selection: $selection) {
             GameViewSettingRepresentable(groupID: groupID, padelID: padelID)
+                .ignoresSafeArea(.container, edges: .bottom)
                 .tabItem {
                     Image(systemName: "person.crop.rectangle.stack")
                     Text("試合設定")
                 }
                 .tag(Screen.gameSetting)
             GameDataRepresentable()
+                .ignoresSafeArea(.container, edges: .bottom)
                 .tabItem {
                     Image(systemName: "person.3")
                     Text("試合組合せ")
                 }
                 .tag(Screen.gameData)
             GameResultRepresentable()
+                .ignoresSafeArea(.container, edges: .bottom)
                 .tabItem {
                     Image(systemName: "doc.text.magnifyingglass")
                     Text("記録")
