@@ -38,6 +38,11 @@ final class GameSetupViewModel: ObservableObject {
         adjustCourtCount()
     }
 
+    func selectAllParticipants(_ selected: Bool) {
+        for index in participants.indices { participants[index].isSelected = selected }
+        adjustCourtCount()
+    }
+
     func adjustCourtCount() { courtCount = min(courtCount, maximumCourts) }
 
     var selectedParticipants: [GameSetupParticipant] {

@@ -18,6 +18,19 @@ struct StartGameView: View {
                             Text(group.name ?? "グループ").tag(group.id?.uuidString ?? "")
                         }
                     }
+                    LabeledContent("選択中", value: "\(model.selectedCount)人")
+                    HStack {
+                        Button("全員選択") { model.selectAllParticipants(true) }
+                            .disabled(model.participants.allSatisfy(\.isSelected))
+                        Spacer()
+                        Button("選択を解除") { model.selectAllParticipants(false) }
+                            .disabled(model.selectedCount == 0)
+                    }
+                    .buttonStyle(.borderless)
+                    if model.participants.isEmpty {
+                        Text("この名簿にはメンバーがいません。「メンバー」タブで登録するか、人数だけで始められます。")
+                            .foregroundStyle(.secondary)
+                    }
                     ForEach($model.participants) { $player in
                         Toggle(player.name, isOn: $player.isSelected)
                     }
@@ -29,8 +42,12 @@ struct StartGameView: View {
             } footer: {
                 Text(model.useRoster ? "今日参加するメンバーを選んでください。名簿自体は変更されません。" : "名前の登録は不要です。プレイヤー1、2…の番号で始められます。")
             }
-            Section("コート") {
+            Section {
                 Stepper("使用コート \(model.courtCount)面", value: $model.courtCount, in: 1...model.maximumCourts)
+            } header: {
+                Text("コート")
+            } footer: {
+                Text("1面につき4人必要です。参加人数に合わせて最大3面まで使用できます。")
             }
             Section {
                 Picker("組み合わせ方法", selection: $model.choosePairs) {

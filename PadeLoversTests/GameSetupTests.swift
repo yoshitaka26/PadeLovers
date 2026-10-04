@@ -94,4 +94,22 @@ final class GameSetupTests: XCTestCase {
         XCTAssertEqual(model.courtCount, 1)
         XCTAssertTrue(model.canStart)
     }
+    @MainActor
+    func testBulkSelectionClampsCourtsAndDoesNotChangeRoster() throws {
+        let storage = try storage()
+        let model = GameSetupViewModel(storage: storage)
+        model.useRoster = true
+        let names = storage.loadMasterPlayers(groupID: model.groupID).map(\.name)
+        model.selectAllParticipants(true)
+        XCTAssertEqual(model.selectedCount, model.participants.count)
+        model.courtCount = 3
+        model.selectAllParticipants(false)
+        XCTAssertEqual(model.selectedCount, 0)
+        XCTAssertEqual(model.courtCount, 1)
+        XCTAssertFalse(model.canStart)
+        model.selectAllParticipants(true)
+        XCTAssertTrue(model.canStart)
+        XCTAssertEqual(storage.loadMasterPlayers(groupID: model.groupID).map(\.name), names)
+    }
+
 }
