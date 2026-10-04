@@ -718,6 +718,13 @@ extension CoreDataManager: CoreDataManagerable {
         return newGroup
     }
 
+    /// 初回に試合開始へ直接進んでも、設定画面と同じ初期名簿を利用できるようにする。
+    func loadOrCreateMasterPlayerGroups() -> [MasterPlayerGroup] {
+        let existing = loadMasterPlayerGroup()
+        guard existing.isEmpty else { return existing }
+        return ["グループA", "グループB", "グループC"].map { createMasterPlayerGroup(name: $0) }
+    }
+
     func loadMasterPlayerGroup() -> [MasterPlayerGroup] {
         let fetchRequest = createRequest(objectType: .masterPlayerGroup)
         let sortDescriptor = NSSortDescriptor(key: "modified", ascending: true)

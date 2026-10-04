@@ -59,19 +59,7 @@ extension CommonDataViewModel {
     func dataBind() {
         courtList.accept([court1Label, court2Label, court3Label])
 
-        // [改修]CoreDataからプレイヤー情報を取得
-        var groupList = coreDataManager.loadMasterPlayerGroup()
-
-        if groupList.isEmpty {
-            // 新規作成
-            var list = [MasterPlayerGroup]()
-            list.append(coreDataManager.createMasterPlayerGroup(name: "グループA"))
-            list.append(coreDataManager.createMasterPlayerGroup(name: "グループB"))
-            list.append(coreDataManager.createMasterPlayerGroup(name: "グループC"))
-            masterPlayerGroupList = list
-        } else {
-            masterPlayerGroupList = groupList
-        }
+        masterPlayerGroupList = coreDataManager.loadOrCreateMasterPlayerGroups()
 
         let courtNames = UserDefaultsUtil.shared.courtNames
         for (index, court) in courtNames.enumerated() {

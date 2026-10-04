@@ -21,7 +21,7 @@ final class StartGameTableViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        masterPlayerGroup = coreDataManager.loadMasterPlayerGroup()
+        masterPlayerGroup = coreDataManager.loadOrCreateMasterPlayerGroups()
         gameData = coreDataManager.loadAllPadelNew()
         self.tableView.tableFooterView = UIView()
     }

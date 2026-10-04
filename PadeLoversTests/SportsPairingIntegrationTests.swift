@@ -139,6 +139,13 @@ final class SportsPairingIntegrationTests: XCTestCase {
         }
         let storage = try open()
         opened.append(storage)
+        let initialGroups = storage.loadOrCreateMasterPlayerGroups()
+        XCTAssertEqual(initialGroups.count, 3)
+        initialGroups[0].name = "変更済みグループ"
+        initialGroups[0].save()
+        let reloadedGroups = storage.loadOrCreateMasterPlayerGroups()
+        XCTAssertEqual(Set(reloadedGroups.compactMap(\.id)), Set(initialGroups.compactMap(\.id)))
+        XCTAssertTrue(reloadedGroups.contains { $0.name == "変更済みグループ" })
         let id = storage.initPadel(players: [], courts: ["A", "B"])
         UserDefaultsUtil.shared.padelID = id
         let padel = try XCTUnwrap(storage.loadPadel(uuidString: id))
