@@ -10,10 +10,11 @@ import SwiftUI
 
 struct PadelDataView: View {
     @State private var isEdit = false
+    var onOpen: ((UUID) -> Void)?
 
     var body: some View {
         VStack {
-            PadelDataViewRepresentable(isEdit: $isEdit)
+            PadelDataViewRepresentable(isEdit: $isEdit, onOpen: onOpen)
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -33,15 +34,18 @@ struct PadelDataView: View {
 
 struct PadelDataViewRepresentable: UIViewControllerRepresentable {
     @Binding var isEdit: Bool
+    var onOpen: ((UUID) -> Void)?
 
     func makeUIViewController(context: Context) -> UIViewController {
         let storyboard = UIStoryboard(name: "PadelData", bundle: nil)
         let viewController = storyboard.instantiateViewController(identifier: "PadelData") as! PadelDataTableViewController
+        viewController.onOpen = onOpen
         return viewController
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
         guard let padelDataView = uiViewController as? PadelDataTableViewController else { return }
+        padelDataView.onOpen = onOpen
         padelDataView.tableView.isEditing = isEdit
     }
 }

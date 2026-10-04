@@ -59,7 +59,7 @@ struct HomeView: View {
                 case .gameStartMix(let groupID):
                     MixGameTabView(path: $path, viewModel: MixGameViewModel(groupID: groupID))
                 case .gameSetting: CommonDataView().navigationTitle("メンバー・コート")
-                case .gameRecord: PadelDataView().navigationTitle("記録")
+                case .gameRecord: PadelDataView(onOpen: openSavedSession).navigationTitle("記録")
                 case .randomNumber: RandomNumberTableView().navigationTitle("乱数表")
                 case .uses: HowToUseView().navigationTitle("使い方")
                 case .mainSetting: MainSettingView().navigationTitle("設定")
@@ -124,7 +124,7 @@ struct HomeView: View {
                     .buttonStyle(.borderedProminent)
             }
         } else {
-            PadelDataView()
+            PadelDataView(onOpen: openSavedSession)
         }
     }
 
@@ -149,6 +149,10 @@ struct HomeView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private func openSavedSession(_ id: UUID) {
+        path.append(.gameStartDefault(padelID: id, showGames: true))
     }
 
     private func reloadSessions() {

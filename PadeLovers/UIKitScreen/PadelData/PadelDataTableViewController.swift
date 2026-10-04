@@ -13,11 +13,18 @@ import RxCocoa
 final class PadelDataTableViewController: BaseTableViewController {
     private let coreDataManager = CoreDataManager.shared
     private var padelData: [Padel] = []
+    var onOpen: ((UUID) -> Void)?
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // タブを再表示したときも、新しい試合と削除済みの試合を反映する。
+        padelData = coreDataManager.loadAllPadelNew()
+        tableView.reloadData()
+    }
     
     override func bind() {
         rxViewDidLoad.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
-            self.padelData.append(contentsOf: self.coreDataManager.loadAllPadelOld())
             self.navigationController?.navigationBar.isHidden = false
             self.navigationController?.navigationBar.tintColor = .darkGray
             self.navigationItem.leftBarButtonItem = self.createBarButtonItem(image: UIImage.named("chevron.backward.circle"), select: #selector(self.back))
@@ -69,6 +76,8 @@ final class PadelDataTableViewController: BaseTableViewController {
         let dateString = dateFormatter.string(from: date)
         firstLabel.text = dateString
         secondLabel.text = "試合数\(padelData[indexPath.row].gameCounts)"
+        cell.accessoryType = .disclosureIndicator
+        cell.accessibilityHint = "保存した試合を開きます"
         return cell
     }
     
@@ -79,6 +88,9 @@ final class PadelDataTableViewController: BaseTableViewController {
     }
     
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard !tableView.isEditing, let id = padelData[indexPath.row].padelID else { return }
+        onOpen?(id)
     }
     override func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle {
         if tableView.isEditing {
