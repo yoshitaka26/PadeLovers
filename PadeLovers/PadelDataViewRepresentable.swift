@@ -13,17 +13,14 @@ struct PadelDataView: View {
     var onOpen: ((UUID) -> Void)?
 
     var body: some View {
-        VStack {
-            PadelDataViewRepresentable(isEdit: $isEdit, onOpen: onOpen)
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(action: {
-                    isEdit.toggle()
-                }, label: {
-                    Text(isEdit ? "完了" : "編集")
-                })
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                Button(isEdit ? "完了" : "編集") { isEdit.toggle() }
+                    .frame(minWidth: 44, minHeight: 44)
             }
+            .padding(.horizontal)
+            PadelDataViewRepresentable(isEdit: $isEdit, onOpen: onOpen)
         }
     }
 }

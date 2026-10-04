@@ -30,6 +30,7 @@ final class PadelDataTableViewController: BaseTableViewController {
             self.navigationItem.leftBarButtonItem = self.createBarButtonItem(image: UIImage.named("chevron.backward.circle"), select: #selector(self.back))
             self.navigationItem.rightBarButtonItem = self.editButtonItem
             self.tableView.tableFooterView = UIView()
+            self.tableView.allowsSelection = true
         }).disposed(by: disposeBag)
     }
 
