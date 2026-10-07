@@ -2,6 +2,7 @@ import XCTest
 import CoreData
 import UIKit
 import PDFKit
+import FirebaseCore
 @testable import PadeLovers
 
 final class GameSetupTests: XCTestCase {
@@ -847,4 +848,157 @@ final class GameSetupTests: XCTestCase {
         XCTAssertEqual([games[0].driveA, games[0].backA, games[0].driveB, games[0].backB], before)
     }
 
+}
+
+
+extension GameSetupTests {
+    @MainActor
+    func testCourtSwitchPreservesOngoingMatchesAndLastCourt() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let setup = GameSetupViewModel(storage: storage)
+        setup.playerCount = 8
+        setup.courtCount = 2
+        let id = try XCTUnwrap(setup.startNormalSession()).uuidString
+        let games = storage.loadOnGames(uuidString: id)
+        let ids = Set(games.map(\.objectID))
+        let settings = GameViewSettingViewModel(padelId: id, groupID: nil, coreDataManager: storage)
+        settings.viewWillAppear.accept(())
+        defer { settings.viewWillDisappear.accept(()) }
+        settings.handleCourtSwitchChanged(courtId: 0, isOn: false)
+        XCTAssertEqual(Set(storage.loadOnGames(uuidString: id).map(\.objectID)), ids)
+        XCTAssertEqual(storage.loadCourtsIsOn(uuidString: id).count, 2)
+        let organizer = GameOrganizeManager(coreDataManager: storage)
+        organizer.gameEnd(courtID: 0)
+        settings.handleCourtSwitchChanged(courtId: 0, isOn: false)
+        XCTAssertEqual(storage.loadCourtsIsOn(uuidString: id).map(\.courtID), [1])
+        settings.handleCourtSwitchChanged(courtId: 1, isOn: false)
+        XCTAssertEqual(storage.loadOnGames(uuidString: id).count, 1)
+        XCTAssertEqual(storage.loadCourtsIsOn(uuidString: id).map(\.courtID), [1])
+        organizer.gameEnd(courtID: 1)
+        XCTAssertFalse(storage.updateCourtIsOn(uuidString: id, courtID: 1, isOn: false))
+        XCTAssertEqual(storage.loadGamesForResult(uuidString: id).count, 2)
+        XCTAssertTrue(storage.updateCourtIsOn(uuidString: id, courtID: 0, isOn: true))
+        XCTAssertTrue(storage.updateCourtIsOn(uuidString: id, courtID: 1, isOn: false))
+    }
+
+    @MainActor
+    func testOutcomeEditorDoesNotRestoreSupersededDetailedScores() throws {
+        let previous = UserDefaultsUtil.shared.padelID
+        defer { UserDefaultsUtil.shared.padelID = previous }
+        let storage = try storage()
+        let suite = "score-audit.\(UUID().uuidString)"
+        storage.resultDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { storage.resultDefaults.removePersistentDomain(forName: suite) }
+        let id = try XCTUnwrap(GameSetupViewModel(storage: storage).startNormalSession()).uuidString
+        let game = try XCTUnwrap(storage.loadOnGames(uuidString: id).first)
+        GameOrganizeManager(coreDataManager: storage).gameEnd(courtID: Int(try XCTUnwrap(game.court).courtID))
+        XCTAssertTrue(storage.saveResult(game: game, sets: [[6, 4], [6, 2]], playTime: "20"))
+        XCTAssertTrue(storage.saveQuickResult(game: game, result: QuickMatchResult(kind: .outcome, a: 0, b: 1, playTime: "20")))
+        let editor = ScoreEntryViewController(game: game, justFinished: false, storage: storage)
+        editor.loadViewIfNeeded()
+        func descendants<T: UIView>(_ view: UIView, type: T.Type) -> [T] {
+            (view as? T).map { [$0] } ?? view.subviews.flatMap { descendants($0, type: type) }
+        }
+        let modeCell = editor.tableView(editor.tableView, cellForRowAt: IndexPath(row: 1, section: 0))
+        let mode = try XCTUnwrap(descendants(modeCell, type: UISegmentedControl.self).first)
+        mode.selectedSegmentIndex = 1
+        mode.sendActions(for: .valueChanged)
+        XCTAssertEqual(editor.numberOfSections(in: editor.tableView), 3)
+        for team in 0...1 {
+            let cell = editor.tableView(editor.tableView, cellForRowAt: IndexPath(row: team, section: 1))
+            XCTAssertEqual(try XCTUnwrap(descendants(cell, type: UITextField.self).first).text, "0")
+        }
+        XCTAssertEqual(MatchResultSummary.outcome(game, storage: storage), -1)
+        XCTAssertEqual(MatchResultSummary.sets(game.score), [[6, 4], [6, 2]])
+        mode.selectedSegmentIndex = 0
+        mode.sendActions(for: .valueChanged)
+        _ = editor.perform(NSSelectorFromString("save"))
+        XCTAssertEqual(MatchResultSummary.outcome(game, storage: storage), -1)
+    }
+
+    @MainActor
+    func testNumberedTableRestoresExactOrderAndProgressWithoutGeneration() throws {
+        let suite = "table-audit.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let storage = NumberedTableStorage(defaults: defaults)
+        let matches = try XCTUnwrap(RandomNumberTableManager.shared.generateTable(playerNumber: 5))
+        XCTAssertTrue(storage.save(playerCount: 5, matches: matches, currentIndex: 3))
+        let model = RandomNumberTableViewModel(storage: storage, generator: { _ in
+            XCTFail("復元時に生成しない")
+            return nil
+        })
+        XCTAssertEqual(model.playerNumber.value, 5)
+        XCTAssertEqual(model.onMatchNumber.value, 3)
+        model.move(to: 7)
+        let reopened = RandomNumberTableViewModel(storage: NumberedTableStorage(defaults: try XCTUnwrap(UserDefaults(suiteName: suite))))
+        XCTAssertEqual(reopened.onMatchNumber.value, 7)
+        func cards(_ matches: [Match]) -> [[Int]] {
+            matches.map { [$0.pair1.player1, $0.pair1.player2, $0.pair2.player1, $0.pair2.player2] }
+        }
+        XCTAssertEqual(cards(reopened.numberTables.value), cards(matches))
+        XCTAssertFalse(storage.save(playerCount: 5, matches: matches, currentIndex: matches.count))
+        XCTAssertEqual(storage.load()?.currentIndex, 7)
+        defaults.set(Data("invalid".utf8), forKey: "numberedTable.progress.v1")
+        XCTAssertNil(storage.load())
+        let corruptCards = Array(repeating: [1, 2, 3, 4], count: 3)
+        let invalid: [String: Any] = ["version": 1, "playerCount": 4, "cards": corruptCards, "currentIndex": 0]
+        defaults.set(try JSONSerialization.data(withJSONObject: invalid), forKey: "numberedTable.progress.v1")
+        XCTAssertNil(storage.load())
+    }
+
+    @MainActor
+    func testNumberedTableFailedRegenerationKeepsSavedProgress() throws {
+        let suite = "table-failure.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let storage = NumberedTableStorage(defaults: defaults)
+        let matches = try XCTUnwrap(RandomNumberTableManager.shared.generateTable(playerNumber: 4))
+        XCTAssertTrue(storage.save(playerCount: 4, matches: matches, currentIndex: 2))
+        let model = RandomNumberTableViewModel(storage: storage, generator: { _ in nil })
+        let finished = expectation(description: "生成失敗の通知")
+        let subscription = model.reloadView.subscribe(onNext: { finished.fulfill() })
+        defer { subscription.dispose() }
+        model.generate(playerCount: 16)
+        wait(for: [finished], timeout: 5)
+        XCTAssertFalse(model.isGenerating.value)
+        XCTAssertEqual(model.playerNumber.value, 4)
+        XCTAssertEqual(model.onMatchNumber.value, 2)
+        XCTAssertEqual(storage.load()?.currentIndex, 2)
+        XCTAssertEqual(storage.load()?.matches.count, 3)
+    }
+}
+
+
+extension GameSetupTests {
+    @MainActor
+    func testFirebaseInitializationMatchesBuildConfiguration() {
+        #if DEBUG
+        XCTAssertNil(FirebaseApp.app())
+        #else
+        XCTAssertNotNil(FirebaseApp.app())
+        XCTAssertEqual(FirebaseApp.app()?.options.bundleID, "com.yoshitaka.PadeLovers")
+        #endif
+    }
+
+    @MainActor
+    func testNumberedTableSuccessfulRegenerationReplacesSavedTable() throws {
+        let suite = "table-success.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let storage = NumberedTableStorage(defaults: defaults)
+        XCTAssertTrue(storage.save(playerCount: 5, matches: try XCTUnwrap(RandomNumberTableManager.shared.generateTable(playerNumber: 5)), currentIndex: 7))
+        let model = RandomNumberTableViewModel(storage: storage)
+        let finished = expectation(description: "新しい表を保存")
+        let subscription = model.reloadView.subscribe(onNext: { finished.fulfill() })
+        defer { subscription.dispose() }
+        model.generate(playerCount: 4)
+        wait(for: [finished], timeout: 5)
+        let reopened = RandomNumberTableViewModel(storage: storage)
+        XCTAssertEqual(reopened.playerNumber.value, 4)
+        XCTAssertEqual(reopened.numberTables.value.count, 3)
+        XCTAssertEqual(reopened.onMatchNumber.value, 0)
+    }
 }

@@ -18,9 +18,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             NSAttributedString.Key.foregroundColor: UIColor.label
         ]
 
-        #if RELEASE
+        #if !DEBUG
         FirebaseApp.configure()
-        Analytics.setAnalyticsCollectionEnabled(true)
+        // 自動テストの操作を本番の利用実績へ混ぜない。
+        Analytics.setAnalyticsCollectionEnabled(NSClassFromString("XCTestCase") == nil)
         #endif
 
         // UserDefaultsセットアップ

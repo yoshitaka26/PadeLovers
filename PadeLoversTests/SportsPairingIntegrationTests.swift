@@ -53,7 +53,9 @@ final class SportsPairingIntegrationTests: XCTestCase {
 
     func testNumberedTableIncludesAllCardsThroughSixteenPlayers() throws {
         for count in Array(4...9) + [12, 16] {
+            let started = Date()
             let table = try XCTUnwrap(RandomNumberTableManager.shared.generateTable(playerNumber: count))
+            print("NumberedTable generation: \(count) players, \(Date().timeIntervalSince(started)) seconds")
             let expected = count * (count - 1) * (count - 2) * (count - 3) / 8
             XCTAssertEqual(table.count, expected)
             var keys = Set<String>()
@@ -68,6 +70,22 @@ final class SportsPairingIntegrationTests: XCTestCase {
             }
             XCTAssertEqual(keys.count, expected)
             XCTAssertEqual(Set(appearances.values).count, 1)
+            if count == 16 {
+                let suite = "table-performance.\(UUID().uuidString)"
+                let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+                defer { defaults.removePersistentDomain(forName: suite) }
+                let storage = NumberedTableStorage(defaults: defaults)
+                let saveStart = Date()
+                XCTAssertTrue(storage.save(playerCount: count, matches: table, currentIndex: table.count - 1))
+                print("NumberedTable save: \(Date().timeIntervalSince(saveStart)) seconds")
+                let loadStart = Date()
+                let restored = try XCTUnwrap(storage.load())
+                print("NumberedTable restore: \(Date().timeIntervalSince(loadStart)) seconds")
+                XCTAssertEqual(restored.matches.count, table.count)
+                XCTAssertEqual(restored.currentIndex, table.count - 1)
+                XCTAssertEqual(restored.matches.map { [$0.pair1.player1, $0.pair1.player2, $0.pair2.player1, $0.pair2.player2] },
+                               table.map { [$0.pair1.player1, $0.pair1.player2, $0.pair2.player1, $0.pair2.player2] })
+            }
         }
     }
 
@@ -77,10 +95,14 @@ final class SportsPairingIntegrationTests: XCTestCase {
     }
 
     @MainActor
-    func testNumberedTableNavigationBounds() {
-        let model = RandomNumberTableViewModel()
+    func testNumberedTableNavigationBounds() throws {
+        let suite = "table-navigation.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = RandomNumberTableViewModel(storage: NumberedTableStorage(defaults: defaults))
         model.move(to: 1)
         XCTAssertEqual(model.onMatchNumber.value, 0)
+        model.playerNumber.accept(4)
         model.numberTables.accept(RandomNumberTableManager.shared.generateTable(playerNumber: 4)!)
         model.move(to: 2)
         XCTAssertEqual(model.onMatchNumber.value, 2)

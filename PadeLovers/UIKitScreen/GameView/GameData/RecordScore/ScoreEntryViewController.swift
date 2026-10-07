@@ -24,7 +24,7 @@ final class ScoreEntryViewController: UITableViewController {
         // 既存の3列はそのまま保持し、末尾の未使用セットだけを表示から省く。
         if let quick, quick.kind == .games {
             drafts = [[String(quick.a), String(quick.b)]]
-        } else if let score = game.score, !recorded.isEmpty {
+        } else if quick == nil, let score = game.score, !recorded.isEmpty {
             var values = [[score.score1A, score.score1B], [score.score2A, score.score2B], [score.score3A, score.score3B]]
             while values.count > 1 && values.last == [0, 0] { values.removeLast() }
             drafts = values.map { $0.map(String.init) }

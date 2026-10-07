@@ -149,12 +149,15 @@ extension GameViewSettingViewModel {
     }
 
     func handleCourtSwitchChanged(courtId: Int16, isOn: Bool) {
-        _ = coreDataManager.updateCourtIsOn(uuidString: padelID, courtID: Int(courtId), isOn: isOn)
-        if coreDataManager.loadCourtsIsOn(uuidString: padelID).isEmpty {
-            guard let firstCourtId = courtList.value.first?.courtID else { return }
-            _ = coreDataManager.updateCourtIsOn(uuidString: padelID, courtID: Int(firstCourtId), isOn: true)
-        }
+        let changed = coreDataManager.updateCourtIsOn(uuidString: padelID, courtID: Int(courtId), isOn: isOn)
+        // 拒否時にも実際の保存状態を表示し、スイッチの見た目と一致させる。
         courtList.accept(coreDataManager.loadCourts(uuidString: padelID))
+        if !changed {
+            let message = coreDataManager.loadCourtsIsOn(uuidString: padelID).count <= 1
+                ? "使用するコートを1面以上残してください。コート設定は変更していません。"
+                : "進行中の試合があるコートはオフにできません。「試合組合せ」で試合を終了するか、取り消してから変更してください。"
+            presentScreenSubject.accept(.errorAlert(message: message))
+        }
     }
 
     func handlePlayerSwitchChanged(playerId: Int16, isPlaying: Bool) {

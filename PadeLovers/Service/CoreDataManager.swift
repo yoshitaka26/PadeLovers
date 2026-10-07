@@ -504,10 +504,12 @@ extension CoreDataManager: CoreDataManagerable {
         do {
             let courts = try managerObjectContext.fetch(fetchRequest) as! [Court]
             guard let court = courts.first else { return false }
-            court.isOn = isOn
-            if !isOn, let game = court.onGame {
-                deleteGame(uuidString: uuidString, gameID: game.gameID)
+            // 利用設定の変更で試合を削除しない。最後の1面も変更前に保護する。
+            if !isOn {
+                guard court.onGame == nil,
+                      loadCourtsIsOn(uuidString: uuidString).contains(where: { $0 != court }) else { return false }
             }
+            court.isOn = isOn
             saveContext()
             return true
         } catch {

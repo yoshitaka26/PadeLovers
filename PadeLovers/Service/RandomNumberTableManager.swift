@@ -52,3 +52,53 @@ final class RandomNumberTableManager {
         }
     }
 }
+
+/// 番号だけでは同じ試合を復元できないため、生成した対戦順も一緒に保存する。
+final class NumberedTableStorage {
+    private let defaults: UserDefaults
+    private let key = "numberedTable.progress.v1"
+
+    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+
+    private struct Snapshot: Codable {
+        let version: Int
+        let playerCount: Int
+        let cards: [[Int]]
+        let currentIndex: Int
+
+        var isValid: Bool {
+            guard version == 1, (4...16).contains(playerCount), cards.indices.contains(currentIndex),
+                  cards.count == playerCount * (playerCount - 1) * (playerCount - 2) * (playerCount - 3) / 8 else { return false }
+            var seen = Set<String>()
+            for card in cards {
+                guard card.count == 4, Set(card).count == 4,
+                      card.allSatisfy({ (1...playerCount).contains($0) }) else { return false }
+                let teams = [Array(card.prefix(2)).sorted(), Array(card.suffix(2)).sorted()]
+                    .map { $0.map(String.init).joined(separator: ",") }.sorted()
+                guard seen.insert(teams.joined(separator: ":")).inserted else { return false }
+            }
+            return true
+        }
+    }
+
+    func load() -> (playerCount: Int, matches: [Match], currentIndex: Int)? {
+        guard let data = defaults.data(forKey: key),
+              let saved = try? JSONDecoder().decode(Snapshot.self, from: data), saved.isValid else { return nil }
+        let matches = saved.cards.enumerated().map { index, card in
+            Match(number: index,
+                  pair1: Pair(number: index * 2, player1: card[0], player2: card[1]),
+                  pair2: Pair(number: index * 2 + 1, player1: card[2], player2: card[3]))
+        }
+        return (saved.playerCount, matches, saved.currentIndex)
+    }
+
+    @discardableResult
+    func save(playerCount: Int, matches: [Match], currentIndex: Int) -> Bool {
+        let saved = Snapshot(version: 1, playerCount: playerCount, cards: matches.map {
+            [$0.pair1.player1, $0.pair1.player2, $0.pair2.player1, $0.pair2.player2]
+        }, currentIndex: currentIndex)
+        guard saved.isValid, let data = try? JSONEncoder().encode(saved) else { return false }
+        defaults.set(data, forKey: key)
+        return true
+    }
+}

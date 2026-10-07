@@ -22,6 +22,7 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         tableView.dataSource = self
         tableView.delegate = self
         tableView.estimatedRowHeight = 150
+        selectedCount = viewModel.playerNumber.value
         countButton.showsMenuAsPrimaryAction = true
         countButton.configuration = .tinted()
         updateCountMenu()
@@ -107,7 +108,17 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
             alert.addAction(UIAlertAction(title: "閉じる", style: .cancel))
             self?.present(alert, animated: true)
         }).disposed(by: disposeBag)
-        viewModel.generate(playerCount: selectedCount)
+        if viewModel.numberTables.value.isEmpty {
+            viewModel.generate(playerCount: selectedCount)
+        } else {
+            updateControls()
+            tableView.reloadData()
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        scrollToCurrent()
     }
 
     override func viewWillAppear(_ animated: Bool) {
