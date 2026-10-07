@@ -154,8 +154,8 @@ extension GameViewSettingViewModel {
         courtList.accept(coreDataManager.loadCourts(uuidString: padelID))
         if !changed {
             let message = coreDataManager.loadCourtsIsOn(uuidString: padelID).count <= 1
-                ? "使用するコートを1面以上残してください。コート設定は変更していません。"
-                : "進行中の試合があるコートはオフにできません。「試合組合せ」で試合を終了するか、取り消してから変更してください。"
+                ? String(localized: "使用するコートを1面以上残してください。コート設定は変更していません。")
+                : String(localized: "進行中の試合があるコートはオフにできません。「試合組合せ」で試合を終了するか、取り消してから変更してください。")
             presentScreenSubject.accept(.errorAlert(message: message))
         }
     }
@@ -170,7 +170,7 @@ extension GameViewSettingViewModel {
         case -2:
             presentScreenSubject.accept(.infoAlert(message: String(localized: "Get out of the match")))
         default:
-            let message = String(localized: "Match count") + "\(result)" + "\n" + String(localized: "Participate in the match")
+            let message = String(localized: "試合数\(result)\n試合に参加しました")
             presentScreenSubject.accept(.infoAlert(message: message))
         }
         playerList.accept(coreDataManager.loadAllPlayers(uuidString: padelID))

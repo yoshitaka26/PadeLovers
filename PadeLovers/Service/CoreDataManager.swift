@@ -24,8 +24,8 @@ enum CoreDataObjectType: String {
 final class CoreDataManager {
     // swiftlint:disable force_unwrapping
     static let shared = CoreDataManager()
-    var fixedPairDefaults: UserDefaults = .standard
-    var resultDefaults: UserDefaults = .standard
+    var fixedPairDefaults: UserDefaults = ScreenshotConfiguration.userDefaults
+    var resultDefaults: UserDefaults = ScreenshotConfiguration.userDefaults
     
     lazy var managerObjectModel = { () -> NSManagedObjectModel in
         let modelURL = Bundle.main.url(forResource: "PadeLovers", withExtension: "momd")
@@ -43,7 +43,8 @@ final class CoreDataManager {
         return container
     }()
     lazy var persistentStoreCoordinator = { () -> NSPersistentStoreCoordinator in
-        let storeURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).last?.appendingPathComponent("PadeLovers")
+        // 撮影モードでは専用ストアを使い、実際の試合データに触れない
+        let storeURL = ScreenshotConfiguration.storeURL ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).last?.appendingPathComponent("PadeLovers")
         let options = [NSInferMappingModelAutomaticallyOption: true, NSMigratePersistentStoresAutomaticallyOption: true]
         let persistentStoreCoordinator = NSPersistentStoreCoordinator(managedObjectModel: managerObjectModel)
         do {
@@ -80,11 +81,11 @@ extension CoreDataManager: CoreDataManagerable {
                     court.name = courts[index]
                     court.isOn = index < 2 ? true : false
                 } else {
-                    court.name = "コート\(index + 1)"
+                    court.name = String(localized: "コート\(index + 1)")
                     court.isOn = false
                 }
             } else {
-                court.name = "コート\(index + 1)"
+                court.name = String(localized: "コート\(index + 1)")
                 court.isOn = false
             }
             court.padelID = ID
@@ -99,7 +100,7 @@ extension CoreDataManager: CoreDataManagerable {
                 player.name = players[index].name
                 player.isPlaying = index < 12 ? true : false
             } else {
-                player.name = "ゲスト\(index - players.count + 1)"
+                player.name = String(localized: "ゲスト\(index - players.count + 1)")
                 player.gender = true
                 player.isPlaying = false
             }
@@ -760,7 +761,7 @@ extension CoreDataManager: CoreDataManagerable {
         for i in 0..<21 {
             let masterPlayer = createNewObject(objectType: .masterPlayer) as! MasterPlayer
             masterPlayer.groupID = newGroup.id
-            masterPlayer.name = "プレイヤー\(i + 1)"
+            masterPlayer.name = String(localized: "プレイヤー\(i + 1)")
             masterPlayer.order = Int16(i)
             masterPlayer.gender = true
             newGroup.addToPlayer(masterPlayer)
@@ -774,7 +775,7 @@ extension CoreDataManager: CoreDataManagerable {
     func loadOrCreateMasterPlayerGroups() -> [MasterPlayerGroup] {
         let existing = loadMasterPlayerGroup()
         guard existing.isEmpty else { return existing }
-        return ["グループA", "グループB", "グループC"].map { createMasterPlayerGroup(name: $0) }
+        return [String(localized: "グループA"), String(localized: "グループB"), String(localized: "グループC")].map { createMasterPlayerGroup(name: $0) }
     }
 
     func loadMasterPlayerGroup() -> [MasterPlayerGroup] {

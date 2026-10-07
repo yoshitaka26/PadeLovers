@@ -14,6 +14,8 @@ import FirebaseAnalytics
 class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        // 撮影モードのときだけ、画面を作る前に固定データへ差し替える
+        ScreenshotConfiguration.prepareDeterministicState()
         UINavigationBar.appearance().titleTextAttributes = [
             NSAttributedString.Key.foregroundColor: UIColor.label
         ]

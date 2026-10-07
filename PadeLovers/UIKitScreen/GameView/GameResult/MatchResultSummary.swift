@@ -7,13 +7,13 @@ struct MatchResultSummary {
                   let value = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)), value >= 0 else { return nil }
             return value
         }
-        guard !games.isEmpty else { return "合計プレイ時間：—" }
-        guard !minutes.isEmpty else { return "合計プレイ時間：未記録（\(games.count)試合）" }
+        guard !games.isEmpty else { return String(localized: "合計プレイ時間：—") }
+        guard !minutes.isEmpty else { return String(localized: "合計プレイ時間：未記録（\(games.count)試合）") }
         let total = minutes.reduce(0, +)
-        let duration = total >= 60 ? "\(total / 60)時間\(total % 60)分" : "\(total)分"
+        let duration = total >= 60 ? String(localized: "\(total / 60)時間\(total % 60)分") : String(localized: "\(total)分")
         let missing = games.count - minutes.count
         // 未記録を0分と見なさず、集計できた範囲を明示する。
-        return "合計プレイ時間：\(duration)" + (missing > 0 ? "（記録分）\n時間未記録：\(missing)試合" : "")
+        return String(localized: "合計プレイ時間：\(duration)") + (missing > 0 ? String(localized: "（記録分）\n時間未記録：\(missing)試合") : "")
     }
 
     static func sets(_ score: Score?) -> [[Int]] {
@@ -28,7 +28,7 @@ struct MatchResultSummary {
 
     static func teamNames(game: Game, players: [Player], teamA: Bool) -> String {
         let ids = teamA ? [game.driveA, game.backA] : [game.driveB, game.backB]
-        return ids.map { id in players.first { $0.playerID == id }?.name ?? "選手\(id + 1)" }.joined(separator: " ＋ ")
+        return ids.map { id in players.first { $0.playerID == id }?.name ?? String(localized: "選手\(id + 1)") }.joined(separator: String(localized: " ＋ "))
     }
 }
 
@@ -47,8 +47,8 @@ struct QuickMatchResult: Codable, Equatable {
     }
     var outcome: Int { a == b ? 0 : (a > b ? 1 : -1) }
     var displayText: String {
-        let result = outcome == 0 ? "引き分け" : (outcome > 0 ? "チームAの勝ち" : "チームBの勝ち")
-        return kind == .outcome ? result : "ゲーム数 \(a) − \(b)・\(result)"
+        let result = outcome == 0 ? String(localized: "引き分け") : (outcome > 0 ? String(localized: "チームAの勝ち") : String(localized: "チームBの勝ち"))
+        return kind == .outcome ? result : String(localized: "ゲーム数 \(a) − \(b)・\(result)")
     }
 }
 
@@ -103,10 +103,10 @@ extension MatchResultSummary {
         let ended = games.filter(\.isEnd)
         let missing = unrecordedGames(ended, storage: storage).count
         let rows = standings(players: players, games: ended, storage: storage)
-        var lines = ["PadeLovers 試合結果", "終了 \(ended.count)試合・結果未入力 \(missing)試合", "順位は勝利数順・同数は同順位", ""]
+        var lines = [String(localized: "PadeLovers 試合結果"), String(localized: "終了 \(ended.count)試合・結果未入力 \(missing)試合"), String(localized: "順位は勝利数順・同数は同順位"), ""]
         lines += rows.map { row in
             let count = ended.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(row.player.playerID) }.count
-            return "\(row.rank.map { "\($0)位" } ?? "順位なし") \(row.player.name ?? "選手")：\(row.wins)勝 \(row.losses)敗 \(row.draws)分・\(count)試合"
+            return String(localized: "\(row.rank.map { String(localized: "\($0)位") } ?? String(localized: "順位なし")) \(row.player.name ?? String(localized: "選手"))：\(row.wins)勝 \(row.losses)敗 \(row.draws)分・\(count)試合")
         }
         return lines.joined(separator: "\n")
     }

@@ -28,8 +28,14 @@ struct FixedPairSelectionView: View {
     var body: some View {
         Form {
             Section {
-                Text(selected.isEmpty ? "まだ選ばれていません" : selected.map { name($0) }.joined(separator: " ＋ "))
-                    .font(.headline)
+                Group {
+                    if selected.isEmpty {
+                        Text("まだ選ばれていません")
+                    } else {
+                        Text(selected.map { name($0) }.joined(separator: " ＋ "))
+                    }
+                }
+                .font(.headline)
                 Text("選択済みの人をタップすると選び直せます。")
                     .font(.subheadline).foregroundStyle(.secondary)
             } header: { Text("選択したメンバー・\(selected.count)/2人") }
@@ -62,7 +68,8 @@ struct FixedPairSelectionView: View {
                         .frame(minHeight: 44)
                     }
                     .disabled(unavailable || (!checked && selected.count == 2))
-                    .accessibilityLabel("\(player.name)\(checked ? "、選択済み" : "")\(unavailable ? "、別のペアに登録済み" : "")")
+                    .accessibilityLabel(player.name)
+                    .accessibilityValue(checked ? "選択済み" : (unavailable ? "別のペアに登録済み" : ""))
                 }
             }
 
@@ -92,5 +99,5 @@ struct FixedPairSelectionView: View {
         }
     }
 
-    private func name(_ id: Int) -> String { players.first { $0.id == id }?.name ?? "選手" }
+    private func name(_ id: Int) -> String { players.first { $0.id == id }?.name ?? String(localized: "選手") }
 }

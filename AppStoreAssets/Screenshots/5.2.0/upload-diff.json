@@ -1,0 +1,1320 @@
+{
+  "schemaVersion": 1,
+  "mode": "upload",
+  "generatedAt": "2026-10-07T22:49:28Z",
+  "baseline": {
+    "path": "AppStoreAssets/Screenshots/remote/versions/5.2.0/current.json",
+    "versionId": "5fb12dfe-740d-43ad-8de0-13f5436b188a",
+    "versionString": "5.2.0",
+    "appStoreState": "PREPARE_FOR_SUBMISSION",
+    "checkedAt": "2026-10-07T22:49:28Z",
+    "remoteContentHash": "a03946684f8e90a4e0b48d1d7f35bbb4d6f453abb4193ee83a89fa0dd57c575b"
+  },
+  "target": {
+    "versionString": "5.2.0",
+    "bundleId": "com.yoshitaka.PadeLovers"
+  },
+  "sets": [
+    {
+      "locale": "ja",
+      "deviceId": "iphone-6.3",
+      "displayType": "APP_IPHONE_61",
+      "remoteSetId": "df7f97bf-fdbe-42d8-a099-22e7668460b7",
+      "setAction": "reuse",
+      "actions": [
+        {
+          "order": 1,
+          "action": "keep",
+          "local": {
+            "order": 1,
+            "shotId": "matches",
+            "fileName": "01-matches.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.3/final/01-matches.png",
+            "fileSize": 328353,
+            "md5": "e09b75464ac81fbf2836d3e20b2737fd",
+            "sha256": "fff6f59f3cebdf3893c994ad9ffbc9001fe3d7c10d59b2af5b69d01a9d4e2611",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 1,
+            "id": "ecc00005-bb95-8701-800d-653036f76ed3",
+            "fileName": "01-matches.png",
+            "fileSize": 328353,
+            "sourceFileChecksum": "e09b75464ac81fbf2836d3e20b2737fd",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/WNTi5Bpjh2eruksszNjTVw/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 2,
+          "action": "keep",
+          "local": {
+            "order": 2,
+            "shotId": "start",
+            "fileName": "02-start.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.3/final/02-start.png",
+            "fileSize": 387119,
+            "md5": "dbef85d72a89bbcbe7354c6e6ff28702",
+            "sha256": "cd244c1302e2c1564e87352e1742000b42d3a4769a92cde1310afd49ba5bf3ec",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 2,
+            "id": "5a800005-bb95-8701-8021-b9ee3c78adb8",
+            "fileName": "02-start.png",
+            "fileSize": 387119,
+            "sourceFileChecksum": "dbef85d72a89bbcbe7354c6e6ff28702",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/IzUGr2RttAmq_50wfm5KKA/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 3,
+          "action": "keep",
+          "local": {
+            "order": 3,
+            "shotId": "setup",
+            "fileName": "03-setup.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.3/final/03-setup.png",
+            "fileSize": 339839,
+            "md5": "b29cfb779494cd9b7cd5d3a87bcb5f7e",
+            "sha256": "f4b749a54923eb2e6eba4bfaaf39f70e6ffdb928e114be9355961ea05a45b565",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 3,
+            "id": "52c00005-bb95-8701-802a-385817840569",
+            "fileName": "03-setup.png",
+            "fileSize": 339839,
+            "sourceFileChecksum": "b29cfb779494cd9b7cd5d3a87bcb5f7e",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/kDk6DA1FER9LoP6SicwxFQ/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 4,
+          "action": "keep",
+          "local": {
+            "order": 4,
+            "shotId": "swap",
+            "fileName": "04-swap.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.3/final/04-swap.png",
+            "fileSize": 344833,
+            "md5": "e0b5339fbe1b9d6fb2384829930fd08f",
+            "sha256": "01dc6a77b9da80a9ec9f47ce8eef8748d66579e61d95fe8591b634f37f3d9bd9",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 4,
+            "id": "3d800005-bb95-8701-8028-e1c08f95160b",
+            "fileName": "04-swap.png",
+            "fileSize": 344833,
+            "sourceFileChecksum": "e0b5339fbe1b9d6fb2384829930fd08f",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/MpPUO01NiUyM6Uu-5zEFwQ/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 5,
+          "action": "keep",
+          "local": {
+            "order": 5,
+            "shotId": "standings",
+            "fileName": "05-standings.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.3/final/05-standings.png",
+            "fileSize": 345872,
+            "md5": "55fc068504daf086739e6c8cbe0b2462",
+            "sha256": "c54c4483cf0310fce7711f04f0cc0615dac3efe8eeb0d3bd91056e94bb1e1ddb",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 5,
+            "id": "9f000005-bb95-8701-801a-5d2b36b068f4",
+            "fileName": "05-standings.png",
+            "fileSize": 345872,
+            "sourceFileChecksum": "55fc068504daf086739e6c8cbe0b2462",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/zCBrzskrTRYbHDL8SLGhfg/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 6,
+          "action": "keep",
+          "local": {
+            "order": 6,
+            "shotId": "rotation",
+            "fileName": "06-rotation.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.3/final/06-rotation.png",
+            "fileSize": 274100,
+            "md5": "9ff32c0e6a8721b65542bd1f313238bc",
+            "sha256": "cffc75ebc1a1f39b3b536684069b45709006d386cd62a4e47fb846f52a6db18c",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 6,
+            "id": "62800005-bb95-8701-8028-703e509913a9",
+            "fileName": "06-rotation.png",
+            "fileSize": 274100,
+            "sourceFileChecksum": "9ff32c0e6a8721b65542bd1f313238bc",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/tNUeQNxzFjteGRjZxJgRTA/{w}x{h}bb.{f}"
+            }
+          }
+        }
+      ],
+      "deletions": [],
+      "counts": {
+        "keep": 6,
+        "reorder": 0,
+        "replace": 0,
+        "add": 0,
+        "delete": 0
+      }
+    },
+    {
+      "locale": "ja",
+      "deviceId": "iphone-6.9",
+      "displayType": "APP_IPHONE_67",
+      "remoteSetId": "672536bb-5ad6-4024-93ed-0cf987ec9399",
+      "setAction": "reuse",
+      "actions": [
+        {
+          "order": 1,
+          "action": "keep",
+          "local": {
+            "order": 1,
+            "shotId": "matches",
+            "fileName": "01-matches.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.9/final/01-matches.png",
+            "fileSize": 357219,
+            "md5": "ef29dbedd41d903be380ef5d8b6859ec",
+            "sha256": "2f6459054fb3b68732909d748f37cd33bb4fc4a6c59692308809d0d5a8fb6c4f",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 1,
+            "id": "4b800005-bb95-8701-801a-db76a03f8042",
+            "fileName": "01-matches.png",
+            "fileSize": 357219,
+            "sourceFileChecksum": "ef29dbedd41d903be380ef5d8b6859ec",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/yi-h2O97E8kSUnWkpidjTw/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 2,
+          "action": "keep",
+          "local": {
+            "order": 2,
+            "shotId": "start",
+            "fileName": "02-start.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.9/final/02-start.png",
+            "fileSize": 451081,
+            "md5": "60782c102c7fd13cfca4754e4ad897dc",
+            "sha256": "da0ed0d2744017b7db572a4910970beef0c42314f56b69e9c386b31de843ddf7",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 2,
+            "id": "3bc00005-bb95-8701-8008-c2fa3e49e1d4",
+            "fileName": "02-start.png",
+            "fileSize": 451081,
+            "sourceFileChecksum": "60782c102c7fd13cfca4754e4ad897dc",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/MCRrmrA93TzzpTnxBFjxBQ/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 3,
+          "action": "keep",
+          "local": {
+            "order": 3,
+            "shotId": "setup",
+            "fileName": "03-setup.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.9/final/03-setup.png",
+            "fileSize": 365942,
+            "md5": "b16b7600d1019bd1bb739945161b985f",
+            "sha256": "adbf0de4bbd33042fe22e7202ef43c5543a12e9ff6670853c87640dd73821169",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 3,
+            "id": "22c00005-bb95-8701-803e-0549a4f8a100",
+            "fileName": "03-setup.png",
+            "fileSize": 365942,
+            "sourceFileChecksum": "b16b7600d1019bd1bb739945161b985f",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/HH-HrPIf6Lzlt5-EktYfXA/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 4,
+          "action": "keep",
+          "local": {
+            "order": 4,
+            "shotId": "swap",
+            "fileName": "04-swap.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.9/final/04-swap.png",
+            "fileSize": 370831,
+            "md5": "445bc7e6dd83d67d043a0c8d48e77ba4",
+            "sha256": "d2117c39b14ec3ff7c3aa548643a2b36f26d4f8fe6a45091f3b36595d4a6e531",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 4,
+            "id": "60000005-bb95-8701-8038-fa6d347a4cdc",
+            "fileName": "04-swap.png",
+            "fileSize": 370831,
+            "sourceFileChecksum": "445bc7e6dd83d67d043a0c8d48e77ba4",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/gyFE9sBNayiH8x6QOgV2CQ/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 5,
+          "action": "keep",
+          "local": {
+            "order": 5,
+            "shotId": "standings",
+            "fileName": "05-standings.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.9/final/05-standings.png",
+            "fileSize": 372230,
+            "md5": "65fb7de92a0851242c55be789a767554",
+            "sha256": "2594be7ad4371563fd45d1d55bb9c938fcd3a13bc487f5e331ab2dca811fcc9d",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 5,
+            "id": "e6400005-bb95-8701-802d-12d34e43442b",
+            "fileName": "05-standings.png",
+            "fileSize": 372230,
+            "sourceFileChecksum": "65fb7de92a0851242c55be789a767554",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/YwnaG80_PmhL3zGZNmKygg/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 6,
+          "action": "keep",
+          "local": {
+            "order": 6,
+            "shotId": "rotation",
+            "fileName": "06-rotation.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/iphone-6.9/final/06-rotation.png",
+            "fileSize": 297210,
+            "md5": "249b2188146866ac6f40470bd6502ed7",
+            "sha256": "7bf058f7c2daec4575fc00eab89f5870e347e72ae5cd0f8ba356d41ab1714f87",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 6,
+            "id": "eac00005-bb95-8701-8015-82c17bb5b9ad",
+            "fileName": "06-rotation.png",
+            "fileSize": 297210,
+            "sourceFileChecksum": "249b2188146866ac6f40470bd6502ed7",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/LYWz6hpuYuZJdxgYA4qnLQ/{w}x{h}bb.{f}"
+            }
+          }
+        }
+      ],
+      "deletions": [],
+      "counts": {
+        "keep": 6,
+        "reorder": 0,
+        "replace": 0,
+        "add": 0,
+        "delete": 0
+      }
+    },
+    {
+      "locale": "ja",
+      "deviceId": "ipad-13",
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "remoteSetId": "4bba23b2-c4f9-487f-9039-9b3efe90025b",
+      "setAction": "reuse",
+      "actions": [
+        {
+          "order": 1,
+          "action": "keep",
+          "local": {
+            "order": 1,
+            "shotId": "matches",
+            "fileName": "01-matches.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/ipad-13/final/01-matches.png",
+            "fileSize": 319541,
+            "md5": "5bc96175465fa228df3bd736cd5e8bc1",
+            "sha256": "2fa348ddc3dacc86a97581fb6efee542c6cb7ef0171beb52fa13dfcba5345200",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 1,
+            "id": "93800005-bb95-8701-8031-25f5e788c605",
+            "fileName": "01-matches.png",
+            "fileSize": 319541,
+            "sourceFileChecksum": "5bc96175465fa228df3bd736cd5e8bc1",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/iqVRyehpxe0656hNH_sodA/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 2,
+          "action": "keep",
+          "local": {
+            "order": 2,
+            "shotId": "start",
+            "fileName": "02-start.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/ipad-13/final/02-start.png",
+            "fileSize": 345849,
+            "md5": "9a812cc1c6e0c47e7fb19c0915e791b4",
+            "sha256": "540f8a766be9bca38dbf3b11b851d65e28e348ba0110edd4d0286e5c866fd1f8",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 2,
+            "id": "58400005-bb95-8701-8033-e03a104ec097",
+            "fileName": "02-start.png",
+            "fileSize": 345849,
+            "sourceFileChecksum": "9a812cc1c6e0c47e7fb19c0915e791b4",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/naDStYtWvqZT3TwtJEt4ng/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 3,
+          "action": "keep",
+          "local": {
+            "order": 3,
+            "shotId": "setup",
+            "fileName": "03-setup.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/ipad-13/final/03-setup.png",
+            "fileSize": 314101,
+            "md5": "e82a8ac681e44e48fd4b3b7949b216d4",
+            "sha256": "4edf761d2244298d69e60793d4dcb62ccc8f6b2850c8cc13cd4fd6d754ed8b47",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 3,
+            "id": "d5c00005-bb95-8701-8021-b642fe6d03f8",
+            "fileName": "03-setup.png",
+            "fileSize": 314101,
+            "sourceFileChecksum": "e82a8ac681e44e48fd4b3b7949b216d4",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/-LEIAbLupAart7QVBPvvKw/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 4,
+          "action": "keep",
+          "local": {
+            "order": 4,
+            "shotId": "swap",
+            "fileName": "04-swap.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/ipad-13/final/04-swap.png",
+            "fileSize": 425488,
+            "md5": "3ba7629e602f99f00577aa2f1aa1f873",
+            "sha256": "f951dd180f9e81bcbdf224e45728756d8838f12c947703c095a55ced1338a148",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 4,
+            "id": "53400005-bb95-8701-8023-cabbd398bca1",
+            "fileName": "04-swap.png",
+            "fileSize": 425488,
+            "sourceFileChecksum": "3ba7629e602f99f00577aa2f1aa1f873",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/lNloBKUDki7VrBOQOu9dDg/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 5,
+          "action": "keep",
+          "local": {
+            "order": 5,
+            "shotId": "standings",
+            "fileName": "05-standings.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/ipad-13/final/05-standings.png",
+            "fileSize": 476114,
+            "md5": "1e3f40be693d74a194d3e0c7833823bf",
+            "sha256": "322746296831de5010f4a3e702df40f4777de4576825c5ebd909016e78d24541",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 5,
+            "id": "18000005-bb95-8701-803a-a62ed167c487",
+            "fileName": "05-standings.png",
+            "fileSize": 476114,
+            "sourceFileChecksum": "1e3f40be693d74a194d3e0c7833823bf",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/dcRBE92Pz9aK92Q7uwRhxw/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 6,
+          "action": "keep",
+          "local": {
+            "order": 6,
+            "shotId": "rotation",
+            "fileName": "06-rotation.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/ja/ipad-13/final/06-rotation.png",
+            "fileSize": 298866,
+            "md5": "a5da7d64079a7013f93cbd05b3ba6725",
+            "sha256": "83f8f9c1a879ba8b52bccd863fa6af928aea156e34adc4b2817b2bd8f8573cb7",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 6,
+            "id": "cd000005-bb95-8701-8032-64e4c365ac7d",
+            "fileName": "06-rotation.png",
+            "fileSize": 298866,
+            "sourceFileChecksum": "a5da7d64079a7013f93cbd05b3ba6725",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/T5aHzOlBHw5VmYrgjW8yCA/{w}x{h}bb.{f}"
+            }
+          }
+        }
+      ],
+      "deletions": [],
+      "counts": {
+        "keep": 6,
+        "reorder": 0,
+        "replace": 0,
+        "add": 0,
+        "delete": 0
+      }
+    },
+    {
+      "locale": "en-US",
+      "deviceId": "iphone-6.3",
+      "displayType": "APP_IPHONE_61",
+      "remoteSetId": "eed87e28-6329-47cc-9c7a-652dbfe3e18c",
+      "setAction": "reuse",
+      "actions": [
+        {
+          "order": 1,
+          "action": "keep",
+          "local": {
+            "order": 1,
+            "shotId": "matches",
+            "fileName": "01-matches.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.3/final/01-matches.png",
+            "fileSize": 295393,
+            "md5": "bfc192b888262955680f793381cb1d49",
+            "sha256": "fdfdfe7ae55fcee09f752bc31f35b0895f9e6af5256e7fd36d990a9661b3126c",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 1,
+            "id": "51400005-bb95-8701-801c-f7af04827cc6",
+            "fileName": "01-matches.png",
+            "fileSize": 295393,
+            "sourceFileChecksum": "bfc192b888262955680f793381cb1d49",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/eslgws5kjnvDQ9xGwLfXvA/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 2,
+          "action": "keep",
+          "local": {
+            "order": 2,
+            "shotId": "start",
+            "fileName": "02-start.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.3/final/02-start.png",
+            "fileSize": 312154,
+            "md5": "86eab91c0b626236cb999882c46fb6b9",
+            "sha256": "1dbbb372d8fc6ef5b8f2214151e28d2526a13e360216c208fabac5a7255e5cd9",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 2,
+            "id": "57000005-bb95-8701-8004-697e1dd8db60",
+            "fileName": "02-start.png",
+            "fileSize": 312154,
+            "sourceFileChecksum": "86eab91c0b626236cb999882c46fb6b9",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/Z2h7QVNv4ZnORwx8JubqZg/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 3,
+          "action": "keep",
+          "local": {
+            "order": 3,
+            "shotId": "setup",
+            "fileName": "03-setup.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.3/final/03-setup.png",
+            "fileSize": 319420,
+            "md5": "f011cb6ac52e584fb41e35ff4fba02e5",
+            "sha256": "2e3176f96b81f344a4a13c78bd841ecd3fa27fee51996c3be6cb0d9937c5310d",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 3,
+            "id": "d9800005-bb95-8701-8024-74e5bc8b32a6",
+            "fileName": "03-setup.png",
+            "fileSize": 319420,
+            "sourceFileChecksum": "f011cb6ac52e584fb41e35ff4fba02e5",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/PKwif3wwygJXF5MgRdJPxg/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 4,
+          "action": "keep",
+          "local": {
+            "order": 4,
+            "shotId": "swap",
+            "fileName": "04-swap.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.3/final/04-swap.png",
+            "fileSize": 318003,
+            "md5": "627884280d61021e3681b861d903366c",
+            "sha256": "5477735d7954eba9325901e19213d13d7d740d87a9f7055c434a34a00d0223c1",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 4,
+            "id": "c9000005-bb95-8701-8003-e4571bf9ed70",
+            "fileName": "04-swap.png",
+            "fileSize": 318003,
+            "sourceFileChecksum": "627884280d61021e3681b861d903366c",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/AjwWzBTiScOR3yH2Ailb5A/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 5,
+          "action": "keep",
+          "local": {
+            "order": 5,
+            "shotId": "standings",
+            "fileName": "05-standings.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.3/final/05-standings.png",
+            "fileSize": 312151,
+            "md5": "b2ea5932e6f8f21cf18889d48c7f49be",
+            "sha256": "19d4451eff31c5e5df98060fc22341adc6568b0accfa7d472821a5f82b978ad9",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 5,
+            "id": "ec800005-bb95-8701-8011-0aa0b995eb87",
+            "fileName": "05-standings.png",
+            "fileSize": 312151,
+            "sourceFileChecksum": "b2ea5932e6f8f21cf18889d48c7f49be",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/yx7SjHYubiqHWOw5TlmIow/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 6,
+          "action": "keep",
+          "local": {
+            "order": 6,
+            "shotId": "rotation",
+            "fileName": "06-rotation.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.3/final/06-rotation.png",
+            "fileSize": 284857,
+            "md5": "0ed9293d849da9cea6f5b999edf955a9",
+            "sha256": "c0f1d8282fd7fe183d8667799ac963c5deda54768be0025f76bdf1dfcb508632",
+            "width": 1206,
+            "height": 2622
+          },
+          "remote": {
+            "order": 6,
+            "id": "27000005-bb95-8701-801f-a6737a8f2c66",
+            "fileName": "06-rotation.png",
+            "fileSize": 284857,
+            "sourceFileChecksum": "0ed9293d849da9cea6f5b999edf955a9",
+            "assetType": "SortedD73ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1206,
+              "height": 2622,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/AkrOB-AqDSd8Nm3ar4C0hw/{w}x{h}bb.{f}"
+            }
+          }
+        }
+      ],
+      "deletions": [],
+      "counts": {
+        "keep": 6,
+        "reorder": 0,
+        "replace": 0,
+        "add": 0,
+        "delete": 0
+      }
+    },
+    {
+      "locale": "en-US",
+      "deviceId": "iphone-6.9",
+      "displayType": "APP_IPHONE_67",
+      "remoteSetId": "06f8aa4f-e39b-4d66-9826-2e0b5e544c9d",
+      "setAction": "reuse",
+      "actions": [
+        {
+          "order": 1,
+          "action": "keep",
+          "local": {
+            "order": 1,
+            "shotId": "matches",
+            "fileName": "01-matches.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.9/final/01-matches.png",
+            "fileSize": 324836,
+            "md5": "4ccf494425ff1e537f4001dfa231c044",
+            "sha256": "03fdceac598faaef9daf8de14ade0cdca9a49e2fc8b389c490f6108fbbfdf526",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 1,
+            "id": "93000005-bb95-8701-803b-2db7bfda823a",
+            "fileName": "01-matches.png",
+            "fileSize": 324836,
+            "sourceFileChecksum": "4ccf494425ff1e537f4001dfa231c044",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/oYyD6ldbDY4x-RdidRNoYQ/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 2,
+          "action": "keep",
+          "local": {
+            "order": 2,
+            "shotId": "start",
+            "fileName": "02-start.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.9/final/02-start.png",
+            "fileSize": 389454,
+            "md5": "686f22509ae8b0348b2bc2c672b384d7",
+            "sha256": "06aa2c2163429822a1cd4e242b4a5f24c4588567ca695dacd227f7970c1f6eaf",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 2,
+            "id": "a5400005-bb95-8701-8020-38d3161710bb",
+            "fileName": "02-start.png",
+            "fileSize": 389454,
+            "sourceFileChecksum": "686f22509ae8b0348b2bc2c672b384d7",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/W8M2IY1PrOqTrsig2w7UvA/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 3,
+          "action": "keep",
+          "local": {
+            "order": 3,
+            "shotId": "setup",
+            "fileName": "03-setup.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.9/final/03-setup.png",
+            "fileSize": 345690,
+            "md5": "99a0ebbc7786a61e81dc7a40c518eb5d",
+            "sha256": "2aaee27efb663d49fb383127bfe87554ef5a54b29e40386f2a1d32290a60f665",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 3,
+            "id": "b1c00005-bb95-8701-8005-5fca175fce4c",
+            "fileName": "03-setup.png",
+            "fileSize": 345690,
+            "sourceFileChecksum": "99a0ebbc7786a61e81dc7a40c518eb5d",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/e-N5GlWv5TtTep9J4DeRNA/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 4,
+          "action": "keep",
+          "local": {
+            "order": 4,
+            "shotId": "swap",
+            "fileName": "04-swap.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.9/final/04-swap.png",
+            "fileSize": 345391,
+            "md5": "a49e2ae1fc1cc97dd546359a18fdb9f4",
+            "sha256": "35d5dac873664955a51b6aa555ce92a33503f084ce39f647807b929269fb5011",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 4,
+            "id": "85000005-bb95-8701-8001-c9e842f031b6",
+            "fileName": "04-swap.png",
+            "fileSize": 345391,
+            "sourceFileChecksum": "a49e2ae1fc1cc97dd546359a18fdb9f4",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/VdSlxy6HmqKFR1_CqfiqIw/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 5,
+          "action": "keep",
+          "local": {
+            "order": 5,
+            "shotId": "standings",
+            "fileName": "05-standings.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.9/final/05-standings.png",
+            "fileSize": 334866,
+            "md5": "3c7d3d0601dd45673b25b97b1e1082b1",
+            "sha256": "970aba69475748c693504092e5321971ad09239865fac03b2188a2e81a7a053d",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 5,
+            "id": "4fc00005-bb95-8701-8009-521ec6c03282",
+            "fileName": "05-standings.png",
+            "fileSize": 334866,
+            "sourceFileChecksum": "3c7d3d0601dd45673b25b97b1e1082b1",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/WD0V7UV4bzvz_RAgMX6iJg/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 6,
+          "action": "keep",
+          "local": {
+            "order": 6,
+            "shotId": "rotation",
+            "fileName": "06-rotation.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/iphone-6.9/final/06-rotation.png",
+            "fileSize": 310097,
+            "md5": "278d1369937d595d279534820582129b",
+            "sha256": "4836378f5ba87c51ab7fc57e9e9e2bb3d399929fda34a45636eed87042f47a60",
+            "width": 1320,
+            "height": 2868
+          },
+          "remote": {
+            "order": 6,
+            "id": "7ec00005-bb95-8701-8026-27864b4176bb",
+            "fileName": "06-rotation.png",
+            "fileSize": 310097,
+            "sourceFileChecksum": "278d1369937d595d279534820582129b",
+            "assetType": "SortedD74ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 1320,
+              "height": 2868,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/N_mYJCkjFfrpI1qsXo6icA/{w}x{h}bb.{f}"
+            }
+          }
+        }
+      ],
+      "deletions": [],
+      "counts": {
+        "keep": 6,
+        "reorder": 0,
+        "replace": 0,
+        "add": 0,
+        "delete": 0
+      }
+    },
+    {
+      "locale": "en-US",
+      "deviceId": "ipad-13",
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "remoteSetId": "80217404-08a1-40da-9aa7-47983076756d",
+      "setAction": "reuse",
+      "actions": [
+        {
+          "order": 1,
+          "action": "keep",
+          "local": {
+            "order": 1,
+            "shotId": "matches",
+            "fileName": "01-matches.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/ipad-13/final/01-matches.png",
+            "fileSize": 294758,
+            "md5": "6d12d0d6e9259582226e2a1ff6024785",
+            "sha256": "21b0e7011a3cfac91641e30e0b90963d9f3a478fa8189c1bb116643ddc118777",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 1,
+            "id": "db000005-bb95-8701-800f-060cf454fa60",
+            "fileName": "01-matches.png",
+            "fileSize": 294758,
+            "sourceFileChecksum": "6d12d0d6e9259582226e2a1ff6024785",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/wtTMIlVduuHWI0o_Gif32Q/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 2,
+          "action": "keep",
+          "local": {
+            "order": 2,
+            "shotId": "start",
+            "fileName": "02-start.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/ipad-13/final/02-start.png",
+            "fileSize": 314149,
+            "md5": "6a9b0f8d2c1da28eb3eb50e85456f703",
+            "sha256": "ba5b3812d1370f8b213c0c019b2b82c706c58ec0268e8fd0dd9fe7a9e865768f",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 2,
+            "id": "d6c00005-bb95-8701-8029-43fcbed53599",
+            "fileName": "02-start.png",
+            "fileSize": 314149,
+            "sourceFileChecksum": "6a9b0f8d2c1da28eb3eb50e85456f703",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/KDUNeE6YC_LMydKRS6MdFg/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 3,
+          "action": "keep",
+          "local": {
+            "order": 3,
+            "shotId": "setup",
+            "fileName": "03-setup.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/ipad-13/final/03-setup.png",
+            "fileSize": 299884,
+            "md5": "6f50a8688c3697e46d7e01894965e248",
+            "sha256": "e69923a1568748e32608782ad8a62ec7134d824fc24d9792820b2b779a33751e",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 3,
+            "id": "13000005-bb95-8701-8018-65283c133784",
+            "fileName": "03-setup.png",
+            "fileSize": 299884,
+            "sourceFileChecksum": "6f50a8688c3697e46d7e01894965e248",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/hWHSVmYQFVVVDRF9p5mpGQ/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 4,
+          "action": "keep",
+          "local": {
+            "order": 4,
+            "shotId": "swap",
+            "fileName": "04-swap.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/ipad-13/final/04-swap.png",
+            "fileSize": 384532,
+            "md5": "e14aa4a7eb55fa4730954dffff53bb77",
+            "sha256": "9c7f8b3fc9f659900cbcfba549369db6f5bca576d4354427f5753391d2d9f864",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 4,
+            "id": "e8800005-bb95-8701-8005-136206f56d0f",
+            "fileName": "04-swap.png",
+            "fileSize": 384532,
+            "sourceFileChecksum": "e14aa4a7eb55fa4730954dffff53bb77",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/Hyif_PDQ2pdC1wv622ScpQ/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 5,
+          "action": "keep",
+          "local": {
+            "order": 5,
+            "shotId": "standings",
+            "fileName": "05-standings.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/ipad-13/final/05-standings.png",
+            "fileSize": 452371,
+            "md5": "e9130d148f317c1b67566239e6e290a4",
+            "sha256": "7f59f2b59e421ec31968b1f428014c506c90257095f4901043a7f10cefd50231",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 5,
+            "id": "7cc00005-bb95-8701-800d-bd8c272b1541",
+            "fileName": "05-standings.png",
+            "fileSize": 452371,
+            "sourceFileChecksum": "e9130d148f317c1b67566239e6e290a4",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/Dtj_QQHLb9VezfYpqGxIXA/{w}x{h}bb.{f}"
+            }
+          }
+        },
+        {
+          "order": 6,
+          "action": "keep",
+          "local": {
+            "order": 6,
+            "shotId": "rotation",
+            "fileName": "06-rotation.png",
+            "path": "AppStoreAssets/Screenshots/5.2.0/en-US/ipad-13/final/06-rotation.png",
+            "fileSize": 319558,
+            "md5": "9f4e545771ce917a8ce9892771b594f6",
+            "sha256": "91f224be6e76c01b91119a05861bf8ae9ceda464f7c3b44b429762c5d2b5b2e3",
+            "width": 2064,
+            "height": 2752
+          },
+          "remote": {
+            "order": 6,
+            "id": "6c400005-bb95-8701-803f-15738a8384cf",
+            "fileName": "06-rotation.png",
+            "fileSize": 319558,
+            "sourceFileChecksum": "9f4e545771ce917a8ce9892771b594f6",
+            "assetType": "SortedJ320ScreenShot",
+            "assetDeliveryState": {
+              "state": "COMPLETE",
+              "errors": [],
+              "warnings": null
+            },
+            "imageAsset": {
+              "width": 2064,
+              "height": 2752,
+              "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/5ZCZ_FmO6C2ZtMyLmWKKBw/{w}x{h}bb.{f}"
+            }
+          }
+        }
+      ],
+      "deletions": [],
+      "counts": {
+        "keep": 6,
+        "reorder": 0,
+        "replace": 0,
+        "add": 0,
+        "delete": 0
+      }
+    }
+  ],
+  "otherRemoteSets": [],
+  "errors": [],
+  "warnings": [],
+  "summary": {
+    "keep": 36,
+    "reorder": 0,
+    "replace": 0,
+    "add": 0,
+    "delete": 0,
+    "legacyDeleteCandidates": 0
+  }
+}

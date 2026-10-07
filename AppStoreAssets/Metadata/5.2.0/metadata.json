@@ -1,0 +1,48 @@
+{
+  "version": "5.2.0",
+  "status": "draft（App Store Connect 未反映。反映には承認が必要）",
+  "appInfo": {
+    "primaryLocale": {
+      "current": "ja",
+      "proposed": "en-US",
+      "note": "主言語は、対応ロケールのないストアで表示される既定言語。英語にすると、スペイン・イタリア・北欧など日本語・英語以外のストアでも英語で表示される。日本のストアは ja のまま"
+    },
+    "localizations": {
+      "ja": {
+        "name": "PadeLovers パデル乱数表・組み合わせ",
+        "subtitle": "試合回数を均等に、ダブルスを自動で組む",
+        "privacyPolicyUrl": "https://sites.google.com/view/padelovers/%E3%83%9B%E3%83%BC%E3%83%A0"
+      },
+      "en-US": {
+        "name": "PadeLovers: Padel Match Maker",
+        "subtitle": "Fair doubles rotation & scores",
+        "privacyPolicyUrl": "https://sites.google.com/view/padelovers/%E3%83%9B%E3%83%BC%E3%83%A0"
+      }
+    }
+  },
+  "versionLocalizations": {
+    "ja": {
+      "keywords": "テニス,ピックルボール,ローテーション,対戦表,総当たり,ペア,コート,スコア,サークル,練習会,大会,アメリカーノ,メキシカーノ,Americano,Mexicano,ミックス,固定ペア,振り分け",
+      "promotionalText": "人数とコートを選ぶだけ。試合回数がそろうダブルスの組み合わせを、アプリが自動で作ります。",
+      "description": "PadeLoversは、パデルやテニスのダブルスを、みんなで公平に楽しむための組み合わせアプリです。\n\n参加者とコートを選ぶだけで、試合回数の少ない人を優先し、同じペアや同じ対戦が続きにくい組み合わせを自動で作ります。名前の登録もアカウントも不要で、通信のない場所でも使えます。\n\n■ 組み合わせはアプリにおまかせ\n・試合回数をそろえ、待ち時間の偏りを抑えます\n・味方・対戦相手になった回数をふまえて、顔ぶれを入れ替えます\n・最大3面まで、空いたコートに次の試合を作ります\n\n■ 現場の事情にすぐ対応\n・固定ペアを最大10組登録し、一時停止・再開できます\n・遅れて来た人、先に帰る人は、参加のオン・オフで反映\n・選手名をタップして、交代・入れ替え・名前の変更\n\n■ 結果を記録して順位を発表\n・勝敗だけでも、ゲーム数でも記録できます\n・試合後にまとめて入力することもできます\n・最終結果は同率を尊重した順位で表示し、PDFで保存・共有\n・選手ごとの試合数とプレイ時間も確認できます\n\n■ 名前なしでも使える乱数表\n・4〜16人の対戦表を、番号だけですぐに作成\n・現在の試合を自動で保存し、続きから再開できます\n\n■ いつものメンバーを名簿に\n・3つの名簿に最大21人ずつ登録できます\n\niPhoneとiPadに対応しています。",
+      "whatsNew": "英語に対応しました。\n・アプリの表示を英語に切り替えられるようになりました（端末の言語設定に合わせて表示します）\n・App Storeの紹介画像を最新の画面に更新しました\n保存済みの名簿や試合記録は、そのまま引き続き利用できます。"
+    },
+    "en-US": {
+      "keywords": "americano,mexicano,round robin,tennis,pickleball,scheduler,pairing,partner,court,tournament,league",
+      "promotionalText": "Pick the players and courts. PadeLovers builds fair doubles matches so everyone plays about the same amount.",
+      "description": "PadeLovers is a match maker for padel and tennis doubles, built for groups that want everyone to get a fair amount of play.\n\nChoose who is playing and how many courts you have. PadeLovers creates the next match automatically, giving priority to players with fewer matches and mixing up partners and opponents so the same pairings don't keep repeating. No account or sign-up needed, and it works offline.\n\nFAIR MATCHES, MADE FOR YOU\n- Evens out match counts so nobody sits out too long\n- Rotates partners and opponents based on who has already played together\n- Fills each free court with the next match, on up to 3 courts\n\nADAPTS TO REAL LIFE\n- Register up to 10 fixed pairs, and pause or resume them anytime\n- Late arrivals and early leavers: just switch players in or out\n- Tap a player's name to swap, substitute, or rename\n\nRECORD RESULTS AND CROWN THE WINNERS\n- Record just the winner, or the games won\n- Enter results right away or catch up after the session\n- Final standings with a podium (ties share a rank), saved or shared as a PDF\n- See each player's match count and play time\n\nNUMBER ROTATION\n- Need a schedule without names? Create a numbered match table for 4 to 16 players in seconds\n- Your place in the table is saved, so you can pick up where you left off\n\nROSTERS FOR YOUR REGULARS\n- Keep up to 3 rosters with up to 21 players each\n\nWorks on iPhone and iPad.",
+      "whatsNew": "PadeLovers now speaks English!\n- The app is available in English and follows your device language\n- New App Store screenshots that show the current app\nYour saved rosters and sessions are kept as they are."
+    }
+  },
+  "constraints": {
+    "nameMax": 30,
+    "subtitleMax": 30,
+    "keywordsMax": 100,
+    "promotionalTextMax": 170,
+    "notes": [
+      "Americano / Mexicano は検索キーワードにだけ入れ、アプリ名・サブタイトル・説明文・スクショでは名乗らない（ユーザー指示）",
+      "キーワードはアプリ名・サブタイトルに含まれる語（パデル・乱数表・組み合わせ・試合回数・ダブルス／padel・match・maker・fair・doubles・rotation・scores）と重複させない",
+      "プライバシーポリシーは日本語ページのみ。英語版ページの用意は別途検討（privacy-policy-audit スキル）"
+    ]
+  }
+}

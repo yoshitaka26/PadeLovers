@@ -10,7 +10,7 @@ import Foundation
 
 final class UserDefaultsUtil {
     static let shared = UserDefaultsUtil()
-    private var userDefaults = UserDefaults.standard
+    private var userDefaults = ScreenshotConfiguration.userDefaults
 
     private init() { }
 

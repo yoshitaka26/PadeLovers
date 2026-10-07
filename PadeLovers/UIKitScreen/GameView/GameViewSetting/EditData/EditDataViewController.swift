@@ -49,7 +49,7 @@ final class EditDataViewController: BaseViewController {
         }).disposed(by: disposeBag)
         viewModel.validationError.subscribe(onNext: { [weak self] _ in
             guard let self = self else { return }
-            self.warningAlertView(withTitle: "プレイヤ名を変更して下さい")
+            self.warningAlertView(withTitle: String(localized: "プレイヤ名を変更して下さい"))
         }).disposed(by: disposeBag)
     }
 }

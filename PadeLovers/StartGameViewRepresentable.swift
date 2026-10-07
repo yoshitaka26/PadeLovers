@@ -14,10 +14,10 @@ struct StartGameView: View {
                 if model.useRoster {
                     Picker("グループ", selection: $model.groupID) {
                         ForEach(model.groups, id: \.objectID) { group in
-                            Text(group.name ?? "グループ").tag(group.id?.uuidString ?? "")
+                            Text(group.name ?? String(localized: "グループ")).tag(group.id?.uuidString ?? "")
                         }
                     }
-                    LabeledContent("選択中", value: "\(model.selectedCount)人")
+                    LabeledContent("選択中") { Text("\(model.selectedCount)人") }
                     HStack {
                         Button("全員選択") { model.selectAllParticipants(true) }
                             .disabled(model.participants.allSatisfy(\.isSelected))
@@ -57,7 +57,7 @@ struct StartGameView: View {
             }
             FixedPairFields(players: model.selectedParticipants, pairs: $model.fixedPairs)
             Section {
-                LabeledContent("今回の参加", value: "\(model.selectedCount)人・\(model.courtCount)面")
+                LabeledContent("今回の参加") { Text("\(model.selectedCount)人・\(model.courtCount)面") }
                 Button(action: start) {
                     Label("組み合わせを作る", systemImage: "play.fill")
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -77,7 +77,10 @@ struct StartGameView: View {
         .onChange(of: model.selectedParticipants.map(\.id)) { _, _ in model.adjustCourtCount() }
         .onChange(of: model.groupID) { _, _ in model.loadParticipants() }
         .onChange(of: model.selectedCount) { _, _ in model.adjustCourtCount() }
-        .onAppear { model.isStarting = false }
+        .onAppear {
+            model.isStarting = false
+            ScreenshotConfiguration.markReady(.start)
+        }
         .alert("試合を開始できません", isPresented: Binding(
             get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } }
         )) { Button("閉じる", role: .cancel) { model.errorMessage = nil } }

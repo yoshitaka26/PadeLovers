@@ -21,10 +21,10 @@ final class AppearanceAdjustmentViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "試合回数を変更"
-        navigationItem.prompt = player.name ?? "選手"
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "キャンセル", style: .plain, target: self, action: #selector(close))
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "保存", style: .done, target: self, action: #selector(save))
+        title = String(localized: "試合回数を変更")
+        navigationItem.prompt = player.name ?? String(localized: "選手")
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: String(localized: "キャンセル"), style: .plain, target: self, action: #selector(close))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: String(localized: "保存"), style: .done, target: self, action: #selector(save))
         navigationItem.rightBarButtonItem?.isEnabled = history != nil
         isModalInPresentation = true
         tableView.rowHeight = UITableView.automaticDimension
@@ -32,7 +32,7 @@ final class AppearanceAdjustmentViewController: UITableViewController {
         tableView.keyboardDismissMode = .onDrag
         countField.text = String(originalCount)
         countField.keyboardType = .numberPad
-        countField.accessibilityLabel = "試合回数"
+        countField.accessibilityLabel = String(localized: "試合回数")
         countField.addAction(UIAction { [weak self] _ in self?.countField.selectAll(nil) }, for: .editingDidBegin)
 
     }
@@ -41,10 +41,10 @@ final class AppearanceAdjustmentViewController: UITableViewController {
         section == 0 ? 2 : max(1, history?.count ?? 0)
     }
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        section == 0 ? "試合回数" : "変更履歴"
+        section == 0 ? String(localized: "試合回数") : String(localized: "変更履歴")
     }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        section == 0 ? "0〜999回で変更できます。次の組み合わせの出場優先度に反映されます。終了した試合・勝敗・順位・プレイ時間は変わりません。" : "この画面で保存した変更を表示します。試合終了時に増えた回数は含みません。"
+        section == 0 ? String(localized: "0〜999回で変更できます。次の組み合わせの出場優先度に反映されます。終了した試合・勝敗・順位・プレイ時間は変わりません。") : String(localized: "この画面で保存した変更を表示します。試合終了時に増えた回数は含みません。")
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
@@ -68,15 +68,15 @@ final class AppearanceAdjustmentViewController: UITableViewController {
             config.textProperties.numberOfLines = 0
             config.secondaryTextProperties.numberOfLines = 0
             if indexPath.section == 0 {
-                config.text = "実際に終了した試合：\(completedCount)試合"
-                config.secondaryText = "現在の試合回数：\(originalCount)回"
+                config.text = String(localized: "実際に終了した試合：\(completedCount)試合")
+                config.secondaryText = String(localized: "現在の試合回数：\(originalCount)回")
             } else if let history, !history.isEmpty {
                 let entry = history[indexPath.row]
-                config.text = "\(entry.before)回 → \(entry.after)回"
+                config.text = String(localized: "\(entry.before)回 → \(entry.after)回")
                 config.secondaryText = entry.date.formatted(date: .numeric, time: .standard) + (entry.note.isEmpty ? "" : "\n\(entry.note)")
             } else {
-                config.text = history == nil ? "変更履歴を読み込めません" : "変更履歴はありません"
-                config.secondaryText = history == nil ? "履歴を保護するため保存できません。" : nil
+                config.text = history == nil ? String(localized: "変更履歴を読み込めません") : String(localized: "変更履歴はありません")
+                config.secondaryText = history == nil ? String(localized: "履歴を保護するため保存できません。") : nil
             }
             cell.contentConfiguration = config
         }
@@ -87,8 +87,8 @@ final class AppearanceAdjustmentViewController: UITableViewController {
         view.endEditing(true)
         guard let count = Int((countField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)),
               storage.adjustAppearances(for: player, expectedCount: originalCount, count: count, note: "") else {
-            let alert = UIAlertController(title: "保存できません", message: "0〜999の回数を入力してください。回数や試合が変更された場合は、開き直して確認してください。", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "閉じる", style: .cancel))
+            let alert = UIAlertController(title: String(localized: "保存できません"), message: String(localized: "0〜999の回数を入力してください。回数や試合が変更された場合は、開き直して確認してください。"), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: String(localized: "閉じる"), style: .cancel))
             present(alert, animated: true)
             return
         }

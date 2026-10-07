@@ -94,7 +94,7 @@ final class RecordScoreViewController: BaseViewController {
         }).disposed(by: disposeBag)
         viewModel.closeModalView.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
-            self.warningAlertView(withTitle: "試合結果を記録しました", action: {
+            self.warningAlertView(withTitle: String(localized: "試合結果を記録しました"), action: {
                 self.delegate?.returnFromRecordScoreViewController()
                 self.dismiss(animated: true, completion: nil)
             })

@@ -47,7 +47,7 @@ class AlertObject: ObservableObject {
 
     @MainActor func showError(message: String) {
         self.model = Model(
-            title: "エラー",
+            title: String(localized: "エラー"),
             messageView: MessageView(message: message),
             actionView: ActionView(kind: .single(text: "OK"))
         )

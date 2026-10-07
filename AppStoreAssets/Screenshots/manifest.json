@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "app": {
+    "key": "padelovers",
+    "name": "PadeLovers",
+    "bundleId": "com.yoshitaka.PadeLovers",
+    "registryKey": "padelovers",
+    "appId": "1538873089",
+    "scheme": "PadeLoversScreenshots",
+    "container": {
+      "type": "workspace",
+      "path": "PadeLovers.xcworkspace"
+    },
+    "supportsIPad": true,
+    "orientation": "portrait"
+  },
+  "release": {
+    "version": "5.2.0"
+  },
+  "locales": [
+    {
+      "id": "ja",
+      "appleLanguages": [
+        "ja"
+      ],
+      "appleLocale": "ja_JP"
+    },
+    {
+      "id": "en-US",
+      "appleLanguages": [
+        "en"
+      ],
+      "appleLocale": "en_US"
+    }
+  ],
+  "devices": [
+    {
+      "id": "iphone-6.3",
+      "family": "iphone",
+      "simulator": "iPhone 17 Pro",
+      "width": 1206,
+      "height": 2622,
+      "required": true,
+      "legacyDisplayTypes": [
+        "APP_IPHONE_55"
+      ],
+      "displayType": "APP_IPHONE_61"
+    },
+    {
+      "id": "iphone-6.9",
+      "family": "iphone",
+      "simulator": "iPhone 17 Pro Max",
+      "width": 1320,
+      "height": 2868,
+      "required": true,
+      "displayType": "APP_IPHONE_67",
+      "legacyDisplayTypes": []
+    },
+    {
+      "id": "ipad-13",
+      "family": "ipad",
+      "simulator": "iPad Pro 13-inch (M5)",
+      "width": 2064,
+      "height": 2752,
+      "required": true,
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "legacyDisplayTypes": [
+        "APP_IPAD_PRO_129"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "matches",
+      "order": 1,
+      "route": "matches",
+      "copy": {
+        "ja": {
+          "headline": "組み合わせは\nアプリにおまかせ",
+          "subtitle": "試合回数をそろえて、ダブルスを自動で作成"
+        },
+        "en-US": {
+          "headline": "Fair doubles,\nmade for you",
+          "subtitle": "Auto-pairing keeps everyone's match count even"
+        }
+      }
+    },
+    {
+      "id": "start",
+      "order": 2,
+      "route": "start",
+      "copy": {
+        "ja": {
+          "headline": "人数とコートを\n選ぶだけ",
+          "subtitle": "名前の登録なしで、すぐに始められる"
+        },
+        "en-US": {
+          "headline": "Pick players & courts.\nThat's it.",
+          "subtitle": "Start right away. No names needed."
+        }
+      }
+    },
+    {
+      "id": "setup",
+      "order": 3,
+      "route": "setup",
+      "copy": {
+        "ja": {
+          "headline": "固定ペアも\n休憩も自由に",
+          "subtitle": "固定ペアは最大10組。参加のオン・オフもその場で"
+        },
+        "en-US": {
+          "headline": "Fixed pairs,\nyour way",
+          "subtitle": "Up to 10 fixed pairs. Sit players out anytime."
+        }
+      }
+    },
+    {
+      "id": "swap",
+      "order": 4,
+      "route": "swap",
+      "copy": {
+        "ja": {
+          "headline": "急なメンバー変更も\nすぐ対応",
+          "subtitle": "交代・入れ替えは選手名をタップするだけ"
+        },
+        "en-US": {
+          "headline": "Swap players\nin a tap",
+          "subtitle": "Late arrivals and early leavers, handled mid-session"
+        }
+      }
+    },
+    {
+      "id": "standings",
+      "order": 5,
+      "route": "standings",
+      "copy": {
+        "ja": {
+          "headline": "勝敗を記録して\n順位を発表",
+          "subtitle": "最終結果はPDFで保存・共有"
+        },
+        "en-US": {
+          "headline": "Record results,\ncrown the winners",
+          "subtitle": "Final standings with a podium. Share as PDF."
+        }
+      }
+    },
+    {
+      "id": "rotation",
+      "order": 6,
+      "route": "rotation",
+      "copy": {
+        "ja": {
+          "headline": "名前なしでも\n乱数表ですぐ",
+          "subtitle": "4〜16人の対戦表を自動で作成"
+        },
+        "en-US": {
+          "headline": "No names?\nUse Number Rotation",
+          "subtitle": "Instant match tables for 4–16 players"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "root": "AppStoreAssets/Screenshots",
+    "raw": "raw",
+    "handoff": "handoff",
+    "incoming": "incoming",
+    "final": "final",
+    "remote": "remote",
+    "artifactLayout": "nested",
+    "format": "png"
+  },
+  "design": {
+    "brandLabel": "PADELOVERS",
+    "audience": "パデル・テニスなどのダブルスを、サークルや練習会で複数人・複数コートで楽しむ人と、その組み合わせを決める幹事",
+    "tone": "明るく親しみやすいが、子どもっぽくしない。スポーツの場で頼れる道具として信頼感を出す",
+    "instructions": [
+      "アプリ画面は撮影画像をそのまま使い、文字・選手名・数値・ボタンを描き直さない",
+      "Americano・Mexicanoなど他の大会形式の名前を、見出し・装飾・バッジに使わない",
+      "絵文字は使わない（公開中の旧スクショの絵文字は引き継がない）",
+      "iPhoneとiPadで同じテンプレートを使い、6枚すべてで見出しの位置と書体をそろえる",
+      "実装にない機能（アカウント、オンライン共有、通知、大会運営、ランキングの公開など）を示唆しない",
+      "日本語と英語で同じ主張にそろえ、片方の言語だけ情報を足さない"
+    ],
+    "baseline": {
+      "strategy": "redesign",
+      "preserve": [
+        "コーラル（#F47C7C）の背景色。既存ユーザーが一覧で見分けられるブランド色として残す",
+        "上部に大きな見出し、下に端末画面という縦の構成",
+        "親しみやすく明るい語り口"
+      ],
+      "improve": [
+        "公開中の4枚は5.0.0で作り直す前の旧画面（アイコン並びのホーム・旧試合画面）で、現在のアプリと一致しないため全面差し替える",
+        "先頭画像を機能の入口一覧ではなく、実際の組み合わせ画面と結果の価値で始める",
+        "絵文字頼みの見出しをやめ、小さい表示でも読める短い見出しと補足に分ける",
+        "端末画面の上部が見出しで隠れないよう、UIを大きく見せる"
+      ]
+    },
+    "aso": {
+      "objective": "App Store product-page conversion（日本語の既存市場と、英語圏のパデル・テニス愛好者の新規市場）",
+      "primaryValueProposition": "参加者とコートを選ぶだけで、試合回数が偏らないダブルスの組み合わせを自動で作れる",
+      "differentiators": [
+        "試合回数の少ない人を優先し、同じペア・同じ対戦が続きにくい組み合わせを自動で作る",
+        "固定ペアを最大10組まで登録し、一時停止・再開できる",
+        "試合中の交代・入れ替え・休憩をその場で反映できる",
+        "名前の登録なしで4〜16人の乱数表（Number Rotation）を作れる",
+        "アカウント不要で、通信のない場所でも使える"
+      ],
+      "proofPoints": [
+        "試合画面：2面の進行中の試合、固定ペア表示、経過時間、待機中の選手と試合回数（実画面）",
+        "開始画面：人数・コート数・記録の設定だけで組み合わせを作るフォーム（実画面）",
+        "試合設定：固定ペアの有効・一時停止と参加者のオン・オフ（実画面）",
+        "選手の操作：待機中・同じ試合・別コートに分かれた交代候補（実画面）",
+        "最終結果：同率を尊重した表彰台と全員の成績（実画面）",
+        "乱数表：8人・全210試合の対戦表と現在の試合（実画面）"
+      ],
+      "firstThreeNarrative": [
+        {
+          "shotId": "matches",
+          "role": "primary-value",
+          "message": "誰のためのアプリかと、組み合わせを自動で公平に作ってくれる結果を一目で伝える"
+        },
+        {
+          "shotId": "start",
+          "role": "core-flow",
+          "message": "人数とコートを選ぶだけで始められる手軽さを見せる"
+        },
+        {
+          "shotId": "setup",
+          "role": "differentiator",
+          "message": "固定ペアや休憩など、現場の事情に合わせられる柔軟さで他の組み合わせアプリと差をつける"
+        }
+      ],
+      "testHypothesis": "先頭画像を旧ホーム（機能の入口一覧）から、実際の試合画面と『組み合わせはおまかせ』という結果訴求に変えると、検索結果からのページ閲覧→ダウンロード転換率が上がる",
+      "localizationNotes": {
+        "ja": "「試合」「組み合わせ」「乱数表」はパデル・テニス愛好者が使う言葉のまま。短い見出し＋補足の2段で、見出しは2行以内",
+        "en-US": "2ペアの1ゲームは match、1日の集まりは session。乱数表は独自名の Number Rotation と呼ぶ。Americano・Mexicano とは名乗らない。見出しは sentence case で2行以内"
+      }
+    },
+    "colors": {
+      "backgroundTop": "#F47C7C",
+      "backgroundBottom": "#F79C93",
+      "accent": "#FFFFFF",
+      "primaryText": "#1F1A1A",
+      "secondaryText": "#4A3533"
+    }
+  }
+}

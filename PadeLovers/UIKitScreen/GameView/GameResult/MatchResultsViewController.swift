@@ -3,12 +3,12 @@ import UIKit
 final class MatchResultsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     private let sessionID: String
     private let storage: CoreDataManager
-    private let mode = UISegmentedControl(items: ["試合", "選手の記録"])
+    private let mode = UISegmentedControl(items: [String(localized: "試合"), String(localized: "選手の記録")])
     private let summary = UILabel()
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private var games: [Game] = []
     private var recordsEnabled = false
-    private let filter = UISegmentedControl(items: ["すべて", "未入力"])
+    private let filter = UISegmentedControl(items: [String(localized: "すべて"), String(localized: "未入力")])
     private let batchButton = UIButton(type: .system)
     private let shareButton = UIButton(type: .system)
     private let actions = UIStackView()
@@ -35,9 +35,9 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         summary.numberOfLines = 0
         filter.selectedSegmentIndex = 0
         filter.addTarget(self, action: #selector(changeMode), for: .valueChanged)
-        batchButton.setTitle("未入力をまとめて記録", for: .normal)
+        batchButton.setTitle(String(localized: "未入力をまとめて記録"), for: .normal)
         batchButton.addTarget(self, action: #selector(startBatch), for: .touchUpInside)
-        shareButton.setTitle("最終結果を見る", for: .normal)
+        shareButton.setTitle(String(localized: "最終結果を見る"), for: .normal)
         shareButton.addTarget(self, action: #selector(openFinalResults), for: .touchUpInside)
         for button in [batchButton, shareButton] {
             button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
@@ -93,6 +93,11 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     }
     deinit { NotificationCenter.default.removeObserver(self) }
     override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); reload() }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if ScreenshotConfiguration.scenario == .standings, presentedViewController == nil { openFinalResults() }
+    }
     @objc private func changeMode() { table.setContentOffset(.zero, animated: false); render() }
     @objc private func reload() {
         guard UUID(uuidString: sessionID) != nil else { return }
@@ -105,7 +110,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
     private func render() {
         standings = MatchResultSummary.standings(players: players, games: games, storage: storage).sorted { $0.player.playerID < $1.player.playerID }
         let recorded = games.filter { MatchResultSummary.outcome($0, storage: storage) != nil }.count
-        summary.text = recordsEnabled ? "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)" : "選手の記録 · 終了 \(games.count)試合"
+        summary.text = recordsEnabled ? String(localized: "終了 \(games.count)試合　記録済み \(recorded)　未入力 \(games.count - recorded)") : String(localized: "選手の記録 · 終了 \(games.count)試合")
         mode.isHidden = !recordsEnabled
         actions.isHidden = !recordsEnabled
         filter.isHidden = mode.selectedSegmentIndex != 0
@@ -115,8 +120,8 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         if mode.selectedSegmentIndex == 0 && shownGames.isEmpty {
             var empty = UIContentUnavailableConfiguration.empty()
             empty.image = UIImage(systemName: "sportscourt")
-            empty.text = games.isEmpty ? "まだ終了した試合はありません" : "未入力の試合はありません"
-            empty.secondaryText = games.isEmpty ? "試合が終わると、ここで結果を確認・入力できます。" : "すべての試合を記録済みです。"
+            empty.text = games.isEmpty ? String(localized: "まだ終了した試合はありません") : String(localized: "未入力の試合はありません")
+            empty.secondaryText = games.isEmpty ? String(localized: "試合が終わると、ここで結果を確認・入力できます。") : String(localized: "すべての試合を記録済みです。")
             let emptyView = UIContentUnavailableView(configuration: empty)
             emptyView.frame = CGRect(x: 0, y: 0, width: table.bounds.width, height: 260)
             table.tableFooterView = emptyView
@@ -138,19 +143,19 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             let quick = storage.quickResult(for: game)
             let outcome = MatchResultSummary.outcome(game, storage: storage)
             let number = games.count - (games.firstIndex(of: game) ?? 0)
-            let time = storage.recordedPlayTime(game).map { "記録時間 \($0)分" } ?? "時間未記録"
-            content.addArrangedSubview(resultLabel("第\(number)試合  ·  \(time)", style: .subheadline, color: .secondaryLabel))
-            spoken.append("第\(number)試合、\(time)")
+            let time = storage.recordedPlayTime(game).map { String(localized: "記録時間 \($0)分") } ?? String(localized: "時間未記録")
+            content.addArrangedSubview(resultLabel(String(localized: "第\(number)試合  ·  \(time)"), style: .subheadline, color: .secondaryLabel))
+            spoken.append(String(localized: "第\(number)試合、\(time)"))
             for teamA in [true, false] {
                 let name = MatchResultSummary.teamNames(game: game, players: players, teamA: teamA)
                 let wins = MatchResultSummary.wins(sets)
                 let score: String
                 if let quick, quick.kind == .games { score = String(teamA ? quick.a : quick.b) }
                 else if quick == nil && !sets.isEmpty { score = String(teamA ? wins.a : wins.b) }
-                else if let outcome { score = outcome == 0 ? "引分" : (outcome == (teamA ? 1 : -1) ? "勝ち" : "負け") }
+                else if let outcome { score = outcome == 0 ? String(localized: "引分") : (outcome == (teamA ? 1 : -1) ? String(localized: "勝ち") : String(localized: "負け")) }
                 else { score = "—" }
                 let names = UIStackView(arrangedSubviews: [
-                    resultLabel(teamA ? "チームA" : "チームB", style: .caption1, color: .secondaryLabel),
+                    resultLabel(teamA ? String(localized: "チームA") : String(localized: "チームB"), style: .caption1, color: .secondaryLabel),
                     resultLabel(name, style: .headline)
                 ])
                 names.axis = .vertical
@@ -163,46 +168,46 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
                 row.alignment = row.axis == .vertical ? .leading : .center
                 row.spacing = 12
                 content.addArrangedSubview(row)
-                spoken.append("\(teamA ? "チームA" : "チームB")、\(name)、\(score)")
+                spoken.append(String(localized: "\(teamA ? String(localized: "チームA") : String(localized: "チームB"))、\(name)、\(score)"))
             }
             let detail: String
-            if outcome == nil { detail = "結果を記録" }
-            else if quick?.kind == .games { detail = "ゲーム数" + (outcome == 0 ? " · 引き分け" : "") }
+            if outcome == nil { detail = String(localized: "結果を記録") }
+            else if quick?.kind == .games { detail = String(localized: "ゲーム数") + (outcome == 0 ? String(localized: " · 引き分け") : "") }
             else if quick == nil {
-                detail = "獲得セット数  ·  " + sets.map { "\($0[0])–\($0[1])" }.joined(separator: " / ")
-            } else { detail = "勝敗のみ" }
+                detail = String(localized: "獲得セット数  ·  ") + sets.map { "\($0[0])–\($0[1])" }.joined(separator: " / ")
+            } else { detail = String(localized: "勝敗のみ") }
             content.addArrangedSubview(resultLabel(detail, style: .subheadline, color: outcome == nil ? .tintColor : .secondaryLabel))
             spoken.append(detail)
-            cell.accessibilityHint = outcome == nil ? "結果を入力" : "結果を修正"
+            cell.accessibilityHint = outcome == nil ? String(localized: "結果を入力") : String(localized: "結果を修正")
         } else {
             let standing = standings[indexPath.row]
             let player = standing.player
             let matches = games.filter { [$0.driveA, $0.backA, $0.driveB, $0.backB].contains(player.playerID) }
-            let heading = player.name ?? "選手"
+            let heading = player.name ?? String(localized: "選手")
             content.addArrangedSubview(resultLabel(heading, style: .headline))
             let stats = UIStackView(arrangedSubviews: [
-                resultMetric("\(standing.wins)", caption: "勝利"),
-                resultMetric("\(standing.losses)", caption: "敗戦"),
-                resultMetric("\(standing.draws)", caption: "引き分け")
+                resultMetric("\(standing.wins)", caption: String(localized: "勝利")),
+                resultMetric("\(standing.losses)", caption: String(localized: "敗戦")),
+                resultMetric("\(standing.draws)", caption: String(localized: "引き分け"))
             ])
             stats.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
             stats.spacing = 12
             stats.distribution = .fillEqually
             if recordsEnabled { content.addArrangedSubview(stats) }
-            let time = MatchResultSummary.playTimeSummary(matches, storage: storage).replacingOccurrences(of: "合計プレイ時間：", with: "プレイ時間 ")
-            let activity = "終了 \(matches.count)試合  ·  \(time)"
+            let time = MatchResultSummary.playTimeSummary(matches, storage: storage).replacingOccurrences(of: String(localized: "合計プレイ時間："), with: String(localized: "プレイ時間 "))
+            let activity = String(localized: "終了 \(matches.count)試合  ·  \(time)")
             content.addArrangedSubview(resultLabel(activity, style: .subheadline, color: .secondaryLabel))
             spoken = [heading, activity]
-            if recordsEnabled { spoken.insert("\(standing.wins)勝、\(standing.losses)敗、\(standing.draws)引き分け", at: 1) }
+            if recordsEnabled { spoken.insert(String(localized: "\(standing.wins)勝、\(standing.losses)敗、\(standing.draws)引き分け"), at: 1) }
             if recordsEnabled && standing.missing > 0 {
-                let missing = "結果未入力 \(standing.missing)試合"
+                let missing = String(localized: "結果未入力 \(standing.missing)試合")
                 content.addArrangedSubview(resultLabel(missing, style: .subheadline, color: .secondaryLabel))
                 spoken.append(missing)
             }
-            let adjustment = "試合回数 \(player.counts)回  ·  変更"
+            let adjustment = String(localized: "試合回数 \(player.counts)回  ·  変更")
             content.addArrangedSubview(resultLabel(adjustment, style: .subheadline, color: .tintColor))
             spoken.append(adjustment)
-            cell.accessibilityHint = "試合回数を変更"
+            cell.accessibilityHint = String(localized: "試合回数を変更")
         }
         content.translatesAutoresizingMaskIntoConstraints = false
         cell.contentView.addSubview(content)
@@ -214,7 +219,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         ])
         cell.isAccessibilityElement = true
         cell.accessibilityTraits = .button
-        cell.accessibilityLabel = spoken.joined(separator: "、")
+        cell.accessibilityLabel = spoken.joined(separator: String(localized: "、"))
         return cell
     }
 
@@ -237,8 +242,8 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         guard mode.selectedSegmentIndex == 1 else { return nil }
-        let note = "終了した試合数とプレイ時間を表示しています。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。時間未記録の試合は合計に含みません。"
-        return recordsEnabled ? "順位は「最終結果を見る」から確認できます。\n" + note : note
+        let note = String(localized: "終了した試合数とプレイ時間を表示しています。途中交代がある場合は、終了時の選手に試合全体の時間を計上します。時間未記録の試合は合計に含みません。")
+        return recordsEnabled ? String(localized: "順位は「最終結果を見る」から確認できます。\n") + note : note
     }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
@@ -263,7 +268,7 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
         guard storage.loadPadel(uuidString: sessionID)?.showResult == true else { reload(); return }
         let editor = ScoreEntryViewController(game: game, justFinished: false, storage: storage)
         editor.savesAndContinues = batch
-        editor.navigationItem.prompt = "第\(games.count - (games.firstIndex(of: game) ?? 0))試合"
+        editor.navigationItem.prompt = String(localized: "第\(games.count - (games.firstIndex(of: game) ?? 0))試合")
         editor.onSaved = { [weak self] in
             guard let self else { return }
             self.reload()
@@ -271,8 +276,8 @@ final class MatchResultsViewController: UIViewController, UITableViewDataSource,
             if let next = MatchResultSummary.unrecordedGames(self.games, storage: self.storage).last {
                 self.openEditor(game: next, batch: true)
             } else {
-                let alert = UIAlertController(title: "すべて記録しました", message: "最終結果で順位を確認できます。", preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: "最終結果を見る", style: .default) { [weak self] _ in
+                let alert = UIAlertController(title: String(localized: "すべて記録しました"), message: String(localized: "最終結果で順位を確認できます。"), preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: String(localized: "最終結果を見る"), style: .default) { [weak self] _ in
                     self?.openFinalResults()
                 })
                 self.present(alert, animated: true)

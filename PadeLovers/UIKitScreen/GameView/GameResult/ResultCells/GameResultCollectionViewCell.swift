@@ -63,7 +63,7 @@ final class GameResultCollectionViewCell: UICollectionViewCell {
     }
     
     func setUI(game: Game, playersList: [Player], count: Int) {
-        gameLabel.text = "第 \(count + 1) 試合"
+        gameLabel.text = String(localized: "第 \(count + 1) 試合")
         
         var players = [PositionType: Player]()
         

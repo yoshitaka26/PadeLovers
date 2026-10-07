@@ -6,6 +6,7 @@ import struct SportsPairing.FixedPair
 import struct SportsPairing.MatchmakingOptions
 import struct SportsPairing.MatchmakingWeights
 import struct SportsPairing.RoundRobinGenerator
+import struct SportsPairing.SeededRandomNumberGenerator
 
 struct PairingParticipant<ID: Hashable & Sendable> {
     let id: ID
@@ -81,6 +82,14 @@ enum SportsPairingAdapter {
     static func numberedMatches(playerCount: Int) -> [PairingResult<Int>]? {
         guard (4...16).contains(playerCount),
               let matches = try? SportsPairing.RoundRobinGenerator().generate(playerCount: playerCount) else { return nil }
+        return matches.map { PairingResult(teamA: $0.teamA.numbers, teamB: $0.teamB.numbers) }
+    }
+
+    /// 同じシードなら同じ対戦順を返す。App Storeスクリーンショットの再現に使う。
+    static func numberedMatches(playerCount: Int, seed: UInt64) -> [PairingResult<Int>]? {
+        var rng = SportsPairing.SeededRandomNumberGenerator(seed: seed)
+        guard (4...16).contains(playerCount),
+              let matches = try? SportsPairing.RoundRobinGenerator().generate(playerCount: playerCount, using: &rng) else { return nil }
         return matches.map { PairingResult(teamA: $0.teamA.numbers, teamB: $0.teamB.numbers) }
     }
 }

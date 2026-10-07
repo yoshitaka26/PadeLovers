@@ -19,7 +19,7 @@ struct DefaultGameTabView: View {
         self._path = path
         self.groupID = groupID
         self.padelID = padelID
-        self._selection = State(initialValue: startWithGames ? .gameData : .gameSetting)
+        self._selection = State(initialValue: ScreenshotConfiguration.scenario == .standings ? .gameResult : (startWithGames ? .gameData : .gameSetting))
         // 設定タブを開く前でも、既存のUIKit画面が正しいセッションを読み込めるようにする。
         if let padelID { UserDefaultsUtil.shared.padelID = padelID.uuidString }
     }
@@ -27,7 +27,7 @@ struct DefaultGameTabView: View {
     enum Screen {
         case gameSetting, gameData, gameResult
 
-        var title: String {
+        var title: LocalizedStringKey {
             switch self {
             case .gameSetting:
                 "試合設定"

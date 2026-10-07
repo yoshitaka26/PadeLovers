@@ -31,7 +31,7 @@ final class StartGameTableViewController: UITableViewController {
     }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        return section == 0 ? "新しく試合を始める" : "過去の試合を再開する"
+        return section == 0 ? String(localized: "新しく試合を始める") : String(localized: "過去の試合を再開する")
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -44,17 +44,16 @@ final class StartGameTableViewController: UITableViewController {
         let secondLabel = cell.contentView.viewWithTag(2) as! UILabel
         switch indexPath.section {
         case 0:
-            firstLabel.text = "グループ名"
+            firstLabel.text = String(localized: "グループ名")
             secondLabel.text = masterPlayerGroup[indexPath.row].name
         default:
             let dateFormatter = DateFormatter()
             dateFormatter.calendar = Calendar(identifier: .gregorian)
-            dateFormatter.locale = Locale(identifier: "ja_JP")
             dateFormatter.dateStyle = .long
             guard let date = gameData[indexPath.row].date else { return cell }
             let dateString = dateFormatter.string(from: date)
             firstLabel.text = dateString
-            secondLabel.text = "試合数\(gameData[indexPath.row].gameCounts)"
+            secondLabel.text = String(localized: "試合数\(gameData[indexPath.row].gameCounts)")
         }
         return cell
     }

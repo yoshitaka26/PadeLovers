@@ -58,7 +58,7 @@ final class NumberedTableStorage {
     private let defaults: UserDefaults
     private let key = "numberedTable.progress.v1"
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = ScreenshotConfiguration.userDefaults) { self.defaults = defaults }
 
     private struct Snapshot: Codable {
         let version: Int

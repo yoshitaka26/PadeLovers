@@ -21,3 +21,13 @@ Package.resolved
 # Xcode automatically generates this directory with a .xcworkspacedata file and xcuserdata
 # hence it is not needed unless you have added a package configuration file to your project
 # .swiftpm
+
+# App Store スクリーンショット撮影のビルド成果物
+build/
+
+# App Store スクリーンショットの中間物（raw/final が正本。handoff の画像はそのコピー）
+AppStoreAssets/Screenshots/*/handoff/*.png
+AppStoreAssets/Screenshots/*/handoff/*.jpg
+AppStoreAssets/Screenshots/*/handoff/reference/
+AppStoreAssets/Screenshots/*/incoming/*.zip
+AppStoreAssets/Screenshots/remote/assets/

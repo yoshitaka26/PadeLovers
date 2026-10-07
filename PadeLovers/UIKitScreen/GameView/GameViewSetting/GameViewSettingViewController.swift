@@ -84,8 +84,8 @@ final class GameViewSettingViewController: UIViewController {
             }
         }
         reloadSettings()
-        let alert = UIAlertController(title: "固定ペアを変更できません", message: "設定を読み直して、もう一度お試しください。", preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "閉じる", style: .cancel))
+        let alert = UIAlertController(title: String(localized: "固定ペアを変更できません"), message: String(localized: "設定を読み直して、もう一度お試しください。"), preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "閉じる"), style: .cancel))
         present(alert, animated: true)
     }
 
@@ -107,6 +107,11 @@ final class GameViewSettingViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         setup()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        ScreenshotConfiguration.markReady(.setup)
     }
 
     private func openFixedPairs() {
@@ -183,8 +188,8 @@ extension GameViewSettingViewController: UITableViewDataSource {
         return 5
     }
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        if GameViewSettingSection(rawValue: section) == .courtSection { return "コート・名前をタップして変更" }
-        if GameViewSettingSection(rawValue: section) == .playerSection { return "参加者・名前をタップして変更" }
+        if GameViewSettingSection(rawValue: section) == .courtSection { return String(localized: "コート・名前をタップして変更") }
+        if GameViewSettingSection(rawValue: section) == .playerSection { return String(localized: "参加者・名前をタップして変更") }
         return GameViewSettingSection(rawValue: section)?.headerTitle
     }
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -203,7 +208,7 @@ extension GameViewSettingViewController: UITableViewDataSource {
     }
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         guard GameViewSettingSection(rawValue: section) == .pairingSection else { return nil }
-        return "変更は次の組み合わせから反映します。"
+        return String(localized: "変更は次の組み合わせから反映します。")
     }
 
     // swiftlint:disable force_unwrapping
@@ -225,24 +230,24 @@ extension GameViewSettingViewController: UITableViewDataSource {
             if indexPath.row < fixedPairs.count {
                 let pair = fixedPairs[indexPath.row]
                 let players = viewModel.playerList.value
-                let names = pair.map { id in players.first { $0.playerID == id }?.name ?? "選手" }.joined(separator: " ＋ ")
+                let names = pair.map { id in players.first { $0.playerID == id }?.name ?? String(localized: "選手") }.joined(separator: String(localized: " ＋ "))
                 let enabled = !pausedPairs.contains(CoreDataManager.fixedPairKey(pair))
                 config.text = names
-                config.secondaryText = enabled ? "固定オン・2人とも候補のとき適用" : "固定オフ・登録は保持"
+                config.secondaryText = enabled ? String(localized: "固定オン・2人とも候補のとき適用") : String(localized: "固定オフ・登録は保持")
                 config.image = UIImage(systemName: enabled ? "lock.fill" : "lock.open")
                 config.imageProperties.tintColor = enabled ? .systemGreen : .secondaryLabel
                 let toggle = UISwitch()
                 toggle.isOn = enabled
-                toggle.accessibilityLabel = "\(names)の固定"
-                toggle.accessibilityHint = "次の組み合わせから反映。進行中の試合は変わりません。"
+                toggle.accessibilityLabel = String(localized: "\(names)の固定")
+                toggle.accessibilityHint = String(localized: "次の組み合わせから反映。進行中の試合は変わりません。")
                 toggle.addAction(UIAction { [weak self, weak toggle] _ in
                     guard let toggle else { return }
                     self?.setFixedPair(pair, enabled: toggle.isOn)
                 }, for: .valueChanged)
                 cell.accessoryView = toggle
             } else {
-                config.text = fixedPairs.isEmpty ? "固定ペアを追加" : "固定ペアを追加・編集"
-                config.secondaryText = fixedPairsReadable ? (fixedPairs.isEmpty ? "固定ペアはありません" : "相手の変更・登録の削除") : "設定を読み込めません"
+                config.text = fixedPairs.isEmpty ? String(localized: "固定ペアを追加") : String(localized: "固定ペアを追加・編集")
+                config.secondaryText = fixedPairsReadable ? (fixedPairs.isEmpty ? String(localized: "固定ペアはありません") : String(localized: "相手の変更・登録の削除")) : String(localized: "設定を読み込めません")
                 config.image = UIImage(systemName: "person.2.badge.plus")
                 cell.accessoryType = .disclosureIndicator
             }

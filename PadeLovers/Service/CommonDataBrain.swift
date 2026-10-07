@@ -50,7 +50,7 @@ struct CommonDataBrain {
         if let playerData1 = CommonDataBrain.shared.loadPlayers(group: .group1),
            !playerData1.isEmpty {
             let group1Name = UserDefaults.standard.value(forKey: "group1") as? String
-            let group = coreDataManager.createMasterPlayerGroup(name: group1Name ?? "グループA")
+            let group = coreDataManager.createMasterPlayerGroup(name: group1Name ?? String(localized: "グループA"))
             let players = group.allPlayers
 
             guard playerData1.count <= players.count else { return }
@@ -61,7 +61,7 @@ struct CommonDataBrain {
 
             guard coreDataManager.updateMasterPlayerGroup(
                 groupID: group.id!.uuidString,
-                groupName: group.name ?? "グループA",
+                groupName: group.name ?? String(localized: "グループA"),
                 players: players
             ) else { return }
         }
@@ -69,7 +69,7 @@ struct CommonDataBrain {
         if let playerData2 = CommonDataBrain.shared.loadPlayers(group: .group2),
            !playerData2.isEmpty {
             let group2Name = UserDefaults.standard.value(forKey: "group2") as? String
-            let group = coreDataManager.createMasterPlayerGroup(name: group2Name ?? "グループB")
+            let group = coreDataManager.createMasterPlayerGroup(name: group2Name ?? String(localized: "グループB"))
             let players = group.allPlayers
 
             guard playerData2.count <= players.count else { return }
@@ -80,7 +80,7 @@ struct CommonDataBrain {
 
             guard coreDataManager.updateMasterPlayerGroup(
                 groupID: group.id!.uuidString,
-                groupName: group.name ?? "グループB",
+                groupName: group.name ?? String(localized: "グループB"),
                 players: players
             ) else { return }
         }
@@ -88,7 +88,7 @@ struct CommonDataBrain {
         if let playerData3 = CommonDataBrain.shared.loadPlayers(group: .group3),
            !playerData3.isEmpty {
             let group3Name = UserDefaults.standard.value(forKey: "group3") as? String
-            let group = coreDataManager.createMasterPlayerGroup(name: group3Name ?? "グループC")
+            let group = coreDataManager.createMasterPlayerGroup(name: group3Name ?? String(localized: "グループC"))
             let players = group.allPlayers
 
             guard playerData3.count <= players.count else { return }
@@ -99,7 +99,7 @@ struct CommonDataBrain {
 
             guard coreDataManager.updateMasterPlayerGroup(
                 groupID: group.id!.uuidString,
-                groupName: group.name ?? "グループC",
+                groupName: group.name ?? String(localized: "グループC"),
                 players: players
             ) else { return }
         }

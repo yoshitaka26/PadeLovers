@@ -18,6 +18,10 @@ final class GameDataTableViewController: BaseTableViewController {
         super.viewDidAppear(animated)
         screenVisible = true
         startElapsedUpdates()
+        ScreenshotConfiguration.markReady(.matches)
+        if ScreenshotConfiguration.scenario == .swap, presentedViewController == nil {
+            openReplacement(courtID: 0, playerID: 9)
+        }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -99,7 +103,7 @@ final class GameDataTableViewController: BaseTableViewController {
         }).disposed(by: disposeBag)
         viewModel.askToOrganizeNewGames.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
-            self.confirmationAlertView(withTitle: "複数コート空いています", message: "全コートで試合を組みますか？", cancelString: "キャンセル", confirmString: "OK") {
+            self.confirmationAlertView(withTitle: String(localized: "複数コート空いています"), message: String(localized: "全コートで試合を組みますか？"), cancelString: String(localized: "キャンセル"), confirmString: "OK") {
                 self.viewModel.organizeGame.onNext(())
             }
         }).disposed(by: disposeBag)
@@ -115,13 +119,13 @@ final class GameDataTableViewController: BaseTableViewController {
             guard let self = self else { return }
             switch messageType {
             case .lessPlayersError:
-                self.warningAlertView(withTitle: "プレイヤーが不足しています", message: "試合設定で参加者を4人以上にしてください。")
+                self.warningAlertView(withTitle: String(localized: "プレイヤーが不足しています"), message: String(localized: "試合設定で参加者を4人以上にしてください。"))
             case .pairingUnavailable:
-                self.warningAlertView(withTitle: "試合を作成できません", message: "参加可能なプレイヤーが4人以上いるか、固定ペアの2人が参加できるか確認してください。")
+                self.warningAlertView(withTitle: String(localized: "試合を作成できません"), message: String(localized: "参加可能なプレイヤーが4人以上いるか、固定ペアの2人が参加できるか確認してください。"))
             case .noCourtError:
-                self.warningAlertView(withTitle: "コートが空いていません")
+                self.warningAlertView(withTitle: String(localized: "コートが空いていません"))
             case let .gameEndAlert(courtID):
-                self.confirmationAlertView(withTitle: "本当に試合を終了しますか？", message: "試合回数と対戦履歴に加算します。取消は「交代・組み直し」から行えます。", cancelString: "キャンセル", confirmString: "試合終了") {
+                self.confirmationAlertView(withTitle: String(localized: "本当に試合を終了しますか？"), message: String(localized: "試合回数と対戦履歴に加算します。取消は「交代・組み直し」から行えます。"), cancelString: String(localized: "キャンセル"), confirmString: String(localized: "試合終了")) {
                     self.viewModel.endGameAfterAlert.onNext(courtID)
                 }
             case .gameEnd:
@@ -132,9 +136,9 @@ final class GameDataTableViewController: BaseTableViewController {
     private func offerNextMatch() {
         viewModel.loadGameData.onNext(())
         guard CoreDataManager.shared.returnEmptyCourtNum(uuidString: viewModel.padelID.value) > 0 else { return }
-        let alert = UIAlertController(title: "試合が終了しました", message: "空いているコートに次の組み合わせを作れます。", preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "あとで", style: .cancel))
-        alert.addAction(UIAlertAction(title: "次の組み合わせ", style: .default) { [weak self] _ in
+        let alert = UIAlertController(title: String(localized: "試合が終了しました"), message: String(localized: "空いているコートに次の組み合わせを作れます。"), preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "あとで"), style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "次の組み合わせ"), style: .default) { [weak self] _ in
             self?.viewModel.organizeGame.onNext(())
         })
         present(alert, animated: true)
@@ -161,18 +165,18 @@ final class GameDataTableViewController: BaseTableViewController {
             guard $0.courtID == sender.tag else { return }
             title = $0.name ?? ""
         }
-        let alert = UIAlertController(title: title, message: "選択してください", preferredStyle: .actionSheet)
-        let action1 = UIAlertAction(title: "試合取り消し", style: .destructive) { _ in
+        let alert = UIAlertController(title: title, message: String(localized: "選択してください"), preferredStyle: .actionSheet)
+        let action1 = UIAlertAction(title: String(localized: "試合取り消し"), style: .destructive) { _ in
             self.viewModel.deleteGame.onNext(sender.tag)
-            self.infoAlertViewWithTitle(title: "試合を取り消しました")
+            self.infoAlertViewWithTitle(title: String(localized: "試合を取り消しました"))
         }
-        let action2 = UIAlertAction(title: "組み合わせを作り直す", style: .default) { _ in
+        let action2 = UIAlertAction(title: String(localized: "組み合わせを作り直す"), style: .default) { _ in
             self.viewModel.reOrganaizeGame.onNext(sender.tag)
         }
-        let action3 = UIAlertAction(title: "プレイヤー交代", style: .default) { _ in
+        let action3 = UIAlertAction(title: String(localized: "プレイヤー交代"), style: .default) { _ in
             self.openReplacement(courtID: sender.tag, playerID: nil)
         }
-        let actionCancel = UIAlertAction(title: "キャンセル", style: .cancel)
+        let actionCancel = UIAlertAction(title: String(localized: "キャンセル"), style: .cancel)
         let actions = [action3, action2, action1, actionCancel]
         actions.forEach { alert.addAction($0) }
         
@@ -188,14 +192,14 @@ extension GameDataTableViewController {
     override func numberOfSections(in tableView: UITableView) -> Int { 2 }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        section == 1 ? "待機中の選手（\(waitingPlayers.count)人）" : nil
+        section == 1 ? String(localized: "待機中の選手（\(waitingPlayers.count)人）") : nil
     }
 
     override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
         guard section == 1 else { return nil }
         let footer = UITableViewHeaderFooterView(reuseIdentifier: nil)
         var configuration = UIListContentConfiguration.plainFooter()
-        configuration.text = "参加がオンで、試合に入っていない選手です。固定ペアの相方が休憩中・試合中でも出場できます。次の出場を確約する順番ではありません。"
+        configuration.text = String(localized: "参加がオンで、試合に入っていない選手です。固定ペアの相方が休憩中・試合中でも出場できます。次の出場を確約する順番ではありません。")
         configuration.textProperties.numberOfLines = 0
         footer.contentConfiguration = configuration
         return footer
@@ -210,11 +214,11 @@ extension GameDataTableViewController {
         if indexPath.section == 1 {
             let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
             var config = cell.defaultContentConfiguration()
-            if waitingPlayers.isEmpty { config.text = "待機中の選手はいません" }
+            if waitingPlayers.isEmpty { config.text = String(localized: "待機中の選手はいません") }
             else {
                 let player = waitingPlayers[indexPath.row]
-                config.text = player.name ?? "選手"
-                config.secondaryText = "試合回数 \(player.counts)回"
+                config.text = player.name ?? String(localized: "選手")
+                config.secondaryText = String(localized: "試合回数 \(player.counts)回")
             }
             config.textProperties.numberOfLines = 0
             cell.contentConfiguration = config

@@ -33,7 +33,7 @@ final class GameSetupViewModel: ObservableObject {
             .filter { !($0.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .sorted { $0.order < $1.order }
             .enumerated().map { index, player in
-                GameSetupParticipant(id: index, name: player.name ?? "プレイヤー\(index + 1)",
+                GameSetupParticipant(id: index, name: player.name ?? String(localized: "プレイヤー\(index + 1)"),
                                      isSelected: index < 8)
             }
         adjustCourtCount()
@@ -52,14 +52,14 @@ final class GameSetupViewModel: ObservableObject {
 
     var selectedParticipants: [GameSetupParticipant] {
         if useRoster { return participants.filter(\.isSelected) }
-        return (0..<playerCount).map { GameSetupParticipant(id: $0, name: "プレイヤー\($0 + 1)", isSelected: true) }
+        return (0..<playerCount).map { GameSetupParticipant(id: $0, name: String(localized: "プレイヤー\($0 + 1)"), isSelected: true) }
     }
 
     private var courtNames: [String] {
         let names = UserDefaultsUtil.shared.courtNames
         return (0..<courtCount).map { index in
             if names.indices.contains(index), !names[index].isEmpty { return names[index] }
-            return "コート\(index + 1)"
+            return String(localized: "コート\(index + 1)")
         }
     }
 
@@ -70,7 +70,7 @@ final class GameSetupViewModel: ObservableObject {
         let id = storage.initPadel(players: [], courts: courtNames)
         guard let session = storage.loadPadel(uuidString: id) else {
             isStarting = false
-            errorMessage = "試合を作成できませんでした。もう一度お試しください。"
+            errorMessage = String(localized: "試合を作成できませんでした。もう一度お試しください。")
             return nil
         }
         let selected = selectedParticipants
@@ -88,7 +88,7 @@ final class GameSetupViewModel: ObservableObject {
         guard storage.saveFixedPairs(mappedPairs, uuidString: id) else {
             _ = storage.deletePadel(uuidString: id)
             isStarting = false
-            errorMessage = "固定ペアを保存できませんでした。"
+            errorMessage = String(localized: "固定ペアを保存できませんでした。")
             return nil
         }
         session.showResult = recordScores
@@ -102,7 +102,7 @@ final class GameSetupViewModel: ObservableObject {
                 _ = storage.deletePadel(uuidString: id)
                 UserDefaultsUtil.shared.padelID = oldID
                 isStarting = false
-                errorMessage = "組み合わせを作成できませんでした。参加者とコート数をご確認ください。"
+                errorMessage = String(localized: "組み合わせを作成できませんでした。参加者とコート数をご確認ください。")
                 return nil
             }
         }

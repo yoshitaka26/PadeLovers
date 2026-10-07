@@ -65,18 +65,19 @@ struct SessionFixedPairsView: View {
     }
 
     private func key(_ pair: [Int]) -> String { CoreDataManager.fixedPairKey(pair.map { Int16($0) }) }
-    private func name(_ id: Int) -> String { players.first { $0.id == id }?.name ?? "選手" }
+    private func name(_ id: Int) -> String { players.first { $0.id == id }?.name ?? String(localized: "選手") }
 
     private func reload() {
         let storage = CoreDataManager.shared
         guard let saved = storage.loadFixedPairs(uuidString: sessionID),
               let paused = storage.loadPausedFixedPairs(uuidString: sessionID) else {
-            error = "固定ペアを読み込めませんでした。設定は変更していません。"
+            error = String(localized: "固定ペアを読み込めませんでした。設定は変更していません。")
             loaded = false
             return
         }
         players = storage.loadAllPlayers(uuidString: sessionID).map {
-            GameSetupParticipant(id: Int($0.playerID), name: ($0.name ?? "選手") + ($0.isPlaying ? "" : "（休憩中）"), isSelected: $0.isPlaying)
+            let name = $0.name ?? String(localized: "選手")
+            return GameSetupParticipant(id: Int($0.playerID), name: $0.isPlaying ? name : String(localized: "\(name)（休憩中）"), isSelected: $0.isPlaying)
         }
         pairs = saved.map { $0.map(Int.init) }
         pausedPairs = paused
@@ -90,7 +91,7 @@ struct SessionFixedPairsView: View {
             original: original.isEmpty ? nil : original.map { Int16($0) },
             replacement: replacement?.map { Int16($0) }, enabled: enabled, uuidString: sessionID
         ) else {
-            return "保存できませんでした。設定が変わった可能性があります。一度戻って開き直してください。"
+            return String(localized: "保存できませんでした。設定が変わった可能性があります。一度戻って開き直してください。")
         }
         reload()
         NotificationCenter.default.post(name: .updateDataNotificationByEditPair, object: nil)

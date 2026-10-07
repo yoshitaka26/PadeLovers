@@ -55,6 +55,6 @@ extension SettingViewController: UIPickerViewDelegate, UIPickerViewDataSource {
     }
     
     func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
-        return String(row + 4) + "人の乱数表"
+        return String(localized: "\(row + 4)人の乱数表")
     }
 }

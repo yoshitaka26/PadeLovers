@@ -94,7 +94,7 @@ final class GameResultViewController: BaseViewController {
     
     @objc
     func back() {
-        self.confirmationAlertView(withTitle: "ホーム画面に戻ります", cancelString: "キャンセル", confirmString: "OK") {
+        self.confirmationAlertView(withTitle: String(localized: "ホーム画面に戻ります"), cancelString: String(localized: "キャンセル"), confirmString: "OK") {
             let navigationController = self.tabBarController?.parent as? UINavigationController
             navigationController?.popToRootViewController(animated: true)
         }

@@ -27,7 +27,7 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         countButton.configuration = .tinted()
         updateCountMenu()
         createButton.configuration = .filled()
-        createButton.setTitle("対戦表を作成", for: .normal)
+        createButton.setTitle(String(localized: "対戦表を作成"), for: .normal)
         createButton.addTarget(self, action: #selector(createTable), for: .touchUpInside)
         let settings = UIStackView(arrangedSubviews: [countButton, createButton])
         settings.spacing = 12
@@ -42,20 +42,20 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         top.axis = .vertical
         top.spacing = 10
         var previousConfiguration = UIButton.Configuration.tinted()
-        previousConfiguration.title = "前の試合"
+        previousConfiguration.title = String(localized: "前の試合")
         previousButton.configuration = previousConfiguration
         previousButton.addTarget(self, action: #selector(previousMatch), for: .touchUpInside)
         var nextConfiguration = UIButton.Configuration.filled()
-        nextConfiguration.title = "次の試合"
+        nextConfiguration.title = String(localized: "次の試合")
         nextButton.configuration = nextConfiguration
         nextButton.addTarget(self, action: #selector(nextMatch), for: .touchUpInside)
         var currentConfiguration = UIButton.Configuration.plain()
-        currentConfiguration.subtitle = "現在の試合を表示"
+        currentConfiguration.subtitle = String(localized: "現在の試合を表示")
         currentConfiguration.titleAlignment = .center
         currentConfiguration.titlePadding = 4
         currentButton.configuration = currentConfiguration
         currentButton.addTarget(self, action: #selector(scrollToCurrent), for: .touchUpInside)
-        currentButton.accessibilityHint = "現在の試合まで一覧を移動します"
+        currentButton.accessibilityHint = String(localized: "現在の試合まで一覧を移動します")
         let actions = UIStackView(arrangedSubviews: [previousButton, nextButton])
         actions.spacing = 12
         actions.distribution = .fillEqually
@@ -104,8 +104,8 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         }).disposed(by: disposeBag)
         viewModel.isGenerating.subscribe(onNext: { [weak self] _ in self?.updateControls() }).disposed(by: disposeBag)
         viewModel.errorAlert.subscribe(onNext: { [weak self] in
-            let alert = UIAlertController(title: "対戦表を作成できませんでした", message: "もう一度お試しください。", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "閉じる", style: .cancel))
+            let alert = UIAlertController(title: String(localized: "対戦表を作成できませんでした"), message: String(localized: "もう一度お試しください。"), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: String(localized: "閉じる"), style: .cancel))
             self?.present(alert, animated: true)
         }).disposed(by: disposeBag)
         if viewModel.numberTables.value.isEmpty {
@@ -119,6 +119,7 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         scrollToCurrent()
+        ScreenshotConfiguration.markReady(.rotation)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -133,10 +134,10 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
     }
 
     private func updateCountMenu() {
-        countButton.setTitle("\(selectedCount)人 ▾", for: .normal)
-        countButton.accessibilityLabel = "参加人数、\(selectedCount)人"
-        countButton.menu = UIMenu(title: "参加人数", children: (4...16).map { count in
-            UIAction(title: "\(count)人", state: count == selectedCount ? .on : .off) { [weak self] _ in
+        countButton.setTitle(String(localized: "\(selectedCount)人 ▾"), for: .normal)
+        countButton.accessibilityLabel = String(localized: "参加人数、\(selectedCount)人")
+        countButton.menu = UIMenu(title: String(localized: "参加人数"), children: (4...16).map { count in
+            UIAction(title: String(localized: "\(count)人"), state: count == selectedCount ? .on : .off) { [weak self] _ in
                 self?.selectedCount = count
                 self?.updateCountMenu()
             }
@@ -152,11 +153,11 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         previousButton.isEnabled = !busy && current > 0
         nextButton.isEnabled = !busy && current + 1 < total
         currentButton.isEnabled = !busy && total > 0
-        currentButton.configuration?.title = total > 0 ? "第\(current + 1)試合 / 全\(total)試合" : "対戦表を準備中"
-        currentButton.configuration?.subtitle = busy ? "作成中…" : "現在の試合を表示"
+        currentButton.configuration?.title = total > 0 ? String(localized: "第\(current + 1)試合 / 全\(total)試合") : String(localized: "対戦表を準備中")
+        currentButton.configuration?.subtitle = busy ? String(localized: "作成中…") : String(localized: "現在の試合を表示")
         let isLast = total > 0 && current + 1 == total
-        nextButton.configuration?.title = isLast ? "最後の試合" : "次の試合"
-        progressLabel.text = busy ? "\(selectedCount)人の対戦表を作成中…" : "\(viewModel.playerNumber.value)人・1コート・全\(total)試合"
+        nextButton.configuration?.title = isLast ? String(localized: "最後の試合") : String(localized: "次の試合")
+        progressLabel.text = busy ? String(localized: "\(selectedCount)人の対戦表を作成中…") : String(localized: "\(viewModel.playerNumber.value)人・1コート・全\(total)試合")
         if busy { spinner.startAnimating() } else { spinner.stopAnimating() }
         tableView.isUserInteractionEnabled = !busy
     }
@@ -166,9 +167,9 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
             viewModel.generate(playerCount: selectedCount)
             return
         }
-        let alert = UIAlertController(title: "対戦表を作り直しますか？", message: "\(selectedCount)人で新しく作成し、第1試合から始めます。現在の対戦表は置き換わります。", preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "キャンセル", style: .cancel))
-        alert.addAction(UIAlertAction(title: "作り直す", style: .default) { [weak self] _ in
+        let alert = UIAlertController(title: String(localized: "対戦表を作り直しますか？"), message: String(localized: "\(selectedCount)人で新しく作成し、第1試合から始めます。現在の対戦表は置き換わります。"), preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "キャンセル"), style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "作り直す"), style: .default) { [weak self] _ in
             guard let self else { return }
             self.viewModel.generate(playerCount: self.selectedCount)
         })
@@ -188,21 +189,21 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
         let cell = tableView.dequeueReusableCell(withIdentifier: "match", for: indexPath)
         let match = viewModel.numberTables.value[indexPath.row]
         let current = viewModel.onMatchNumber.value
-        let state = indexPath.row == current ? "現在の試合" : (indexPath.row < current ? "通過済み" : "予定")
+        let state = indexPath.row == current ? String(localized: "現在の試合") : (indexPath.row < current ? String(localized: "通過済み") : String(localized: "予定"))
         let waiting = (1...viewModel.playerNumber.value).filter { !match.contains(number: $0) }
-        let teams = "\(match.pair1.player1)・\(match.pair1.player2)   vs   \(match.pair2.player1)・\(match.pair2.player2)"
+        let teams = String(localized: "\(match.pair1.player1)・\(match.pair1.player2)   vs   \(match.pair2.player1)・\(match.pair2.player2)")
         if let card = cell as? NumberedMatchCell {
-            card.heading.text = "第\(indexPath.row + 1)試合  ·  \(state)"
+            card.heading.text = String(localized: "第\(indexPath.row + 1)試合  ·  \(state)")
             card.heading.textColor = indexPath.row == current ? view.tintColor : .secondaryLabel
             card.teams.text = teams
-            card.waiting.text = "休み  \(waiting.isEmpty ? "なし" : waiting.map(String.init).joined(separator: "・"))"
+            card.waiting.text = String(localized: "休み  \(waiting.isEmpty ? String(localized: "なし") : waiting.map(String.init).joined(separator: String(localized: "・")))")
         }
         var background = UIBackgroundConfiguration.listGroupedCell()
         background.backgroundColor = indexPath.row == current ? view.tintColor.withAlphaComponent(0.10) : .secondarySystemGroupedBackground
         cell.backgroundConfiguration = background
         cell.accessoryType = indexPath.row == current ? .checkmark : .disclosureIndicator
         cell.isAccessibilityElement = true
-        cell.accessibilityLabel = "第\(indexPath.row + 1)試合、\(state)、\(match.pair1.player1)番と\(match.pair1.player2)番 対 \(match.pair2.player1)番と\(match.pair2.player2)番、休み \(waiting.map(String.init).joined(separator: "、"))"
+        cell.accessibilityLabel = String(localized: "第\(indexPath.row + 1)試合、\(state)、\(match.pair1.player1)番と\(match.pair1.player2)番 対 \(match.pair2.player1)番と\(match.pair2.player2)番、休み \(waiting.map(String.init).joined(separator: String(localized: "、")))")
         cell.accessibilityTraits = .button
         return cell
     }
@@ -210,9 +211,9 @@ final class RandomNumberTableViewController: UIViewController, UITableViewDataSo
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         guard indexPath.row != viewModel.onMatchNumber.value else { return }
-        let alert = UIAlertController(title: "第\(indexPath.row + 1)試合に移動しますか？", message: nil, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "キャンセル", style: .cancel))
-        alert.addAction(UIAlertAction(title: "移動", style: .default) { [weak self] _ in self?.viewModel.move(to: indexPath.row) })
+        let alert = UIAlertController(title: String(localized: "第\(indexPath.row + 1)試合に移動しますか？"), message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "キャンセル"), style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "移動"), style: .default) { [weak self] _ in self?.viewModel.move(to: indexPath.row) })
         present(alert, animated: true)
     }
 }

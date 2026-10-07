@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
-    @State private var path: [Screen] = []
+    @State private var path: [Screen] = ScreenshotConfiguration.initialPath
     @State private var tab = HomeTab.play
     @State private var savedSessions: [Padel] = []
 
@@ -11,7 +11,16 @@ struct HomeView: View {
     }
 
     private enum HomeTab: String {
-        case play = "試合", members = "メンバー", records = "記録"
+        case play, members, records
+
+        // ナビゲーションタイトルは言語設定に合わせて表示する
+        var title: LocalizedStringKey {
+            switch self {
+            case .play: "試合"
+            case .members: "メンバー・コート"
+            case .records: "記録"
+            }
+        }
     }
 
     var body: some View {
@@ -29,7 +38,7 @@ struct HomeView: View {
                     .tabItem { Label("記録", systemImage: "clock") }
                     .tag(HomeTab.records)
             }
-            .navigationTitle(tab == .members ? "メンバー・コート" : tab.rawValue)
+            .navigationTitle(tab.title)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink(value: Screen.mainSetting) {

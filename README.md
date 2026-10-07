@@ -163,6 +163,23 @@ PadeLovers/
 
 ---
 
+## 🌐 多言語対応（日本語・英語）
+
+- 対応言語は日本語（開発言語）と英語。`Localizable.xcstrings` の日本語キーに英語訳を持つ。
+- 日本語・英語以外の言語の端末では英語で表示する（`Info.plist` の `CFBundleDevelopmentRegion = en`）。保存データの形式は変えていない。
+- SwiftUI の `Text("…")` などはそのまま翻訳対象になる。UIKit で文字列を代入する箇所は `String(localized:)` で包む。変数や文字列連結を `Text` に渡すと翻訳されないので、`LocalizedStringKey` か `String(localized:)` を使う。
+- ストーリーボード・XIB の文言は画面に出る前にコード側で上書きしているため、ストーリーボード自体はローカライズしていない。
+- 用語: 試合 = match、1日の集まり = session、固定ペア = fixed pair、名簿 = roster、乱数表 = **Number Rotation**（独自名。Americano / Mexicano とは名乗らず、検索キーワードにだけ入れる）。
+- 新しい文言を足したら、ビルドで生成された `.stringsdata` を `xcrun xcstringstool sync` でカタログへ取り込み、英語訳を入れる。
+
+## 📸 App Store スクリーンショット
+
+- 構成と文言は `AppStoreAssets/Screenshots/manifest.json` が正本。6枚（試合画面・開始・試合設定・選手の操作・最終結果・乱数表）を ja / en-US × iPhone 6.3" / 6.9" / iPad 13" で撮る。
+- 撮影: `Scripts/AppStoreScreenshots/capture_app_store_screenshots.sh`（共有スキーム `PadeLoversScreenshots` の `PadeLoversUITests` を実行）。
+- 撮影モード（`ScreenshotConfiguration`）は Debug ビルドで `--screenshot-mode` を付けたときだけ有効。専用の UserDefaults suite と Core Data ストアに固定データを作るため、実際の利用データには触れない。
+- アップロード: `Scripts/AppStoreScreenshots/upload_screenshots.py`（既定は dry-run。`--locale` / `--device` で1区分ずつ実行できる）。表示区分は iPhone 6.3" = `APP_IPHONE_61`、6.9" = `APP_IPHONE_67`、iPad 13" = `APP_IPAD_PRO_3GEN_129`。
+- 最終画像のレイアウトは Claude Design が担当する。生の画面は `raw/`、依頼一式は `handoff/`、納品 ZIP は `incoming/` に置き、`ingest_design.py` で検証して `final/` へ取り込む。
+
 ## 🛠 開発環境
 
 - macOS / Xcode（最新版を推奨）

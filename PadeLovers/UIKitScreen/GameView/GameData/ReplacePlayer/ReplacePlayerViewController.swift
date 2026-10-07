@@ -44,22 +44,22 @@ final class ReplacePlayerViewController: BaseViewController {
             guard let self = self else { return }
             switch type {
             case .samePlayersSelected:
-                self.infoAlertViewWithTitle(title: "同じプレイヤーを選択してます")
+                self.infoAlertViewWithTitle(title: String(localized: "同じプレイヤーを選択してます"))
             case .noReplacePlayer:
-                self.infoAlertViewWithTitle(title: "試合待ちプレイヤーがいません")
+                self.infoAlertViewWithTitle(title: String(localized: "試合待ちプレイヤーがいません"))
             case let .replacedPlayerByRandom(replacedPlayer):
                 guard let name = replacedPlayer.name else { return }
-                self.infoAlertViewWithTitle(title: "\(name)とチェンジしました") {
+                self.infoAlertViewWithTitle(title: String(localized: "\(name)とチェンジしました")) {
                     self.delegate?.returnFromReplacePlayerViewController()
                     self.dismiss(animated: true, completion: nil)
                 }
             case .replacedPlayerFromWaiting:
-                self.warningAlertView(withTitle: "プレイヤーをチェンジしました", action: {
+                self.warningAlertView(withTitle: String(localized: "プレイヤーをチェンジしました"), action: {
                     self.delegate?.returnFromReplacePlayerViewController()
                     self.dismiss(animated: true, completion: nil)
                 })
             case .replacedPlayerOnSameGame:
-                self.warningAlertView(withTitle: "同じ試合内で\nポジション変更しました", action: {
+                self.warningAlertView(withTitle: String(localized: "同じ試合内で\nポジション変更しました"), action: {
                     self.delegate?.returnFromReplacePlayerViewController()
                     self.dismiss(animated: true, completion: nil)
                 })
@@ -67,7 +67,7 @@ final class ReplacePlayerViewController: BaseViewController {
                 let row2 = self.viewModel.picker2SelectedRow.value - 1
                 let playersForeReplace = self.viewModel.playersForReplace.value
                 guard let player2 = playersForeReplace[row2].name else { return }
-                self.confirmationAlertView(withTitle: "\(player2)は試合中です", message: "他の試合と入れ替えますか？", cancelString: "キャンセル", confirmString: "OK") {
+                self.confirmationAlertView(withTitle: String(localized: "\(player2)は試合中です"), message: String(localized: "他の試合と入れ替えますか？"), cancelString: String(localized: "キャンセル"), confirmString: "OK") {
                     self.viewModel.replacePlayerFromAnotherGame.onNext(())
                     self.delegate?.returnFromReplacePlayerViewController()
                     self.dismiss(animated: true, completion: nil)
@@ -103,7 +103,7 @@ extension ReplacePlayerViewController: UIPickerViewDelegate, UIPickerViewDataSou
                 guard let players = source[pickerView.tag] else { return "" }
                 return players[row].name
             default:
-                return "ランダム"
+                return String(localized: "ランダム")
             }
         } else {
             switch pickerView.tag {

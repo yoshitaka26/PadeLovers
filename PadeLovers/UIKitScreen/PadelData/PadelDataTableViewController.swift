@@ -45,12 +45,12 @@ final class PadelDataTableViewController: BaseTableViewController {
     override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
         guard let padelID = padelData[indexPath.row].padelID else { return }
         guard coreDataManager.deletePadel(uuidString: padelID.uuidString) else {
-            infoAlertViewWithTitle(title: "試合データの削除に失敗しました")
+            infoAlertViewWithTitle(title: String(localized: "試合データの削除に失敗しました"))
             return
         }
         padelData.remove(at: indexPath.row)
         tableView.deleteRows(at: [indexPath], with: .automatic)
-        infoAlertViewWithTitle(title: "試合データを削除しました")
+        infoAlertViewWithTitle(title: String(localized: "試合データを削除しました"))
     }
     
     override func numberOfSections(in tableView: UITableView) -> Int {
@@ -58,7 +58,7 @@ final class PadelDataTableViewController: BaseTableViewController {
     }
     
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        return "試合データの管理"
+        return String(localized: "試合データの管理")
     }
     
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -71,15 +71,14 @@ final class PadelDataTableViewController: BaseTableViewController {
         let secondLabel = cell.contentView.viewWithTag(2) as! UILabel
         let dateFormatter = DateFormatter()
         dateFormatter.calendar = Calendar(identifier: .gregorian)
-        dateFormatter.locale = Locale(identifier: "ja_JP")
         dateFormatter.dateStyle = .short
         dateFormatter.timeStyle = .short
         guard let date = padelData[indexPath.row].date else { return cell }
         let dateString = dateFormatter.string(from: date)
         firstLabel.text = dateString
-        secondLabel.text = "試合数\(padelData[indexPath.row].gameCounts)"
+        secondLabel.text = String(localized: "試合数\(padelData[indexPath.row].gameCounts)")
         cell.accessoryType = .disclosureIndicator
-        cell.accessibilityHint = "保存した試合を開きます"
+        cell.accessibilityHint = String(localized: "保存した試合を開きます")
         return cell
     }
     

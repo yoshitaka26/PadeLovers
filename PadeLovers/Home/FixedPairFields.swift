@@ -25,7 +25,7 @@ struct FixedPairFields: View {
             if pairs.isEmpty { Text("固定ペアなし").foregroundStyle(.secondary) }
             ForEach(Array(pairs.enumerated()), id: \.offset) { index, pair in
                 let key = CoreDataManager.fixedPairKey(pair.map { Int16($0) })
-                let names = pair.map { id in players.first { $0.id == id }?.name ?? "不明な選手" }.joined(separator: " ＋ ")
+                let names = pair.map { id in players.first { $0.id == id }?.name ?? String(localized: "不明な選手") }.joined(separator: " ＋ ")
                 VStack(alignment: .leading, spacing: 8) {
                     Text(names)
                     if allowsPause {
@@ -39,7 +39,7 @@ struct FixedPairFields: View {
                                 if pausedPairs.contains(key) { pausedPairs.remove(key) }
                                 else { pausedPairs.insert(key) }
                             }
-                            .accessibilityLabel("\(names)の\(pausedPairs.contains(key) ? "固定を再開" : "固定を一時停止")")
+                            .accessibilityLabel(pausedPairs.contains(key) ? "\(names)の固定を再開" : "\(names)の固定を一時停止")
                         }
                         Spacer()
                         Button("登録を削除", role: .destructive) {
@@ -70,7 +70,12 @@ struct FixedPairFields: View {
         } header: {
             Text("固定ペア・\(pairs.count)組")
         } footer: {
-            Text((allowsPause ? "一時停止は再開するまで続きます。保存すると次の組み合わせから反映され、進行中の試合は変わりません。\n" : "") + "同じ人を複数のペアには登録できません。最大\(min(10, players.count / 2))組です。固定は2人とも組み合わせ候補にいる場合だけ適用します。片方が休憩中・試合中でも、もう片方は単独で出場できます。変更は次に作る組み合わせから反映されます。")
+            VStack(alignment: .leading, spacing: 4) {
+                if allowsPause {
+                    Text("一時停止は再開するまで続きます。保存すると次の組み合わせから反映され、進行中の試合は変わりません。")
+                }
+                Text("同じ人を複数のペアには登録できません。最大\(min(10, players.count / 2))組です。固定は2人とも組み合わせ候補にいる場合だけ適用します。片方が休憩中・試合中でも、もう片方は単独で出場できます。変更は次に作る組み合わせから反映されます。")
+            }
         }
         .onChange(of: first) { _, value in if second == value { second = -1 } }
         .onChange(of: available.map(\.id)) { _, ids in

@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-10-07T22:45:57Z",
+  "checkedAt": "2026-10-07T22:45:57Z",
+  "captureMode": "metadata-only",
+  "captureScope": {
+    "kind": "version",
+    "requestedVersion": "5.2.0"
+  },
+  "app": {
+    "id": "1538873089",
+    "registryKey": "padelovers",
+    "name": "PadeLovers",
+    "bundleId": "com.yoshitaka.PadeLovers"
+  },
+  "version": {
+    "id": "5fb12dfe-740d-43ad-8de0-13f5436b188a",
+    "platform": "IOS",
+    "versionString": "5.2.0",
+    "appStoreState": "PREPARE_FOR_SUBMISSION",
+    "appVersionState": "PREPARE_FOR_SUBMISSION",
+    "createdDate": "2026-10-07T15:43:46-07:00",
+    "selection": "5.2.0"
+  },
+  "localizations": [
+    {
+      "id": "5952278f-9022-46d9-b7e2-214c6325c299",
+      "locale": "en-US",
+      "screenshotSets": []
+    },
+    {
+      "id": "cf8f16c3-040d-4a8d-b104-3f0092e8e457",
+      "locale": "ja",
+      "screenshotSets": [
+        {
+          "id": "361b1e46-214a-436d-8ccf-34ed9b05c874",
+          "displayType": "APP_IPAD_PRO_129",
+          "screenshots": [
+            {
+              "order": 1,
+              "id": "e87af01c-07a7-4482-b60c-ba4129a75a29",
+              "fileName": "1.png",
+              "fileSize": 554344,
+              "sourceFileChecksum": "411adec77fdab4a76458bfda6f50fab5",
+              "assetType": "SortedJ99ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 2048,
+                "height": 2732,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/P2VbYpoejcDeMcwlCjuOLQ/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 2,
+              "id": "b271d9a7-98c4-4a3d-9c44-7fb1a8d7b56a",
+              "fileName": "2.png",
+              "fileSize": 469731,
+              "sourceFileChecksum": "499fdb696ff0bf7207fa6a648b8d4c21",
+              "assetType": "SortedJ99ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 2048,
+                "height": 2732,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/dGbFbWJH3zJPSxLkV5if7w/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 3,
+              "id": "f94b9a4f-c5f5-4bc0-9209-ff8ace1eca3f",
+              "fileName": "3.png",
+              "fileSize": 370897,
+              "sourceFileChecksum": "987859e84e5170ec9fe81105054a3477",
+              "assetType": "SortedJ99ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 2048,
+                "height": 2732,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/jGCqd4s0XM1abfyl5Wo8Rg/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 4,
+              "id": "95b154c8-abdd-49e6-9dc8-ac43676c7cb1",
+              "fileName": "4.png",
+              "fileSize": 589892,
+              "sourceFileChecksum": "3b831ead0ebfe7c09f025d7f5e8d602a",
+              "assetType": "SortedJ99ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 2048,
+                "height": 2732,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/-dh4suiDK6ghkHOnk4JNsg/{w}x{h}bb.{f}"
+              }
+            }
+          ]
+        },
+        {
+          "id": "4bba23b2-c4f9-487f-9039-9b3efe90025b",
+          "displayType": "APP_IPAD_PRO_3GEN_129",
+          "screenshots": [
+            {
+              "order": 1,
+              "id": "f8b63a6d-2fa9-4254-b8d5-3883a80ef6b6",
+              "fileName": "2.png",
+              "fileSize": 469731,
+              "sourceFileChecksum": "499fdb696ff0bf7207fa6a648b8d4c21",
+              "assetType": "SortedJ320ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 2048,
+                "height": 2732,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/dGbFbWJH3zJPSxLkV5if7w/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 2,
+              "id": "7cc87ba1-de27-4f90-8464-86fdacb2def4",
+              "fileName": "4.png",
+              "fileSize": 589892,
+              "sourceFileChecksum": "3b831ead0ebfe7c09f025d7f5e8d602a",
+              "assetType": "SortedJ320ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 2048,
+                "height": 2732,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/-dh4suiDK6ghkHOnk4JNsg/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 3,
+              "id": "d76f80e5-c0d4-4ddc-b3cd-2124965b701e",
+              "fileName": "1.png",
+              "fileSize": 554344,
+              "sourceFileChecksum": "411adec77fdab4a76458bfda6f50fab5",
+              "assetType": "SortedJ320ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 2048,
+                "height": 2732,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/P2VbYpoejcDeMcwlCjuOLQ/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 4,
+              "id": "fa540b14-53d0-4f46-ab7d-efe8f70856da",
+              "fileName": "3.png",
+              "fileSize": 370897,
+              "sourceFileChecksum": "987859e84e5170ec9fe81105054a3477",
+              "assetType": "SortedJ320ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 2048,
+                "height": 2732,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/jGCqd4s0XM1abfyl5Wo8Rg/{w}x{h}bb.{f}"
+              }
+            }
+          ]
+        },
+        {
+          "id": "4af6b82f-625b-4164-8a28-d040a5492b79",
+          "displayType": "APP_IPHONE_55",
+          "screenshots": [
+            {
+              "order": 1,
+              "id": "140b8302-70d3-4a01-b317-ac3cbde2be23",
+              "fileName": "1.png",
+              "fileSize": 414200,
+              "sourceFileChecksum": "f6954dad61808e1b6538d423d9eeb2e1",
+              "assetType": "SortedN56ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1242,
+                "height": 2208,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/W49Hcs08LkPO83nwkNc22Q/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 2,
+              "id": "bc05ee1e-4697-4a19-b0aa-45a170806d6c",
+              "fileName": "2.png",
+              "fileSize": 554716,
+              "sourceFileChecksum": "3ceeec05764d7a8ca052cb073ce45f5a",
+              "assetType": "SortedN56ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1242,
+                "height": 2208,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/bSqHkkDfxAFFBPJvn0MWfw/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 3,
+              "id": "bf99c5ce-798d-437d-b7eb-b7300705377b",
+              "fileName": "3.png",
+              "fileSize": 549133,
+              "sourceFileChecksum": "12fbe474e073b39dfb10c02c0c1a6b4b",
+              "assetType": "SortedN56ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1242,
+                "height": 2208,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/LcckdMjJkxWHFhRA7bM57A/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 4,
+              "id": "b28ce883-6b87-49f3-92ec-6a5cc8615b09",
+              "fileName": "4.png",
+              "fileSize": 574093,
+              "sourceFileChecksum": "93157645df65277971ce92d2f000025d",
+              "assetType": "SortedN56ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1242,
+                "height": 2208,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/1HxEYBZBITBSEckkHkaK7Q/{w}x{h}bb.{f}"
+              }
+            }
+          ]
+        },
+        {
+          "id": "df7f97bf-fdbe-42d8-a099-22e7668460b7",
+          "displayType": "APP_IPHONE_61",
+          "screenshots": [
+            {
+              "order": 1,
+              "id": "ecc00005-bb95-8701-800d-653036f76ed3",
+              "fileName": "01-matches.png",
+              "fileSize": 328353,
+              "sourceFileChecksum": "e09b75464ac81fbf2836d3e20b2737fd",
+              "assetType": "SortedD73ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1206,
+                "height": 2622,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/WNTi5Bpjh2eruksszNjTVw/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 2,
+              "id": "5a800005-bb95-8701-8021-b9ee3c78adb8",
+              "fileName": "02-start.png",
+              "fileSize": 387119,
+              "sourceFileChecksum": "dbef85d72a89bbcbe7354c6e6ff28702",
+              "assetType": "SortedD73ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1206,
+                "height": 2622,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/IzUGr2RttAmq_50wfm5KKA/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 3,
+              "id": "52c00005-bb95-8701-802a-385817840569",
+              "fileName": "03-setup.png",
+              "fileSize": 339839,
+              "sourceFileChecksum": "b29cfb779494cd9b7cd5d3a87bcb5f7e",
+              "assetType": "SortedD73ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1206,
+                "height": 2622,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/kDk6DA1FER9LoP6SicwxFQ/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 4,
+              "id": "3d800005-bb95-8701-8028-e1c08f95160b",
+              "fileName": "04-swap.png",
+              "fileSize": 344833,
+              "sourceFileChecksum": "e0b5339fbe1b9d6fb2384829930fd08f",
+              "assetType": "SortedD73ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1206,
+                "height": 2622,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/MpPUO01NiUyM6Uu-5zEFwQ/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 5,
+              "id": "9f000005-bb95-8701-801a-5d2b36b068f4",
+              "fileName": "05-standings.png",
+              "fileSize": 345872,
+              "sourceFileChecksum": "55fc068504daf086739e6c8cbe0b2462",
+              "assetType": "SortedD73ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1206,
+                "height": 2622,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/zCBrzskrTRYbHDL8SLGhfg/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 6,
+              "id": "62800005-bb95-8701-8028-703e509913a9",
+              "fileName": "06-rotation.png",
+              "fileSize": 274100,
+              "sourceFileChecksum": "9ff32c0e6a8721b65542bd1f313238bc",
+              "assetType": "SortedD73ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1206,
+                "height": 2622,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/tNUeQNxzFjteGRjZxJgRTA/{w}x{h}bb.{f}"
+              }
+            }
+          ]
+        },
+        {
+          "id": "672536bb-5ad6-4024-93ed-0cf987ec9399",
+          "displayType": "APP_IPHONE_67",
+          "screenshots": [
+            {
+              "order": 1,
+              "id": "5043d326-a620-4b8f-b72b-f2b19ca2fa7e",
+              "fileName": "1.png",
+              "fileSize": 533931,
+              "sourceFileChecksum": "20562e3d6408b56077170a46159322e0",
+              "assetType": "SortedD74ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1290,
+                "height": 2796,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/BFBeFiz-ErYjujwElr7mMg/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 2,
+              "id": "03e152e4-98ed-4b47-bc4a-4e0e8ac9c920",
+              "fileName": "2.png",
+              "fileSize": 716001,
+              "sourceFileChecksum": "18a41852a822d19bccd1c4c6c473a7c3",
+              "assetType": "SortedD74ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1290,
+                "height": 2796,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/CoCT6-KL0m3O19k9O5ZlEQ/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 3,
+              "id": "685ceb8b-377d-4012-88cb-43d24b24bcdc",
+              "fileName": "3.png",
+              "fileSize": 579403,
+              "sourceFileChecksum": "0420e6cb4bc55066eaca339f5d23a90c",
+              "assetType": "SortedD74ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1290,
+                "height": 2796,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/TFX69bADHjLOz-SYtu7Waw/{w}x{h}bb.{f}"
+              }
+            },
+            {
+              "order": 4,
+              "id": "6ef00101-db34-4f6a-af3d-d42538252f60",
+              "fileName": "4.png",
+              "fileSize": 759291,
+              "sourceFileChecksum": "75f99d68f01f019d32982cdc14bc013a",
+              "assetType": "SortedD74ScreenShot",
+              "assetDeliveryState": {
+                "state": "COMPLETE",
+                "errors": [],
+                "warnings": null
+              },
+              "imageAsset": {
+                "width": 1290,
+                "height": 2796,
+                "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/Srp3nxhK_HsRyAXH8OE0qQ/{w}x{h}bb.{f}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "remoteContentHash": "6dd718803585f59022ff6e6310d882c46c8e7010afbb418b6cd4268e7546890e"
+}

@@ -39,9 +39,9 @@ final class ScoreEntryViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "結果を記録"
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: justFinished ? "あとで入力" : "キャンセル", style: .plain, target: self, action: #selector(close))
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: savesAndContinues ? "保存して次へ" : "保存", style: .done, target: self, action: #selector(save))
+        title = String(localized: "結果を記録")
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: justFinished ? String(localized: "あとで入力") : String(localized: "キャンセル"), style: .plain, target: self, action: #selector(close))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: savesAndContinues ? String(localized: "保存して次へ") : String(localized: "保存"), style: .done, target: self, action: #selector(save))
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 70
         tableView.keyboardDismissMode = .onDrag
@@ -59,21 +59,21 @@ final class ScoreEntryViewController: UITableViewController {
         return 2
     }
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        if section == 1 && entryMode == 0 { return "勝敗を選択" }
-        if section == 1 && drafts.count == 1 { return "ゲーム数" }
-        if section > 0 && section <= drafts.count { return "第\(section)セット" }
+        if section == 1 && entryMode == 0 { return String(localized: "勝敗を選択") }
+        if section == 1 && drafts.count == 1 { return String(localized: "ゲーム数") }
+        if section > 0 && section <= drafts.count { return String(localized: "第\(section)セット") }
         return nil
     }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        if section == 0 { return justFinished ? "試合は終了済みです。結果はあとから入力できます。" : "保存するまで変更は反映されません。" }
-        if entryMode == 0 { return "勝敗だけで記録できます。ゲーム数は不要です。" }
-        if section == drafts.count + 1 { return "両チームのゲーム数を入力します。複数セット行った場合はセットを追加できます（最大3セット）。同数は引き分けです。" }
+        if section == 0 { return justFinished ? String(localized: "試合は終了済みです。結果はあとから入力できます。") : String(localized: "保存するまで変更は反映されません。") }
+        if entryMode == 0 { return String(localized: "勝敗だけで記録できます。ゲーム数は不要です。") }
+        if section == drafts.count + 1 { return String(localized: "両チームのゲーム数を入力します。複数セット行った場合はセットを追加できます（最大3セット）。同数は引き分けです。") }
         return nil
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
         if indexPath.section == 0 && indexPath.row == 1 {
-            let mode = UISegmentedControl(items: ["勝敗だけ", "スコアを入力"])
+            let mode = UISegmentedControl(items: [String(localized: "勝敗だけ"), String(localized: "スコアを入力")])
             mode.selectedSegmentIndex = entryMode
             mode.addAction(UIAction { [weak self, weak mode] _ in
                 guard let self, let mode else { return }
@@ -93,7 +93,7 @@ final class ScoreEntryViewController: UITableViewController {
             cell.selectionStyle = .none
         } else if indexPath.section == 0 {
             var config = cell.defaultContentConfiguration()
-            config.text = "チームA：\(MatchResultSummary.teamNames(game: game, players: players, teamA: true))\n\nチームB：\(MatchResultSummary.teamNames(game: game, players: players, teamA: false))"
+            config.text = String(localized: "チームA：\(MatchResultSummary.teamNames(game: game, players: players, teamA: true))\n\nチームB：\(MatchResultSummary.teamNames(game: game, players: players, teamA: false))")
             config.textProperties.font = .preferredFont(forTextStyle: .body)
             config.textProperties.numberOfLines = 0
             config.secondaryTextProperties.numberOfLines = 0
@@ -102,7 +102,7 @@ final class ScoreEntryViewController: UITableViewController {
         } else if entryMode == 0 {
             let outcomes = [1, -1, 0]
             var config = cell.defaultContentConfiguration()
-            config.text = ["チームAの勝ち", "チームBの勝ち", "引き分け"][indexPath.row]
+            config.text = [String(localized: "チームAの勝ち"), String(localized: "チームBの勝ち"), String(localized: "引き分け")][indexPath.row]
             config.secondaryText = indexPath.row < 2 ? MatchResultSummary.teamNames(game: game, players: players, teamA: indexPath.row == 0) : nil
             config.secondaryTextProperties.numberOfLines = 0
             cell.contentConfiguration = config
@@ -112,7 +112,7 @@ final class ScoreEntryViewController: UITableViewController {
             let set = indexPath.section - 1, team = indexPath.row
             let isGameCount = drafts.count == 1
             let label = UILabel()
-            label.text = team == 0 ? "チームA" : "チームB"
+            label.text = team == 0 ? String(localized: "チームA") : String(localized: "チームB")
             label.font = .preferredFont(forTextStyle: .body)
             label.adjustsFontForContentSizeCategory = true
             let field = UITextField()
@@ -124,11 +124,11 @@ final class ScoreEntryViewController: UITableViewController {
             field.adjustsFontForContentSizeCategory = true
             field.widthAnchor.constraint(greaterThanOrEqualToConstant: 64).isActive = true
             field.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-            field.accessibilityLabel = isGameCount ? "\(label.text ?? "")のゲーム数" : "第\(set + 1)セット・\(label.text ?? "")のスコア"
+            field.accessibilityLabel = isGameCount ? String(localized: "\(label.text ?? "")のゲーム数") : String(localized: "第\(set + 1)セット・\(label.text ?? "")のスコア")
             let stepper = UIStepper()
             stepper.maximumValue = 99
             stepper.value = Double(field.text ?? "") ?? 0
-            stepper.accessibilityLabel = isGameCount ? "\(label.text ?? "")のゲーム数を増減" : "第\(set + 1)セット・\(label.text ?? "")のスコアを増減"
+            stepper.accessibilityLabel = isGameCount ? String(localized: "\(label.text ?? "")のゲーム数を増減") : String(localized: "第\(set + 1)セット・\(label.text ?? "")のスコアを増減")
             field.addAction(UIAction { [weak self, weak field, weak stepper] _ in
                 guard let self, let field, self.drafts.indices.contains(set) else { return }
                 self.drafts[set][team] = field.text ?? ""
@@ -159,7 +159,7 @@ final class ScoreEntryViewController: UITableViewController {
         } else {
             let adds = drafts.count < 3 && indexPath.row == 0
             var config = cell.defaultContentConfiguration()
-            config.text = adds ? "セットを追加" : "最後のセットを外す"
+            config.text = adds ? String(localized: "セットを追加") : String(localized: "最後のセットを外す")
             config.image = UIImage(systemName: adds ? "plus.circle" : "minus.circle")
             config.textProperties.color = adds ? .tintColor : .systemRed
             cell.contentConfiguration = config
@@ -178,9 +178,9 @@ final class ScoreEntryViewController: UITableViewController {
         view.endEditing(true)
         if drafts.count < 3 && indexPath.row == 0 { drafts.append(["0", "0"]); tableView.reloadData() }
         else {
-            let alert = UIAlertController(title: "最後のセットを外しますか？", message: "保存すると、このセットのスコアは記録から外れます。", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "キャンセル", style: .cancel))
-            alert.addAction(UIAlertAction(title: "外す", style: .destructive) { [weak self] _ in self?.drafts.removeLast(); self?.tableView.reloadData() })
+            let alert = UIAlertController(title: String(localized: "最後のセットを外しますか？"), message: String(localized: "保存すると、このセットのスコアは記録から外れます。"), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: String(localized: "キャンセル"), style: .cancel))
+            alert.addAction(UIAlertAction(title: String(localized: "外す"), style: .destructive) { [weak self] _ in self?.drafts.removeLast(); self?.tableView.reloadData() })
             present(alert, animated: true)
         }
     }
@@ -197,8 +197,8 @@ final class ScoreEntryViewController: UITableViewController {
             saved = storage.saveResult(game: game, sets: values, playTime: playTime)
         } else { saved = false }
         guard saved else {
-            let alert = UIAlertController(title: "保存できません", message: "勝敗を選ぶか、0〜99のゲーム数を入力してください。複数セットでは両方0のセットを外してください。試合が変更・削除された場合も保存できません。", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "閉じる", style: .cancel))
+            let alert = UIAlertController(title: String(localized: "保存できません"), message: String(localized: "勝敗を選ぶか、0〜99のゲーム数を入力してください。複数セットでは両方0のセットを外してください。試合が変更・削除された場合も保存できません。"), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: String(localized: "閉じる"), style: .cancel))
             present(alert, animated: true)
             return
         }

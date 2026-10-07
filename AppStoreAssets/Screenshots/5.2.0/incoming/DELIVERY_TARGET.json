@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "deliveryType": "single-zip",
+  "app": {
+    "key": "padelovers",
+    "bundleId": "com.yoshitaka.PadeLovers"
+  },
+  "version": "5.2.0",
+  "archiveName": "padelovers__5.2.0__claude-design.zip",
+  "targetDirectory": "AppStoreAssets/Screenshots/5.2.0/incoming",
+  "targetArchivePath": "AppStoreAssets/Screenshots/5.2.0/incoming/padelovers__5.2.0__claude-design.zip",
+  "contractPath": "AppStoreAssets/Screenshots/5.2.0/incoming/DELIVERY_TARGET.json",
+  "expectedImageCount": 36,
+  "expectedImages": [
+    "ja__iphone-6.3__01-matches.png",
+    "ja__iphone-6.3__02-start.png",
+    "ja__iphone-6.3__03-setup.png",
+    "ja__iphone-6.3__04-swap.png",
+    "ja__iphone-6.3__05-standings.png",
+    "ja__iphone-6.3__06-rotation.png",
+    "ja__iphone-6.9__01-matches.png",
+    "ja__iphone-6.9__02-start.png",
+    "ja__iphone-6.9__03-setup.png",
+    "ja__iphone-6.9__04-swap.png",
+    "ja__iphone-6.9__05-standings.png",
+    "ja__iphone-6.9__06-rotation.png",
+    "ja__ipad-13__01-matches.png",
+    "ja__ipad-13__02-start.png",
+    "ja__ipad-13__03-setup.png",
+    "ja__ipad-13__04-swap.png",
+    "ja__ipad-13__05-standings.png",
+    "ja__ipad-13__06-rotation.png",
+    "en-US__iphone-6.3__01-matches.png",
+    "en-US__iphone-6.3__02-start.png",
+    "en-US__iphone-6.3__03-setup.png",
+    "en-US__iphone-6.3__04-swap.png",
+    "en-US__iphone-6.3__05-standings.png",
+    "en-US__iphone-6.3__06-rotation.png",
+    "en-US__iphone-6.9__01-matches.png",
+    "en-US__iphone-6.9__02-start.png",
+    "en-US__iphone-6.9__03-setup.png",
+    "en-US__iphone-6.9__04-swap.png",
+    "en-US__iphone-6.9__05-standings.png",
+    "en-US__iphone-6.9__06-rotation.png",
+    "en-US__ipad-13__01-matches.png",
+    "en-US__ipad-13__02-start.png",
+    "en-US__ipad-13__03-setup.png",
+    "en-US__ipad-13__04-swap.png",
+    "en-US__ipad-13__05-standings.png",
+    "en-US__ipad-13__06-rotation.png"
+  ],
+  "deliveryUI": {
+    "singleDownloadButton": true,
+    "buttonLabel": "Download all 36 screenshots (.zip)",
+    "enableWhen": "all-images-rendered-and-format-dimensions-alpha-validated"
+  },
+  "imageContract": {
+    "encodedFormat": "png",
+    "colorSpace": "sRGB",
+    "alphaChannel": "forbidden",
+    "transparencyAllowed": false,
+    "flattenAgainstFinalBackground": true,
+    "validateEveryImageBeforeZip": true
+  },
+  "zipContract": {
+    "layout": "flat-root",
+    "imagesOnly": true,
+    "includeReferenceDirectory": false,
+    "preserveNamesExactly": true
+  },
+  "ingestCommand": "python3 <skill>/scripts/ingest_claude_design.py AppStoreAssets/Screenshots/manifest.json --project-root . --incoming AppStoreAssets/Screenshots/5.2.0/incoming/padelovers__5.2.0__claude-design.zip"
+}
