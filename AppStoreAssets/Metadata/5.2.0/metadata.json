@@ -1,6 +1,6 @@
 {
   "version": "5.2.0",
-  "status": "draft（App Store Connect 未反映。反映には承認が必要）",
+  "status": "反映済み（2026-10-08、App Store Connect 5.2.0 / PREPARE_FOR_SUBMISSION）。主言語の変更は未実施",
   "appInfo": {
     "primaryLocale": {
       "current": "ja",
