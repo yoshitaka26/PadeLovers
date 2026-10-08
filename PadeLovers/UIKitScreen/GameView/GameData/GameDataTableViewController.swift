@@ -176,8 +176,11 @@ final class GameDataTableViewController: BaseTableViewController {
         let action3 = UIAlertAction(title: String(localized: "プレイヤー交代"), style: .default) { _ in
             self.openReplacement(courtID: sender.tag, playerID: nil)
         }
+        let actionRecord = UIAlertAction(title: String(localized: "PadeLogで試合を記録"), style: .default) { _ in
+            self.openPadeLog(courtID: sender.tag)
+        }
         let actionCancel = UIAlertAction(title: String(localized: "キャンセル"), style: .cancel)
-        let actions = [action3, action2, action1, actionCancel]
+        let actions = [actionRecord, action3, action2, action1, actionCancel]
         actions.forEach { alert.addAction($0) }
         
         alert.popoverPresentationController?.sourceView = sender
@@ -188,7 +191,31 @@ final class GameDataTableViewController: BaseTableViewController {
 }
 
 extension GameDataTableViewController {
-    
+    /// この対戦の4人を PadeLog（パデルの試合記録アプリ）に渡し、試合作成を開く。
+    /// 連携仕様は PadeLog 側の `MatchPrefill`（padelog://new-match、a_right / a_left / b_right / b_left）。
+    /// ドライブ（右）・レベス（左）のポジションを、PadeLog の右・左の枠にそのまま対応させる。
+    /// PadeLog が入っていなければ App Store の製品ページを開く。
+    func openPadeLog(courtID: Int) {
+        guard let court = viewModel.onCourts.value.first(where: { Int($0.courtID) == courtID }),
+              let game = court.onGame else { return }
+        let players = game.fetchAllPlayers()
+        let keys: [(PositionType, String)] = [(.driveA, "a_right"), (.backA, "a_left"), (.driveB, "b_right"), (.backB, "b_left")]
+        var components = URLComponents()
+        components.scheme = "padelog"
+        components.host = "new-match"
+        var items = [URLQueryItem(name: "source", value: "padelovers")]
+        if let name = court.name, !name.isEmpty { items.append(URLQueryItem(name: "title", value: name)) }
+        for (position, key) in keys {
+            if let name = players[position]?.name, !name.isEmpty { items.append(URLQueryItem(name: key, value: name)) }
+        }
+        components.queryItems = items
+        guard let url = components.url else { return }
+        UIApplication.shared.open(url) { opened in
+            guard !opened, let store = URL(string: "https://apps.apple.com/app/id1586424565") else { return }
+            UIApplication.shared.open(store)
+        }
+    }
+
     override func numberOfSections(in tableView: UITableView) -> Int { 2 }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {

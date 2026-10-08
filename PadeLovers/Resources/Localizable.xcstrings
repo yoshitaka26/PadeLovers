@@ -1078,6 +1078,22 @@
         }
       }
     },
+    "PadeLogで試合を記録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Match in PadeLog"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PadeLogで試合を記録"
+          }
+        }
+      }
+    },
     "PadeLovers  最終結果" : {
       "localizations" : {
         "en" : {
