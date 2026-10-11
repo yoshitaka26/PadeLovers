@@ -73,6 +73,18 @@ struct SettingView: View {
                 }
             }
 
+            Section {
+                if let url = URL(string: "https://apps.apple.com/app/id1586424565") {
+                    Link(destination: url) {
+                        Label("PadeLog — パデルの試合記録", systemImage: "arrow.up.right.square")
+                    }
+                }
+            } header: {
+                Text("関連アプリ")
+            } footer: {
+                Text("App StoreでPadeLogを表示します。")
+            }
+
             Section(header: Text("アプリ情報")) {
                 HStack {
                     Text("App Version")

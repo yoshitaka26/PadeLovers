@@ -1078,18 +1078,50 @@
         }
       }
     },
-    "PadeLogで試合を記録" : {
+    "App StoreでPadeLogを表示します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Record Match in PadeLog"
+            "value" : "View PadeLog on the App Store."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PadeLogで試合を記録"
+            "value" : "App StoreでPadeLogを表示します。"
+          }
+        }
+      }
+    },
+    "PadeLog — パデルの試合記録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PadeLog — Padel Match Journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PadeLog — パデルの試合記録"
+          }
+        }
+      }
+    },
+    "関連アプリ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Related Apps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "関連アプリ"
           }
         }
       }
