@@ -59,8 +59,14 @@ struct StartGameView: View {
             Section {
                 LabeledContent("今回の参加") { Text("\(model.selectedCount)人・\(model.courtCount)面") }
                 Button(action: start) {
-                    Label("組み合わせを作る", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    Label {
+                        Text("組み合わせを作る")
+                    } icon: {
+                        // Formのアクセント色でアイコンがボタン背景と同化するのを防ぐ。
+                        Image(systemName: "play.fill")
+                            .foregroundStyle(model.canStart ? Color.white : Color.secondary)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(!model.canStart)
