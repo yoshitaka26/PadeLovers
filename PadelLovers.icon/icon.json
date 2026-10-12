@@ -1,0 +1,40 @@
+{
+  "fill" : {
+    "automatic-gradient" : "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "ChatGPT 画像 2026年10月12日 09_43_50.png",
+          "name" : "ChatGPT 画像 2026年10月12日 09_43_50",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              -67.34370572107173,
+              80
+            ]
+          }
+        },
+        {
+          "image-name" : "ChatGPT 画像 2026年10月12日 09_43_52.png",
+          "name" : "ChatGPT 画像 2026年10月12日 09_43_52"
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}
