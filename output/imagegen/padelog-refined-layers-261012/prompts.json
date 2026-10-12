@@ -1,0 +1,15 @@
+{
+  "edits": [
+    [
+      "court",
+      "02-court.png",
+      "Edit this flat court panel layer. Preserve exact full-square transparent canvas, object position, panel bounds and geometry. Refine existing design only: make gray outer frame 20% thinner with clean uniform medium gray #707070 fill; make interior three-way court lines 30% thinner than current and a slightly lighter gray #858585, with perfectly round line caps and same endpoints. Enlarge ball by 15% around existing center, keeping it medium gray with two clear white curved seams. White panel interior stays fully opaque pure white. Remove all paper texture, gradients and shadows. Outside panel truly transparent alpha. No pencil, no background, no 3D, no glow. Keep all geometry on original canvas registration; do not center or zoom."
+    ],
+    [
+      "pencil",
+      "03-pencil.png",
+      "Edit this pencil layer for a flat app icon. Preserve EXACT full-square canvas, diagonal pencil position, size and silhouette including separate eraser cap. Uniform solid medium gray #707070 with no texture/shadow/gradient. Round BOTH ends of the narrow white diagonal inset stripe, preserving its position. Keep existing white tip inset. Add a crisp THIN solid white separation outline around pencil body AND cap, about 8 pixels at 1254 canvas resolution, so it separates from gray lines underneath. Outline has no shadow or glow. Rest of image fully transparent alpha, including large empty left and bottom areas. Keep registration, do NOT center or enlarge object. No panel, no ball, no background."
+    ]
+  ],
+  "cleanup": "Clean up ONLY alpha edges of this flat gray pencil with white outline. Preserve exact canvas, placement, size, colors and shape. The gap between detached eraser and body must be completely clean transparent, no white debris or bridges. Remove all scattered white pixels outside silhouette. Make the narrow white outer outline smooth, continuous, uniform with clean antialiasing. No black outline. Keep white interior stripe with rounded ends. Uniform gray flat face, no texture. True transparent background. No other objects. Do not zoom, crop, recenter or change proportions."
+}

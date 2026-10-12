@@ -1,0 +1,17 @@
+[
+  [
+    "background",
+    false,
+    "Separate the provided EXISTING FLAT app icon into a production compositing layer for Icon Composer. This is faithful extraction, NOT redesign. Keep original exact flat colors, geometry, line widths and ORIGINAL POSITIONS on full square canvas. No 3D, no shadows, no highlights, no texture. Do NOT center or enlarge the extracted object; preserve the source canvas coordinate system. Output ONLY the uniform pale mint background sampled from the reference, filling the entire square edge to edge. Remove all white and gray objects. Opaque uniform pale mint square."
+  ],
+  [
+    "court",
+    true,
+    "Separate the provided EXISTING FLAT app icon into a production compositing layer for Icon Composer. This is faithful extraction, NOT redesign. Keep original exact flat colors, geometry, line widths and ORIGINAL POSITIONS on full square canvas. No 3D, no shadows, no highlights, no texture. Do NOT center or enlarge the extracted object; preserve the source canvas coordinate system. Output ONLY the white rounded rectangular panel with its medium gray border, the gray three-way court corner lines inside, and small gray ball with white seams. REMOVE the diagonal pencil entirely. Reconstruct the white panel and gray right vertical border hidden behind pencil, seamlessly. Retain panel bounds approximately x22%-75%, y12.5%-87.5%; retain ball and court lines at original coordinates. Outside panel completely transparent. Inside panel stays solid white, NOT transparent. Full square transparent PNG, no mint background."
+  ],
+  [
+    "pencil",
+    true,
+    "Separate the provided EXISTING FLAT app icon into a production compositing layer for Icon Composer. This is faithful extraction, NOT redesign. Keep original exact flat colors, geometry, line widths and ORIGINAL POSITIONS on full square canvas. No 3D, no shadows, no highlights, no texture. Do NOT center or enlarge the extracted object; preserve the source canvas coordinate system. Output ONLY the diagonal gray pencil including separate eraser cap in its original upper-right position, approximately x57%-87%, y22%-52% of the canvas. Preserve its white inset tip and white thin highlight as flat graphic details. Keep the mint-colored gap between eraser and pencil body TRANSPARENT. Remove white rectangular panel, its border, ball, court lines and entire mint background; these are fully transparent. Pencil itself opaque medium gray and white. Large transparent area left and bottom is intentional for registration. Full square transparent PNG."
+  ]
+]
