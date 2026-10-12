@@ -177,6 +177,9 @@
 		E4F29F682A077811006BC063 /* MasterPlayerGroup+Additional.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F29F672A077811006BC063 /* MasterPlayerGroup+Additional.swift */; };
 		F197F09594C9BD4B6EB94A7E /* SportsPairingAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */; };
 		F990434F7F67DB2E391F9422 /* QuickPlayerReplacementViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */; };
+		710E0BD91EA34F81B226A238 /* HelpTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 078E2496CA7A4D089CD02074 /* HelpTopic.swift */; };
+		0578461940F848F9B84697D0 /* HelpTopicDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C28A00A52244EE78DA25217 /* HelpTopicDetailView.swift */; };
+		19513F3DC4324DA9979E3BC0 /* HelpScreenshotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856C5DBADD8349DAA4E9D76F /* HelpScreenshotView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -374,6 +377,9 @@
 		E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SportsPairingAdapter.swift; sourceTree = "<group>"; };
 		E70796ECB81E1E03FCDFA2C0 /* MatchResultSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchResultSummary.swift; sourceTree = "<group>"; };
 		E8911760E1ABF8DB5F2D01DD /* Pods-PadeLovers.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLovers.release.xcconfig"; path = "Target Support Files/Pods-PadeLovers/Pods-PadeLovers.release.xcconfig"; sourceTree = "<group>"; };
+		078E2496CA7A4D089CD02074 /* HelpTopic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpTopic.swift; sourceTree = "<group>"; };
+		5C28A00A52244EE78DA25217 /* HelpTopicDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpTopicDetailView.swift; sourceTree = "<group>"; };
+		856C5DBADD8349DAA4E9D76F /* HelpScreenshotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpScreenshotView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -891,6 +897,9 @@
 				E48D893F2B48D3C0000A8883 /* CommonDataViewRepresentable.swift */,
 				E48D89412B48D6BF000A8883 /* PadelDataViewRepresentable.swift */,
 				E48D89432B4A9E5C000A8883 /* StartGameViewRepresentable.swift */,
+				078E2496CA7A4D089CD02074 /* HelpTopic.swift */,
+				5C28A00A52244EE78DA25217 /* HelpTopicDetailView.swift */,
+				856C5DBADD8349DAA4E9D76F /* HelpScreenshotView.swift */,
 				E41363962B4BDAC900B1CB5E /* HowToUseView.swift */,
 				E41363922B4BC57C00B1CB5E /* DefaultGameTabView.swift */,
 				E41363982B4C1ED300B1CB5E /* MainSettingViewRepresentable.swift */,
@@ -1268,6 +1277,9 @@
 				E498854C267368AE004ECB01 /* Game+Additional.swift in Sources */,
 				E48EE3CD267753E40001E54D /* GameResultViewModel.swift in Sources */,
 				E42F21632852C2730029970D /* GameViewPairingTableViewCell.swift in Sources */,
+				710E0BD91EA34F81B226A238 /* HelpTopic.swift in Sources */,
+				0578461940F848F9B84697D0 /* HelpTopicDetailView.swift in Sources */,
+				19513F3DC4324DA9979E3BC0 /* HelpScreenshotView.swift in Sources */,
 				E41363972B4BDAC900B1CB5E /* HowToUseView.swift in Sources */,
 				E413639C2B51713F00B1CB5E /* ButtonStyle.swift in Sources */,
 				E446733226492AC40092DEFE /* InfoAlertView.swift in Sources */,

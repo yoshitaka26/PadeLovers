@@ -4,6 +4,13 @@ struct RandomNumberTableView: View {
     var body: some View {
         RandomNumberTableViewRepresentable()
             .readableScreen()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: HomeView.Screen.helpTopic(.rotation)) {
+                        Label("使い方", systemImage: "questionmark.circle")
+                    }
+                }
+            }
     }
 }
 

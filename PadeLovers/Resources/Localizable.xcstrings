@@ -1,6 +1,966 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "2人とも組み合わせ候補にいるときだけ固定します。片方が休憩中・別コートで試合中なら、その回はもう片方を通常の候補として扱います。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pair is kept together only when both players are available. If one is resting or playing on another court, the other can be matched normally."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2人とも組み合わせ候補にいるときだけ固定します。片方が休憩中・別コートで試合中なら、その回はもう片方を通常の候補として扱います。"
+          }
+        }
+      }
+    },
+    "「保存して戻る」を選びます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose “Save and Return.”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「保存して戻る」を選びます。"
+          }
+        }
+      }
+    },
+    "「対戦表を作成」で表を作り、各自の番号を決めます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Create Table” and assign each player a number."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「対戦表を作成」で表を作り、各自の番号を決めます。"
+          }
+        }
+      }
+    },
+    "「次の組み合わせ」を選び、空いているコートに試合を作ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose “Next Match” to fill the available courts."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「次の組み合わせ」を選び、空いているコートに試合を作ります。"
+          }
+        }
+      }
+    },
+    "「次の試合」で進めます。開き直すと同じ対戦表の続きに戻れます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use “Next” to advance. Reopening restores your place."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「次の試合」で進めます。開き直すと同じ対戦表の続きに戻れます。"
+          }
+        }
+      }
+    },
+    "「記録」タブで、入力したい試合をタップします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the Records tab, tap the match you want to record."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「記録」タブで、入力したい試合をタップします。"
+          }
+        }
+      }
+    },
+    "「記録」タブの「選手の記録」で、試合数や時間を確認します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Records, choose “Player Stats” to see match counts and time."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「記録」タブの「選手の記録」で、試合数や時間を確認します。"
+          }
+        }
+      }
+    },
+    "「試合組合せ」で、操作したい選手名をタップします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Matches, tap the player you want to change."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「試合組合せ」で、操作したい選手名をタップします。"
+          }
+        }
+      }
+    },
+    "「試合設定」で「試合結果を記録」をオンにします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on “Record Match Results” in Setup."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「試合設定」で「試合結果を記録」をオンにします。"
+          }
+        }
+      }
+    },
+    "「試合設定」の「固定ペアを追加・編集」を開きます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Setup, open “Add or Edit Fixed Pairs.”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「試合設定」の「固定ペアを追加・編集」を開きます。"
+          }
+        }
+      }
+    },
+    "「試合設定」を開きます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Setup."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「試合設定」を開きます。"
+          }
+        }
+      }
+    },
+    "この画面でよく使う項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help for This Screen"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この画面でよく使う項目"
+          }
+        }
+      }
+    },
+    "すべての使い方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Guides"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての使い方"
+          }
+        }
+      }
+    },
+    "ほかの使い方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Guides"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの使い方"
+          }
+        }
+      }
+    },
+    "まずはこちら" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Here"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まずはこちら"
+          }
+        }
+      }
+    },
+    "コート・参加者を変える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Courts and Players"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コート・参加者を変える"
+          }
+        }
+      }
+    },
+    "ホームに戻っても続きから" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick up where you left off"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホームに戻っても続きから"
+          }
+        }
+      }
+    },
+    "ホームの「乱数表を使う」を開き、人数を選びます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the home screen, open Number Rotation and choose the player count."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホームの「乱数表を使う」を開き、人数を選びます。"
+          }
+        }
+      }
+    },
+    "ホームの「新しく試合を始める」を開きます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the home screen, tap “Start a New Session.”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホームの「新しく試合を始める」を開きます。"
+          }
+        }
+      }
+    },
+    "ホームの「続きから」、または「保存した試合を選ぶ」から再開します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the home screen, tap “Continue” or “Choose a Saved Session.”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホームの「続きから」、または「保存した試合を選ぶ」から再開します。"
+          }
+        }
+      }
+    },
+    "一緒に組みたい2人を選んで登録します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select the two players you want to keep together."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一緒に組みたい2人を選んで登録します。"
+          }
+        }
+      }
+    },
+    "人数だけでも、名簿からでも" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a head count or your roster"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人数だけでも、名簿からでも"
+          }
+        }
+      }
+    },
+    "何をしたいですか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What would you like to do?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何をしたいですか？"
+          }
+        }
+      }
+    },
+    "使い方を検索" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search guides"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使い方を検索"
+          }
+        }
+      }
+    },
+    "使うコートと参加する選手のスイッチを切り替えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch courts and players on or off as needed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使うコートと参加する選手のスイッチを切り替えます。"
+          }
+        }
+      }
+    },
+    "使うコートや休憩する人を変更" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose active courts and resting players"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使うコートや休憩する人を変更"
+          }
+        }
+      }
+    },
+    "例：交代、固定ペア、スコア" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try: swap, fixed pairs, scores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例：交代、固定ペア、スコア"
+          }
+        }
+      }
+    },
+    "保存した試合を再開する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume a Saved Session"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存した試合を再開する"
+          }
+        }
+      }
+    },
+    "別の言葉で検索するか、検索を消して一覧をご覧ください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try another word or clear your search to browse all guides."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の言葉で検索するか、検索を消して一覧をご覧ください。"
+          }
+        }
+      }
+    },
+    "勝敗またはゲーム数を記録します。複数セットならセットを追加します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record the outcome or game score. Add sets for a multi-set match."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勝敗またはゲーム数を記録します。複数セットならセットを追加します。"
+          }
+        }
+      }
+    },
+    "参加者とコート数を選びます。1面につき4人必要です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the players and courts. Each court needs four players."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加者とコート数を選びます。1面につき4人必要です。"
+          }
+        }
+      }
+    },
+    "固定を休むときは「試合設定」でペアのスイッチをオフにします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To pause a pair, turn off its switch in Setup."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "固定を休むときは「試合設定」でペアのスイッチをオフにします。"
+          }
+        }
+      }
+    },
+    "固定ペアを設定する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Fixed Pairs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "固定ペアを設定する"
+          }
+        }
+      }
+    },
+    "待機中の選手、または入れ替える相手を選びます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a waiting player or someone to swap with."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待機中の選手、または入れ替える相手を選びます。"
+          }
+        }
+      }
+    },
+    "待機中の選手と交代・位置を入れ替え" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace a player or swap positions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待機中の選手と交代・位置を入れ替え"
+          }
+        }
+      }
+    },
+    "後から入力・まとめて記録・修正" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter later, record in order or edit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後から入力・まとめて記録・修正"
+          }
+        }
+      }
+    },
+    "操作の手順" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作の手順"
+          }
+        }
+      }
+    },
+    "最終結果の右上の「PDF」から保存・共有できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “PDF” at the top right of the final results to save or share."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終結果の右上の「PDF」から保存・共有できます。"
+          }
+        }
+      }
+    },
+    "検索に一致する項目がありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Matching Guides"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索に一致する項目がありません"
+          }
+        }
+      }
+    },
+    "次の組み合わせ・取消の違い" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next matches and cancellations"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の組み合わせ・取消の違い"
+          }
+        }
+      }
+    },
+    "画像の大きさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image Size"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像の大きさ"
+          }
+        }
+      }
+    },
+    "画像は操作例です。名前や人数は実際の設定と異なります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshots are examples. Names and player counts may differ."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像は操作例です。名前や人数は実際の設定と異なります。"
+          }
+        }
+      }
+    },
+    "画面の下にある「組み合わせを作る」をタップします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Create Matches” at the bottom of the screen."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面の下にある「組み合わせを作る」をタップします。"
+          }
+        }
+      }
+    },
+    "画面を見ながら、必要な操作だけ確認できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the steps you need, with examples from the app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面を見ながら、必要な操作だけ確認できます。"
+          }
+        }
+      }
+    },
+    "画面例" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example Screen"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面例"
+          }
+        }
+      }
+    },
+    "画面例を拡大" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlarge Screenshot"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面例を拡大"
+          }
+        }
+      }
+    },
+    "番号だけで進行・続きから再開" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play by number and resume later"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "番号だけで進行・続きから再開"
+          }
+        }
+      }
+    },
+    "登録・一時停止・再開" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Register, pause or resume a pair"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録・一時停止・再開"
+          }
+        }
+      }
+    },
+    "確認が表示されたら内容を確認し、試合画面で変更を確かめます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review any confirmation, then check the updated match."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認が表示されたら内容を確認し、試合画面で変更を確かめます。"
+          }
+        }
+      }
+    },
+    "終わったコートの「試合終了」をタップします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Finish Match” on the court that has finished."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終わったコートの「試合終了」をタップします。"
+          }
+        }
+      }
+    },
+    "終了して次の試合へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish and Play Again"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了して次の試合へ"
+          }
+        }
+      }
+    },
+    "結果の記録がオンなら、「最終結果を見る」で順位を確認できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With result recording on, tap “View Final Standings” for standings."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果の記録がオンなら、「最終結果を見る」で順位を確認できます。"
+          }
+        }
+      }
+    },
+    "結果の記録がオンなら、勝敗やスコアを入力します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If result recording is on, enter the outcome or score."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果の記録がオンなら、勝敗やスコアを入力します。"
+          }
+        }
+      }
+    },
+    "結果・スコアを入力する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Results and Scores"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果・スコアを入力する"
+          }
+        }
+      }
+    },
+    "補足・注意点" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details and Tips"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補足・注意点"
+          }
+        }
+      }
+    },
+    "試合画面の右上にあるホームボタンをタップします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the home button at the top right of the session."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試合画面の右上にあるホームボタンをタップします。"
+          }
+        }
+      }
+    },
+    "進行中のコートをオフにする場合は、先に試合を終了または取り消します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before switching off an occupied court, finish or cancel its match."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進行中のコートをオフにする場合は、先に試合を終了または取り消します。"
+          }
+        }
+      }
+    },
+    "選手の記録・最終結果・PDF" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Player records, standings and PDF"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選手の記録・最終結果・PDF"
+          }
+        }
+      }
+    },
+    "選手を交代する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace a Player"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選手を交代する"
+          }
+        }
+      }
+    },
+    "順位・時間を見て共有する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View and Share Results"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "順位・時間を見て共有する"
+          }
+        }
+      }
+    },
     "" : {
       "localizations" : {
         "en" : {

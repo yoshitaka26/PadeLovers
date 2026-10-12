@@ -7,6 +7,7 @@ struct HomeView: View {
 
     enum Screen: Hashable {
         case gameSetting, gameRecord, gameStart, randomNumber, uses, mainSetting, savedSessions
+        case contextualHelp(HelpTopic.Context), helpTopic(HelpTopic)
         case gameStartDefault(groupID: String? = nil, padelID: UUID? = nil, showGames: Bool = false)
     }
 
@@ -63,12 +64,26 @@ struct HomeView: View {
                 case .gameRecord: PadelDataView(onOpen: openSavedSession).navigationTitle("記録")
                 case .randomNumber: RandomNumberTableView().navigationTitle("乱数表")
                 case .uses: HowToUseView().navigationTitle("使い方")
+                case let .contextualHelp(context): HowToUseView(context: context)
+                case let .helpTopic(topic): HelpTopicDetailView(topic: topic, showAllGuides: showAllHelp)
                 case .mainSetting: MainSettingView().navigationTitle("設定")
                 case .savedSessions: sessionList
                 }
             }
         }
         .tint(.appSpecialRed)
+    }
+
+    private func showAllHelp() {
+        // 説明画面を積み重ねず、元の操作画面へ戻れる深さを維持する。
+        guard !path.isEmpty else { return }
+        path.removeLast()
+        if path.last == .uses { return }
+        if let last = path.last, case .contextualHelp = last {
+            path[path.count - 1] = .uses
+        } else {
+            path.append(.uses)
+        }
     }
 
     private var playHome: some View {

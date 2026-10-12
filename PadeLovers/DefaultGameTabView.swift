@@ -27,6 +27,14 @@ struct DefaultGameTabView: View {
     enum Screen {
         case gameSetting, gameData, gameResult
 
+        var helpContext: HelpTopic.Context {
+            switch self {
+            case .gameSetting: .setup
+            case .gameData: .matches
+            case .gameResult: .records
+            }
+        }
+
         var title: LocalizedStringKey {
             switch self {
             case .gameSetting:
@@ -72,7 +80,7 @@ struct DefaultGameTabView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { path.append(.uses) } label: { Label("使い方", systemImage: "questionmark.circle") }
+                Button { path.append(.contextualHelp(selection.helpContext)) } label: { Label("使い方", systemImage: "questionmark.circle") }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showAlert = true } label: { Label("試合を保存して戻る", systemImage: "house") }

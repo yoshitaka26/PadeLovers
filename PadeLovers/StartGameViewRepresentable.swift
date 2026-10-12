@@ -79,6 +79,13 @@ struct StartGameView: View {
         .readableScreen()
         .navigationTitle("新しい試合")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: HomeView.Screen.helpTopic(.start)) {
+                    Label("使い方", systemImage: "questionmark.circle")
+                }
+            }
+        }
         .onChange(of: model.useRoster) { _, _ in model.fixedPairs = []; model.adjustCourtCount() }
         .onChange(of: model.selectedParticipants.map(\.id)) { _, _ in model.adjustCourtCount() }
         .onChange(of: model.groupID) { _, _ in model.loadParticipants() }

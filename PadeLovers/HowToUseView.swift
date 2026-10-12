@@ -1,48 +1,88 @@
-//
-//  HowToUseView.swift
-//  PadeLovers
-//
-//  Created by Yoshitaka Tanaka on 2024/01/08.
-//  Copyright © 2024 Yoshitaka. All rights reserved.
-//
-
 import SwiftUI
 
 struct HowToUseView: View {
+    var context: HelpTopic.Context = .general
+    @State private var searchText = ""
+
+    private var isSearching: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var matches: [HelpTopic] {
+        HelpTopic.allCases.filter { $0.matches(searchText) }
+    }
+
     var body: some View {
         List {
-            Section("試合を始める") {
-                Text("「新しく試合を始める」から人数または名簿、コート数を選びます。")
-                Text("作成した試合は保存され、あとから再開できます。")
-            }
-            Section("交代と固定ペア") {
-                Text("試合画面の選手名から、名前の変更や入れ替えができます。待機中の選手はコート一覧の下で確認できます。")
-                Text("固定ペアは試合設定から登録・一時停止できます。変更は次の組み合わせから反映され、進行中の試合は変わりません。")
-            }
-            Section("終了と次の試合") {
-                Text("試合終了で試合回数と履歴に加算します。実施しなかった試合は「交代・組み直し」から取り消します。")
-                Text("終了後に「次の組み合わせ」を選ぶと、空いているコートに試合を作ります。")
-            }
-            Section("コートの変更") {
-                Text("使用するコートは1面以上必要です。進行中の試合があるコートをオフにするには、「試合組合せ」で先に試合を終了するか、取り消してください。")
-            }
-            Section("乱数表の続きから") {
-                Text("人数・対戦順・現在の試合は自動で保存されます。ホームに戻ったりアプリを閉じたりしても、次に開くと続きから使えます。「対戦表を作成」で作り直したときだけ、保存済みの表を置き換えます。")
-            }
-            Section("結果は後からでも") {
-                Text("「試合結果を記録」がオンのとき、勝敗・スコアを入力し、最終結果を確認できます。オフでは試合数・時間・試合回数の変更のみ表示します。保存済みの結果は保持されます。")
-                Text("勝敗だけでも、ゲーム数を入力しても記録できます。複数セット行った場合は、スコア入力でセットを追加します。入力済みの試合もタップして修正できます。")
-                Text("「未入力をまとめて記録」で順に入力できます。途中で閉じても保存済みの結果は残ります。")
-            }
-            Section("順位・時間・共有") {
-                Text("順位は勝利数順で、同じ勝利数なら同順位です。未入力は勝敗に含めず、記録のない選手には順位を付けません。")
-                Text("プレイ時間は組み合わせ作成から終了までの記録時間です。途中交代した場合は、終了時の選手に試合全体の時間を計上します。過去に時間が残っていない試合は集計に含みません。")
-                Text("普段は「選手の記録」で試合数・時間を確認し、選手をタップして試合回数を変更できます。「最終結果を見る」で順位と全員の成績を表示し、PDFを保存・共有できます。")
+            if !isSearching {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("何をしたいですか？")
+                            .font(.title2.bold())
+                            .accessibilityAddTraits(.isHeader)
+                        Text("画面を見ながら、必要な操作だけ確認できます。")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Section(context == .general ? String(localized: "まずはこちら") : String(localized: "この画面でよく使う項目")) {
+                    ForEach(context.topics) { topic in
+                        topicLink(topic)
+                    }
+                }
+                Section("ほかの使い方") {
+                    ForEach(HelpTopic.allCases.filter { !context.topics.contains($0) }) { topic in
+                        topicLink(topic)
+                    }
+                }
+            } else {
+                ForEach(matches) { topic in
+                    topicLink(topic)
+                }
             }
         }
+        .listStyle(.insetGrouped)
+        .overlay {
+            if isSearching && matches.isEmpty {
+                ContentUnavailableView {
+                    Label("検索に一致する項目がありません", systemImage: "magnifyingglass")
+                } description: {
+                    Text("別の言葉で検索するか、検索を消して一覧をご覧ください。")
+                } actions: {
+                    Button("すべての使い方") { searchText = "" }
+                }
+            }
+        }
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("例：交代、固定ペア、スコア"))
+        .readableScreen()
+        .navigationTitle("使い方")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func topicLink(_ topic: HelpTopic) -> some View {
+        let content = topic.content
+        return NavigationLink(value: HomeView.Screen.helpTopic(topic)) {
+            HStack(spacing: 16) {
+                Image(systemName: content.symbol)
+                    .font(.title2)
+                    .foregroundStyle(Color.appSpecialRed)
+                    .frame(width: 44, height: 44)
+                    .background(Color.appSpecialRed.opacity(0.1), in: .rect(cornerRadius: 12))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(content.title)
+                        .font(.headline)
+                    Text(content.subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 4)
+            }
+        }
+        .accessibilityIdentifier("help.topic.\(topic.rawValue)")
     }
 }
 
 #Preview {
-    HowToUseView()
+    NavigationStack { HowToUseView() }
 }
