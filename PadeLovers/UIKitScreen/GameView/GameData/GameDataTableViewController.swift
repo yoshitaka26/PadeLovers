@@ -135,11 +135,20 @@ final class GameDataTableViewController: BaseTableViewController {
     }
     private func offerNextMatch() {
         viewModel.loadGameData.onNext(())
-        guard CoreDataManager.shared.returnEmptyCourtNum(uuidString: viewModel.padelID.value) > 0 else { return }
+        // 組み合わせた試合を最後までやりきった瞬間をレビュー依頼の成功体験とする。
+        // 「次の組み合わせ」アラートとシステムの依頼が重ならないよう、アラートを閉じた後に伝える。
+        let notifyGameCompleted = { ReviewRequestCoordinator.shared.notifySuccess("game_completed") }
+        guard CoreDataManager.shared.returnEmptyCourtNum(uuidString: viewModel.padelID.value) > 0 else {
+            notifyGameCompleted()
+            return
+        }
         let alert = UIAlertController(title: String(localized: "試合が終了しました"), message: String(localized: "空いているコートに次の組み合わせを作れます。"), preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: String(localized: "あとで"), style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "あとで"), style: .cancel) { _ in
+            notifyGameCompleted()
+        })
         alert.addAction(UIAlertAction(title: String(localized: "次の組み合わせ"), style: .default) { [weak self] _ in
             self?.viewModel.organizeGame.onNext(())
+            notifyGameCompleted()
         })
         present(alert, animated: true)
     }

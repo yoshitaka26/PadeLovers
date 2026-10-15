@@ -261,3 +261,21 @@ PadeLovers/
 ### 配布ビルドの計測
 
 FirebaseはDebug以外で初期化します。自動テストではAnalytics収集を無効にし、テスト操作を本番の利用実績へ混ぜません。
+
+### 障害検知（Crashlytics）
+
+設計は `DevDocs/Crashlytics共通設計.md`。`firebase-ios-sdk` の `FirebaseCrashlytics` プロダクトで致命的クラッシュを自動収集し、ターゲット最後の Run Script「Upload Crashlytics Symbols」で dSYM をアップロードします。
+
+- `CrashReportingManager`（`Service/`）だけが SDK を import します。`FirebaseApp.configure()` の直後に `configure()` を呼び、`build_configuration` を custom key に設定します。
+- Firebase を初期化しない Debug ビルドでは SDK に触れません。自動テスト中は収集を無効にします。
+- 非致命的エラーの記録（`record(error:operation:metadata:)`）はまだ呼び出し箇所がありません。選手名・名簿名などの入力値は送りません。
+
+### レビュー依頼
+
+設計は `DevDocs/レビュー獲得共通設計.md`（テンプレート v1.0）。判定は `ReviewRequestCoordinator`（テンプレートのコピー、編集しない）に集約し、アプリ固有の値は `ReviewRequestConfiguration+App.swift` に書きます。
+
+- 発火点: 試合終了後、「試合が終了しました」アラートを閉じた時点（`GameDataTableViewController.offerNextMatch()`、source `game_completed`）。結果入力シートを経由した場合も、閉じた後に同じ処理を通ります。
+- 条件: 起動2回以上、成功3回以上、前回の依頼から60日以上、過去365日で3回まで。スクリーンショット撮影モードでは出しません。
+- Remote Config は未導入のため、上記はテンプレートの既定値で固定です。
+- 設定の「アプリレビュー → 協力する」は、App Store の投稿ページを必ず開きます（`openWriteReviewPage()`）。
+- 計測: `review_prompt_requested` / `review_write_page_opened`（パラメータ `source`）。GA4 のカスタムディメンション `source` は、サービスアカウントの権限付与待ちで未登録です。

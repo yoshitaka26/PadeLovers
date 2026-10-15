@@ -181,6 +181,10 @@
 		E4F29F682A077811006BC063 /* MasterPlayerGroup+Additional.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F29F672A077811006BC063 /* MasterPlayerGroup+Additional.swift */; };
 		F197F09594C9BD4B6EB94A7E /* SportsPairingAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */; };
 		F990434F7F67DB2E391F9422 /* QuickPlayerReplacementViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */; };
+		E4CA00022FD0000100A1B2C3 /* CrashReportingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00012FD0000100A1B2C3 /* CrashReportingManager.swift */; };
+		E4CA00042FD0000100A1B2C3 /* ReviewRequestCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00032FD0000100A1B2C3 /* ReviewRequestCoordinator.swift */; };
+		E4CA00062FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00052FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift */; };
+		E4CA00082FD0000100A1B2C3 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = E4CA00072FD0000100A1B2C3 /* FirebaseCrashlytics */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -382,6 +386,9 @@
 		E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SportsPairingAdapter.swift; sourceTree = "<group>"; };
 		E70796ECB81E1E03FCDFA2C0 /* MatchResultSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchResultSummary.swift; sourceTree = "<group>"; };
 		E8911760E1ABF8DB5F2D01DD /* Pods-PadeLovers.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLovers.release.xcconfig"; path = "Target Support Files/Pods-PadeLovers/Pods-PadeLovers.release.xcconfig"; sourceTree = "<group>"; };
+		E4CA00012FD0000100A1B2C3 /* CrashReportingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CrashReportingManager.swift"; sourceTree = "<group>"; };
+		E4CA00032FD0000100A1B2C3 /* ReviewRequestCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewRequestCoordinator.swift"; sourceTree = "<group>"; };
+		E4CA00052FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewRequestConfiguration+App.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -408,6 +415,7 @@
 				E4BCC9AD2B52CCF3005F65F0 /* PopupView in Frameworks */,
 				B7C49D69804C4EA3B9AA5C13 /* Pods_PadeLovers.framework in Frameworks */,
 				E4BCC99E2B52B2A2005F65F0 /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */,
+				E4CA00082FD0000100A1B2C3 /* FirebaseCrashlytics in Frameworks */,
 				411CC6F27054773A99773C96 /* SportsPairing in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -759,6 +767,9 @@
 				E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */,
 				80B571F368FDBB1EF1337877 /* FixedPairStorage.swift */,
 				77CEE5B7ED10AC4FFA8E09B5 /* ScreenshotConfiguration.swift */,
+				E4CA00012FD0000100A1B2C3 /* CrashReportingManager.swift */,
+				E4CA00032FD0000100A1B2C3 /* ReviewRequestCoordinator.swift */,
+				E4CA00052FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift */,
 			);
 			path = Service;
 			sourceTree = "<group>";
@@ -1019,6 +1030,7 @@
 				E47F20272547D56B00996B19 /* Resources */,
 				B70A5C5A315480C27E1CF6B7 /* [CP] Embed Pods Frameworks */,
 				E481F411263ABED400D2B879 /* Run Script-SwiftLint */,
+				E4CA00092FD0000100A1B2C3 /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
 			);
@@ -1027,6 +1039,7 @@
 			name = PadeLovers;
 			packageProductDependencies = (
 				E4BCC99D2B52B2A2005F65F0 /* FirebaseAnalyticsWithoutAdIdSupport */,
+				E4CA00072FD0000100A1B2C3 /* FirebaseCrashlytics */,
 				E4BCC9AC2B52CCF3005F65F0 /* PopupView */,
 				F620B4FB12EB85516CCA0C63 /* SportsPairing */,
 			);
@@ -1216,6 +1229,32 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
+		E4CA00092FD0000100A1B2C3 /* Upload Crashlytics Symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}.debug.dylib",
+			);
+			name = "Upload Crashlytics Symbols";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -1242,6 +1281,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				E48D89442B4A9E5C000A8883 /* StartGameViewRepresentable.swift in Sources */,
+				E4CA00022FD0000100A1B2C3 /* CrashReportingManager.swift in Sources */,
+				E4CA00042FD0000100A1B2C3 /* ReviewRequestCoordinator.swift in Sources */,
+				E4CA00062FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift in Sources */,
 				E433EA552684BA0D00EFC20B /* Score+CoreDataProperties.swift in Sources */,
 				E4F29F682A077811006BC063 /* MasterPlayerGroup+Additional.swift in Sources */,
 				E42F215F2852C24B0029970D /* GameViewCourtTableViewCell.swift in Sources */,
@@ -1734,6 +1776,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = AF9CD95DFA4662B217861D1E /* XCRemoteSwiftPackageReference "SportsPairing" */;
 			productName = SportsPairing;
+		};
+		E4CA00072FD0000100A1B2C3 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E4BCC99C2B52B2A2005F65F0 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
 		};
 /* End XCSwiftPackageProductDependency section */
 

@@ -25,6 +25,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 自動テストの操作を本番の利用実績へ混ぜない。
         Analytics.setAnalyticsCollectionEnabled(NSClassFromString("XCTestCase") == nil)
         #endif
+        // Firebase 未初期化（Debug）のときは内部で何もしない。
+        CrashReportingManager.shared.configure()
+        // レビュー依頼の「最低起動回数」判定に使う
+        ReviewRequestCoordinator.shared.recordLaunch()
 
         // UserDefaultsセットアップ
         UserDefaultsUtil.shared.appLastLaunchDate = Date()

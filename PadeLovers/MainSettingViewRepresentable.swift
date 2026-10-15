@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-import StoreKit
 
 struct MainSettingView: View {
     var body: some View {
@@ -31,26 +30,8 @@ struct SettingView: View {
                     Text("アプリレビュー")
                     Spacer()
                     Button(action: {
-                        guard let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else { return }
-                        // 最後にリクエストした日から1ヶ月たっていればレビューをリクエスト
-                        if UserDefaultsUtil.shared.isReviewRequested {
-                            if UserDefaultsUtil.shared.reviewRequestedDate.addingTimeInterval(60 * 60 * 24 * 30) < Date() {
-                                SKStoreReviewController.requestReview(in: scene)
-                                UserDefaultsUtil.shared.reviewRequestedDate = Date()
-                            } else {
-                                let appId = "1538873089"
-                                    guard let writeReviewURL = URL(string: "https://apps.apple.com/app/id\(appId)?action=write-review")
-                                    else { return }
-
-                                    if UIApplication.shared.canOpenURL(writeReviewURL) {
-                                        UIApplication.shared.open(writeReviewURL, options: [:], completionHandler: nil)
-                                    }
-                            }
-                        } else {
-                            SKStoreReviewController.requestReview(in: scene)
-                            UserDefaultsUtil.shared.isReviewRequested = true
-                            UserDefaultsUtil.shared.reviewRequestedDate = Date()
-                        }
+                        // ユーザー自身が押した操作なので、OS が表示を見送る可能性のあるシステムの依頼は使わず、必ず投稿ページを開く。
+                        ReviewRequestCoordinator.shared.openWriteReviewPage()
                     }, label: {
                         Text("協力する")
                     })
