@@ -278,4 +278,4 @@ FirebaseはDebug以外で初期化します。自動テストではAnalytics収�
 - 条件: 起動2回以上、成功3回以上、前回の依頼から60日以上、過去365日で3回まで。スクリーンショット撮影モードでは出しません。
 - Remote Config は未導入のため、上記はテンプレートの既定値で固定です。
 - 設定の「アプリレビュー → 協力する」は、App Store の投稿ページを必ず開きます（`openWriteReviewPage()`）。
-- 計測: `review_prompt_requested` / `review_write_page_opened`（パラメータ `source`）。GA4 のカスタムディメンション `source` は、サービスアカウントの権限付与待ちで未登録です。
+- 計測: `review_prompt_requested` / `review_write_page_opened`（パラメータ `source`）。GA4 のカスタムディメンション `source` は登録済み（2026-10-20、プロパティ 372847485、説明「イベントの発生元（レビュー依頼・購入画面などの入口）」）。登録日より前のデータは集計できない。
