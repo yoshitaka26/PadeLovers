@@ -21,8 +21,9 @@
 - サムネイル: catalog/Screenshots_5.2.0.jpg
 - 容量: 54.0MB（126ファイル）
 - 画像の削除: —
+- 副産物の削除: 2026-10-22（ゴミ箱へ、53ファイル・29.2MB）
 
-## Screenshots/remote/assets/5.0.0 — current（下書き・要確認）
+## Screenshots/remote/assets/5.0.0 — retired（2026-10-22 確定）
 
 - 種類: ASC の控え
 - 作成: 2026-10-07（ファイルの最古の更新日からの推定）
@@ -35,4 +36,4 @@
 - 関連ログ: なし
 - サムネイル: catalog/Screenshots_remote_assets_5.0.0.jpg
 - 容量: 7.7MB（16ファイル）
-- 画像の削除: —
+- 画像の削除: 2026-10-22（ゴミ箱へ、16ファイル・7.7MB）
