@@ -31,3 +31,17 @@ AppStoreAssets/Screenshots/*/handoff/*.jpg
 AppStoreAssets/Screenshots/*/handoff/reference/
 AppStoreAssets/Screenshots/*/incoming/*.zip
 AppStoreAssets/Screenshots/remote/assets/
+
+# App Store 掲載素材: 画像・動画・ZIP は Git で管理しない（DevDocs/App Store掲載素材の世代管理.md）
+AppStoreAssets/**/*.png
+AppStoreAssets/**/*.jpg
+AppStoreAssets/**/*.jpeg
+AppStoreAssets/**/*.heic
+AppStoreAssets/**/*.mov
+AppStoreAssets/**/*.mp4
+AppStoreAssets/**/*.m4v
+AppStoreAssets/**/*.zip
+!AppStoreAssets/catalog/*.jpg
+!AppStoreAssets/AppIcon/**
+!AppStoreAssets/IAPReview/**
+!AppStoreAssets/InAppPurchases/**
