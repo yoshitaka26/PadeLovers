@@ -45,3 +45,4 @@ AppStoreAssets/**/*.zip
 !AppStoreAssets/AppIcon/**
 !AppStoreAssets/IAPReview/**
 !AppStoreAssets/InAppPurchases/**
+AppStoreAssets/**/.DS_Store
