@@ -1,3 +1,13 @@
+## ビルド情報
+- Scheme: PadeLovers
+- Bundle ID: com.yoshitaka.PadeLovers
+- プロジェクトファイル: PadeLovers.xcworkspace
+- 最低対応 iOS バージョン: iOS 17.0
+- 検証シミュレーター: iPhone 17 Pro（iOS 26.4）。この環境には iPhone 16 Pro がないため代替する。
+- Xcode: 26.4（SportsPairing は Swift 6 対応ツールチェーンが必要。アプリの言語モードは Swift 5 を維持）
+- ビルド: `xcodebuild -workspace PadeLovers.xcworkspace -scheme PadeLovers -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build`
+- テスト: 上記の `build` を `test` に変更。
+
 # 開発時の Git 運用
 
 - 開発は `main` ブランチのみで行う。
@@ -34,3 +44,7 @@
 - 固定ペアは2人とも今回の組み合わせ候補にいる場合だけ適用する。片方が休憩中・別コートで試合中なら、その回の固定は適用せず、残る選手を通常の候補として扱う。登録・手動停止状態は変更せず、2人とも候補に戻れば固定を再適用する。
 
 - 「4人だけ選ぶ」モードは廃止。試合開始は保存・再開可能な2対2のペア生成に統一する。SportsPairingライブラリ自体の機能は削除しない。
+
+## 検証
+- ビルドと単体テストは `Scripts/verify.sh` で確認する(`VERIFY_SKIP_TESTS=1` でビルドだけ、`VERIFY_CONFIGURATION=Release` でリリース構成)
+- Claude Code では、ビルドに関わる変更があると Stop フックが同じスクリプトをビルドまで実行する(テストは完了監査と配信前に手動で通す)。止めたいときは `SKIP_VERIFY_HOOK=1`
