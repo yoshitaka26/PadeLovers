@@ -72,6 +72,7 @@ struct HelpTopicDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $enlargedTopic) { topic in
             HelpScreenshotView(topic: topic)
+                .analyticsScreen("help_screenshot")
         }
     }
 }

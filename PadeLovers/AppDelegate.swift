@@ -24,6 +24,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         FirebaseApp.configure()
         // 自動テストの操作を本番の利用実績へ混ぜない。
         Analytics.setAnalyticsCollectionEnabled(NSClassFromString("XCTestCase") == nil)
+        // 画面記録は自動記録（Info.plist で停止）ではなく、積み重ね方式の手動記録に一本化する。
+        // screen_class にも画面名を入れる（空だと SDK が内部の型名で補い、GA4 で読めない）
+        AnalyticsScreenTracker.shared.logScreenView = { name in
+            Analytics.logEvent(AnalyticsEventScreenView, parameters: [
+                AnalyticsParameterScreenName: name,
+                AnalyticsParameterScreenClass: name
+            ])
+        }
         #endif
         // Firebase 未初期化（Debug）のときは内部で何もしない。
         CrashReportingManager.shared.configure()

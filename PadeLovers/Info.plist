@@ -43,6 +43,8 @@
 	<string></string>
 	<key>FacebookDisplayName</key>
 	<string>PadeLovers</string>
+	<key>FirebaseAutomaticScreenReportingEnabled</key>
+	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationCategoryType</key>

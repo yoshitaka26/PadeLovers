@@ -29,13 +29,16 @@ struct HomeView: View {
             TabView(selection: $tab) {
                 playHome
                     .readableScreen()
+                    .analyticsScreen("home")
                     .tabItem { Label("試合", systemImage: "figure.tennis") }
                     .tag(HomeTab.play)
                 CommonDataView()
+                    .analyticsScreen("members")
                     .tabItem { Label("メンバー", systemImage: "person.2") }
                     .tag(HomeTab.members)
                 records
                     .readableScreen()
+                    .analyticsScreen("records")
                     .tabItem { Label("記録", systemImage: "clock") }
                     .tag(HomeTab.records)
             }
@@ -58,16 +61,17 @@ struct HomeView: View {
                 switch screen {
                 case .gameStart:
                     StartGameView(path: $path)
+                        .analyticsScreen("game_start")
                 case let .gameStartDefault(groupID, padelID, showGames):
                     DefaultGameTabView(path: $path, groupID: groupID, padelID: padelID, startWithGames: showGames)
-                case .gameSetting: CommonDataView().navigationTitle("メンバー・コート")
-                case .gameRecord: PadelDataView(onOpen: openSavedSession).navigationTitle("記録")
-                case .randomNumber: RandomNumberTableView().navigationTitle("乱数表")
-                case .uses: HowToUseView().navigationTitle("使い方")
-                case let .contextualHelp(context): HowToUseView(context: context)
-                case let .helpTopic(topic): HelpTopicDetailView(topic: topic, showAllGuides: showAllHelp)
-                case .mainSetting: MainSettingView().navigationTitle("設定")
-                case .savedSessions: sessionList
+                case .gameSetting: CommonDataView().navigationTitle("メンバー・コート").analyticsScreen("members")
+                case .gameRecord: PadelDataView(onOpen: openSavedSession).navigationTitle("記録").analyticsScreen("records")
+                case .randomNumber: RandomNumberTableView().navigationTitle("乱数表").analyticsScreen("random_number")
+                case .uses: HowToUseView().navigationTitle("使い方").analyticsScreen("how_to_use")
+                case let .contextualHelp(context): HowToUseView(context: context).analyticsScreen("how_to_use")
+                case let .helpTopic(topic): HelpTopicDetailView(topic: topic, showAllGuides: showAllHelp).analyticsScreen("help_topic")
+                case .mainSetting: MainSettingView().navigationTitle("設定").analyticsScreen("settings")
+                case .savedSessions: sessionList.analyticsScreen("saved_sessions")
                 }
             }
         }

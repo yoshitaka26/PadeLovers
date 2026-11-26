@@ -1,6 +1,8 @@
 import UIKit
 
 final class QuickPlayerReplacementViewController: UITableViewController {
+    /// 画面記録（モーダルを閉じたら背面の画面を記録し直す）
+    private let analyticsScreen = AnalyticsScreenUIKitTracker("player_replacement")
     private let sessionID: String
     private let courtID: Int
     private var source: Player?
@@ -23,7 +25,13 @@ final class QuickPlayerReplacementViewController: UITableViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        analyticsScreen.viewDidAppear()
         ScreenshotConfiguration.markReady(.swap)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        analyticsScreen.viewDidDisappear(of: self)
     }
 
     override func viewDidLoad() {

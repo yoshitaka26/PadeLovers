@@ -262,6 +262,16 @@ PadeLovers/
 
 FirebaseはDebug以外で初期化します。自動テストではAnalytics収集を無効にし、テスト操作を本番の利用実績へ混ぜません。
 
+### 画面の記録（screen_view）
+
+5.5.0 から、Firebase の自動の画面記録を止め（`Info.plist` の `FirebaseAutomaticScreenReportingEnabled = false`）、共通テンプレート `Service/AnalyticsScreenTracking.swift`（v1.0、無編集）の積み重ね方式で手動記録に一本化しました。以前は手動の記録が1つも無く、GA4 の利用時間の100%が画面名なしでした。
+
+- SwiftUI の画面は `.analyticsScreen("名前")`、UIKit のモーダルは `Service/AnalyticsScreenUIKit.swift` の `AnalyticsScreenUIKitTracker` を `viewDidAppear` / `viewDidDisappear` から呼びます。モーダルを閉じると背面の画面を記録し直します
+- 試合画面の3タブ（UIKit をホストしたもの）は、SwiftUI 側のタブに名前を付けています
+- 画面名: `home` `members` `records` `game_start` `game_setting` `game_data` `game_result` `random_number` `how_to_use` `help_topic` `help_screenshot` `settings` `saved_sessions` `session_fixed_pairs` `fixed_pair_edit`（以上 SwiftUI）、`score_entry` `player_replacement` `appearance_adjustment` `final_results` `fixed_pair`（以上 UIKit）
+- アラート・アクションシート・共有シートは画面にしません。その間の時間は背面の画面に付きます。PDF のプレビューは `final_results` に含みます
+- `screen_view` の回数は「その画面が前面に来た回数」と読みます（モーダルを閉じた分だけ増えます）
+
 ### 障害検知（Crashlytics）
 
 設計は `DevDocs/Crashlytics共通設計.md`。`firebase-ios-sdk` の `FirebaseCrashlytics` プロダクトで致命的クラッシュを自動収集し、ターゲット最後の Run Script「Upload Crashlytics Symbols」で dSYM をアップロードします。

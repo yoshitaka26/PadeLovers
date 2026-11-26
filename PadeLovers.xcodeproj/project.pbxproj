@@ -12,6 +12,7 @@
 		19513F3DC4324DA9979E3BC0 /* HelpScreenshotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856C5DBADD8349DAA4E9D76F /* HelpScreenshotView.swift */; };
 		20EEE2A00AB32802AB380EC8 /* FixedPairSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A894C45D1314A1697093E2D /* FixedPairSelectionView.swift */; };
 		2B83CCEFF19E52E824254889 /* FixedPairStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B571F368FDBB1EF1337877 /* FixedPairStorage.swift */; };
+		2BFCC1984314D9BECEE747C9 /* AnalyticsScreenStackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7FB26ED2BFA873F32205D05 /* AnalyticsScreenStackTests.swift */; };
 		2F03DF720829CEF28FE04EB0 /* GameSetupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C3F8F30D7DCB43590E660F /* GameSetupViewModel.swift */; };
 		33079D86F697FACC74EEE2CC /* FixedPairFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957715E5CB74D1A4A8CFE365 /* FixedPairFields.swift */; };
 		35FE9871DCBE1C08008FF278 /* AppStoreScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6C570155F763BC2BD1A09A7 /* AppStoreScreenshotUITests.swift */; };
@@ -21,17 +22,19 @@
 		710E0BD91EA34F81B226A238 /* HelpTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 078E2496CA7A4D089CD02074 /* HelpTopic.swift */; };
 		77DE602AB31B588352230854 /* PlayerNameEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F553EE7189F9A98DE7486EE /* PlayerNameEditor.swift */; };
 		81E95CE3932DB1A2D25D9A0A /* SportsPairingIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99B4F087DD335E6876BD1116 /* SportsPairingIntegrationTests.swift */; };
+		9670539DB3C00C73B7C7367E /* AnalyticsScreenUIKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9FC35D86D5973B439D9AF23 /* AnalyticsScreenUIKit.swift */; };
 		98E66EAB85CCBF5C6AE3C99C /* ScreenshotConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CEE5B7ED10AC4FFA8E09B5 /* ScreenshotConfiguration.swift */; };
 		A1993B70ADBC364ABE35872F /* ScoreEntryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DE44E2C6A05C8F001BA37C5 /* ScoreEntryViewController.swift */; };
 		B3DDA01D3680DF16B85AC425 /* MatchResultSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70796ECB81E1E03FCDFA2C0 /* MatchResultSummary.swift */; };
 		B7C49D69804C4EA3B9AA5C13 /* Pods_PadeLovers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BBB530121C8F675D2684E078 /* Pods_PadeLovers.framework */; };
-		CDE100000000000000000002 /* PadeLovers/Service/AppearanceAdjustment.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000001 /* PadeLovers/Service/AppearanceAdjustment.swift */; };
-		CDE100000000000000000004 /* PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000003 /* PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift */; };
-		CDE100000000000000000006 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000005 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsReport.swift */; };
-		CDE100000000000000000008 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000007 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsViewController.swift */; };
-		CDE10000000000000000000A /* PadeLovers/Extensions/View+ReadableScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000009 /* PadeLovers/Extensions/View+ReadableScreen.swift */; };
+		CDE100000000000000000002 /* AppearanceAdjustment.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000001 /* AppearanceAdjustment.swift */; };
+		CDE100000000000000000004 /* AppearanceAdjustmentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */; };
+		CDE100000000000000000006 /* FinalResultsReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000005 /* FinalResultsReport.swift */; };
+		CDE100000000000000000008 /* FinalResultsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000007 /* FinalResultsViewController.swift */; };
+		CDE10000000000000000000A /* View+ReadableScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE100000000000000000009 /* View+ReadableScreen.swift */; };
 		DA4C8BDF97F9894E4496A1CD /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E19AA198F274817DB851FF83 /* Foundation.framework */; };
 		DAA641EBD387D7804CD58CD4 /* GameSetupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47EAEA75293DB8CE6BAB44CC /* GameSetupTests.swift */; };
+		DB3E8FAB2A492262C27BBDB8 /* AnalyticsScreenTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFABF73F0CB2B53BCB0010F2 /* AnalyticsScreenTracking.swift */; };
 		DB66A4C3E975FF7C8EF382B6 /* SessionFixedPairsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB8DD44F3D2018C3A143A4E8 /* SessionFixedPairsView.swift */; };
 		E4060F94307C704E00FEE443 /* PadelLovers.icon in Resources */ = {isa = PBXBuildFile; fileRef = E4060F93307C704E00FEE443 /* PadelLovers.icon */; };
 		E406DEAD2690092F00DF22F8 /* PadelData.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E406DEAC2690092E00DF22F8 /* PadelData.storyboard */; };
@@ -172,6 +175,10 @@
 		E4C4343226815979006652A7 /* CourtTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = E4C4343026815979006652A7 /* CourtTableViewCell.xib */; };
 		E4C4343726822601006652A7 /* CommonPlayerDataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4C4343626822601006652A7 /* CommonPlayerDataModel.swift */; };
 		E4C4343B26822672006652A7 /* CommonDataBrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4C4343A26822672006652A7 /* CommonDataBrain.swift */; };
+		E4CA00022FD0000100A1B2C3 /* CrashReportingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00012FD0000100A1B2C3 /* CrashReportingManager.swift */; };
+		E4CA00042FD0000100A1B2C3 /* ReviewRequestCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00032FD0000100A1B2C3 /* ReviewRequestCoordinator.swift */; };
+		E4CA00062FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00052FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift */; };
+		E4CA00082FD0000100A1B2C3 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = E4CA00072FD0000100A1B2C3 /* FirebaseCrashlytics */; };
 		E4D131E927B27F2D0034B2D0 /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = E4D131E827B27F2D0034B2D0 /* Settings.bundle */; };
 		E4E3DA252673AA8F0009D809 /* ReplacePlayerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4E3DA242673AA8F0009D809 /* ReplacePlayerViewModel.swift */; };
 		E4F29F632A076DE9006BC063 /* MasterPlayerGroup+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F29F5F2A076DE9006BC063 /* MasterPlayerGroup+CoreDataClass.swift */; };
@@ -181,10 +188,6 @@
 		E4F29F682A077811006BC063 /* MasterPlayerGroup+Additional.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F29F672A077811006BC063 /* MasterPlayerGroup+Additional.swift */; };
 		F197F09594C9BD4B6EB94A7E /* SportsPairingAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */; };
 		F990434F7F67DB2E391F9422 /* QuickPlayerReplacementViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */; };
-		E4CA00022FD0000100A1B2C3 /* CrashReportingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00012FD0000100A1B2C3 /* CrashReportingManager.swift */; };
-		E4CA00042FD0000100A1B2C3 /* ReviewRequestCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00032FD0000100A1B2C3 /* ReviewRequestCoordinator.swift */; };
-		E4CA00062FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CA00052FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift */; };
-		E4CA00082FD0000100A1B2C3 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = E4CA00072FD0000100A1B2C3 /* FirebaseCrashlytics */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -225,12 +228,14 @@
 		B35F29C29295ADF1AEC300BC /* QuickPlayerReplacementViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickPlayerReplacementViewController.swift; sourceTree = "<group>"; };
 		B6C570155F763BC2BD1A09A7 /* AppStoreScreenshotUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppStoreScreenshotUITests.swift; sourceTree = "<group>"; };
 		BBB530121C8F675D2684E078 /* Pods_PadeLovers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PadeLovers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		BFABF73F0CB2B53BCB0010F2 /* AnalyticsScreenTracking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsScreenTracking.swift; sourceTree = "<group>"; };
 		C7B1F4A29920525DF1781D21 /* MatchResultsViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchResultsViewController.swift; sourceTree = "<group>"; };
-		CDE100000000000000000001 /* PadeLovers/Service/AppearanceAdjustment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/Service/AppearanceAdjustment.swift; sourceTree = SOURCE_ROOT; };
-		CDE100000000000000000003 /* PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift; sourceTree = SOURCE_ROOT; };
-		CDE100000000000000000005 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsReport.swift; sourceTree = SOURCE_ROOT; };
-		CDE100000000000000000007 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsViewController.swift; sourceTree = SOURCE_ROOT; };
-		CDE100000000000000000009 /* PadeLovers/Extensions/View+ReadableScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PadeLovers/Extensions/View+ReadableScreen.swift"; sourceTree = SOURCE_ROOT; };
+		C9FC35D86D5973B439D9AF23 /* AnalyticsScreenUIKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsScreenUIKit.swift; sourceTree = "<group>"; };
+		CDE100000000000000000001 /* AppearanceAdjustment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/Service/AppearanceAdjustment.swift; sourceTree = SOURCE_ROOT; };
+		CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift; sourceTree = SOURCE_ROOT; };
+		CDE100000000000000000005 /* FinalResultsReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsReport.swift; sourceTree = SOURCE_ROOT; };
+		CDE100000000000000000007 /* FinalResultsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsViewController.swift; sourceTree = SOURCE_ROOT; };
+		CDE100000000000000000009 /* View+ReadableScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PadeLovers/Extensions/View+ReadableScreen.swift"; sourceTree = SOURCE_ROOT; };
 		DB8DD44F3D2018C3A143A4E8 /* SessionFixedPairsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SessionFixedPairsView.swift; sourceTree = "<group>"; };
 		DDD353E3F444B3138FD5B8D6 /* GameSetupParticipant.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameSetupParticipant.swift; sourceTree = "<group>"; };
 		E19AA198F274817DB851FF83 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -374,6 +379,9 @@
 		E4C4343026815979006652A7 /* CourtTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CourtTableViewCell.xib; sourceTree = "<group>"; };
 		E4C4343626822601006652A7 /* CommonPlayerDataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommonPlayerDataModel.swift; sourceTree = "<group>"; };
 		E4C4343A26822672006652A7 /* CommonDataBrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommonDataBrain.swift; sourceTree = "<group>"; };
+		E4CA00012FD0000100A1B2C3 /* CrashReportingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReportingManager.swift; sourceTree = "<group>"; };
+		E4CA00032FD0000100A1B2C3 /* ReviewRequestCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRequestCoordinator.swift; sourceTree = "<group>"; };
+		E4CA00052FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewRequestConfiguration+App.swift"; sourceTree = "<group>"; };
 		E4D131E827B27F2D0034B2D0 /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = Settings.bundle; sourceTree = "<group>"; };
 		E4E3DA242673AA8F0009D809 /* ReplacePlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplacePlayerViewModel.swift; sourceTree = "<group>"; };
 		E4F29F342A068F9E006BC063 /* PadeLovers 2.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "PadeLovers 2.xcdatamodel"; sourceTree = "<group>"; };
@@ -385,10 +393,8 @@
 		E4F9D37E283735AA00759465 /* PadeLovers.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PadeLovers.entitlements; sourceTree = "<group>"; };
 		E59DCE790C7D34CB1508E161 /* SportsPairingAdapter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SportsPairingAdapter.swift; sourceTree = "<group>"; };
 		E70796ECB81E1E03FCDFA2C0 /* MatchResultSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchResultSummary.swift; sourceTree = "<group>"; };
+		E7FB26ED2BFA873F32205D05 /* AnalyticsScreenStackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsScreenStackTests.swift; sourceTree = "<group>"; };
 		E8911760E1ABF8DB5F2D01DD /* Pods-PadeLovers.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PadeLovers.release.xcconfig"; path = "Target Support Files/Pods-PadeLovers/Pods-PadeLovers.release.xcconfig"; sourceTree = "<group>"; };
-		E4CA00012FD0000100A1B2C3 /* CrashReportingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CrashReportingManager.swift"; sourceTree = "<group>"; };
-		E4CA00032FD0000100A1B2C3 /* ReviewRequestCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewRequestCoordinator.swift"; sourceTree = "<group>"; };
-		E4CA00052FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReviewRequestConfiguration+App.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -510,6 +516,7 @@
 				E4103C8F2794007100E12348 /* GamePlayerViewModelTest.swift */,
 				99B4F087DD335E6876BD1116 /* SportsPairingIntegrationTests.swift */,
 				47EAEA75293DB8CE6BAB44CC /* GameSetupTests.swift */,
+				E7FB26ED2BFA873F32205D05 /* AnalyticsScreenStackTests.swift */,
 			);
 			path = PadeLoversTests;
 			sourceTree = "<group>";
@@ -581,11 +588,11 @@
 				E43C707B267AC46800E28E8A /* RecordScoreViewController.swift */,
 				E43C707E267AC4CC00E28E8A /* ReordScoreViewModel.swift */,
 				1DE44E2C6A05C8F001BA37C5 /* ScoreEntryViewController.swift */,
-				CDE100000000000000000007 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsViewController.swift */,
-				CDE100000000000000000009 /* PadeLovers/Extensions/View+ReadableScreen.swift */,
-				CDE100000000000000000005 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsReport.swift */,
-				CDE100000000000000000003 /* PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift */,
-				CDE100000000000000000001 /* PadeLovers/Service/AppearanceAdjustment.swift */,
+				CDE100000000000000000007 /* FinalResultsViewController.swift */,
+				CDE100000000000000000009 /* View+ReadableScreen.swift */,
+				CDE100000000000000000005 /* FinalResultsReport.swift */,
+				CDE100000000000000000003 /* AppearanceAdjustmentViewController.swift */,
+				CDE100000000000000000001 /* AppearanceAdjustment.swift */,
 			);
 			path = RecordScore;
 			sourceTree = "<group>";
@@ -769,6 +776,8 @@
 				77CEE5B7ED10AC4FFA8E09B5 /* ScreenshotConfiguration.swift */,
 				E4CA00012FD0000100A1B2C3 /* CrashReportingManager.swift */,
 				E4CA00032FD0000100A1B2C3 /* ReviewRequestCoordinator.swift */,
+				C9FC35D86D5973B439D9AF23 /* AnalyticsScreenUIKit.swift */,
+				BFABF73F0CB2B53BCB0010F2 /* AnalyticsScreenTracking.swift */,
 				E4CA00052FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift */,
 			);
 			path = Service;
@@ -1176,13 +1185,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PadeLovers/Pods-PadeLovers-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PadeLovers/Pods-PadeLovers-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1206,28 +1211,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if which \"${PODS_ROOT}/SwiftLint/swiftlint\" >/dev/null; then\n${PODS_ROOT}/SwiftLint/swiftlint\nelse\necho \"warning: SwiftLint not installed, download from https://github.com/realm/SwiftLint\"\nfi\n";
-		};
-		F5BC0ADF6AAA7DBB028FC5BE /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-PadeLovers-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
 		};
 		E4CA00092FD0000100A1B2C3 /* Upload Crashlytics Symbols */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1255,6 +1238,28 @@
 			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
 			showEnvVarsInLog = 0;
 		};
+		F5BC0ADF6AAA7DBB028FC5BE /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-PadeLovers-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -1273,6 +1278,7 @@
 				E4103C902794007100E12348 /* GamePlayerViewModelTest.swift in Sources */,
 				81E95CE3932DB1A2D25D9A0A /* SportsPairingIntegrationTests.swift in Sources */,
 				DAA641EBD387D7804CD58CD4 /* GameSetupTests.swift in Sources */,
+				2BFCC1984314D9BECEE747C9 /* AnalyticsScreenStackTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1283,6 +1289,8 @@
 				E48D89442B4A9E5C000A8883 /* StartGameViewRepresentable.swift in Sources */,
 				E4CA00022FD0000100A1B2C3 /* CrashReportingManager.swift in Sources */,
 				E4CA00042FD0000100A1B2C3 /* ReviewRequestCoordinator.swift in Sources */,
+				9670539DB3C00C73B7C7367E /* AnalyticsScreenUIKit.swift in Sources */,
+				DB3E8FAB2A492262C27BBDB8 /* AnalyticsScreenTracking.swift in Sources */,
 				E4CA00062FD0000100A1B2C3 /* ReviewRequestConfiguration+App.swift in Sources */,
 				E433EA552684BA0D00EFC20B /* Score+CoreDataProperties.swift in Sources */,
 				E4F29F682A077811006BC063 /* MasterPlayerGroup+Additional.swift in Sources */,
@@ -1412,11 +1420,11 @@
 				B3DDA01D3680DF16B85AC425 /* MatchResultSummary.swift in Sources */,
 				6B2BF8E84BD70DBDA1D38F23 /* MatchResultsViewController.swift in Sources */,
 				A1993B70ADBC364ABE35872F /* ScoreEntryViewController.swift in Sources */,
-				CDE10000000000000000000A /* PadeLovers/Extensions/View+ReadableScreen.swift in Sources */,
-				CDE100000000000000000008 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsViewController.swift in Sources */,
-				CDE100000000000000000006 /* PadeLovers/UIKitScreen/GameView/GameResult/FinalResultsReport.swift in Sources */,
-				CDE100000000000000000004 /* PadeLovers/UIKitScreen/GameView/GameResult/AppearanceAdjustmentViewController.swift in Sources */,
-				CDE100000000000000000002 /* PadeLovers/Service/AppearanceAdjustment.swift in Sources */,
+				CDE10000000000000000000A /* View+ReadableScreen.swift in Sources */,
+				CDE100000000000000000008 /* FinalResultsViewController.swift in Sources */,
+				CDE100000000000000000006 /* FinalResultsReport.swift in Sources */,
+				CDE100000000000000000004 /* AppearanceAdjustmentViewController.swift in Sources */,
+				CDE100000000000000000002 /* AppearanceAdjustment.swift in Sources */,
 				98E66EAB85CCBF5C6AE3C99C /* ScreenshotConfiguration.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1772,15 +1780,15 @@
 			package = E4BCC9AB2B52CCF3005F65F0 /* XCRemoteSwiftPackageReference "PopupView" */;
 			productName = PopupView;
 		};
-		F620B4FB12EB85516CCA0C63 /* SportsPairing */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = AF9CD95DFA4662B217861D1E /* XCRemoteSwiftPackageReference "SportsPairing" */;
-			productName = SportsPairing;
-		};
 		E4CA00072FD0000100A1B2C3 /* FirebaseCrashlytics */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E4BCC99C2B52B2A2005F65F0 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCrashlytics;
+		};
+		F620B4FB12EB85516CCA0C63 /* SportsPairing */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AF9CD95DFA4662B217861D1E /* XCRemoteSwiftPackageReference "SportsPairing" */;
+			productName = SportsPairing;
 		};
 /* End XCSwiftPackageProductDependency section */
 

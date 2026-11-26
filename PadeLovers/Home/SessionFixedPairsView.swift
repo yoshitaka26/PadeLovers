@@ -56,8 +56,10 @@ struct SessionFixedPairsView: View {
                     onSave: { selected, enabled in save(original: editingPair, replacement: selected, enabled: enabled) },
                     onDelete: editingPair.isEmpty ? nil : { save(original: editingPair, replacement: nil, enabled: false) }
                 )
+                .analyticsScreen("fixed_pair_edit")
             }
             .onAppear { if !loaded { reload() } }
+            .analyticsScreen("session_fixed_pairs")
         }
         // 編集中のスワイプ終了による入力の消失を防ぐ。戻る操作では下書きを破棄できる。
         .tint(.appSpecialRed)

@@ -2,6 +2,8 @@ import UIKit
 import PDFKit
 
 final class FinalResultsViewController: UITableViewController {
+    /// 画面記録（モーダルを閉じたら背面の画面を記録し直す）
+    private let analyticsScreen = AnalyticsScreenUIKitTracker("final_results")
     private let report: FinalResultsReport
     private var leaders: [FinalResultsReport.Row] { report.rows.filter { ($0.rank ?? Int.max) <= 3 } }
     init(report: FinalResultsReport) {
@@ -11,7 +13,13 @@ final class FinalResultsViewController: UITableViewController {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        analyticsScreen.viewDidAppear()
         ScreenshotConfiguration.markReady(.standings)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        analyticsScreen.viewDidDisappear(of: self)
     }
 
     override func viewDidLoad() {

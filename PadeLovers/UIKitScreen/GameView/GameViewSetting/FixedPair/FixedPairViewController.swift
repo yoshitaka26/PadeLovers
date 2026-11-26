@@ -9,6 +9,8 @@
 import UIKit
 
 final class FixedPairViewController: BaseViewController {
+    /// 画面記録（モーダルを閉じたら背面の画面を記録し直す）
+    private let analyticsScreen = AnalyticsScreenUIKitTracker("fixed_pair")
     
     @IBOutlet private weak var pair1Picker: UIPickerView!
     @IBOutlet private weak var pair2Picker: UIPickerView!
@@ -20,6 +22,16 @@ final class FixedPairViewController: BaseViewController {
     var pairing: PairingType?
     private var nameData: [String] = []
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        analyticsScreen.viewDidAppear()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        analyticsScreen.viewDidDisappear(of: self)
+    }
+
     override func bind() {
         rxViewDidLoad.subscribe(onNext: { [weak self] in
             guard let self = self else { return }
