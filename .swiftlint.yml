@@ -197,6 +197,8 @@ excluded:
 
 - DIKit
 - SourcePackages
+# 検証スクリプトのビルド出力（SPM の取得物を含む）。lint 対象に入るとアーカイブが失敗する
+- build
 - Generated
 - R.generated.swift
 - PadeLovers/R.generated.swift
