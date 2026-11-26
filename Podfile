@@ -28,6 +28,14 @@ post_install do |installer|
         end
     end
 
+    # Pod の最低対応 iOS をアプリ（17.0）に揃える。
+    # RxSwift などの podspec は iOS 9.0 を指定しており、Xcode 27.2 では対応範囲（15.0〜）外としてビルドが止まるため
+    installer.pods_project.targets.each do |target|
+        target.build_configurations.each do |config|
+            config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
+        end
+    end
+
     # Fix bundle targets' 'Signing Certificate' to 'Sign to Run Locally'
     installer.pods_project.targets.each do |target|
         if target.respond_to?(:product_type) and target.product_type == "com.apple.product-type.bundle"
