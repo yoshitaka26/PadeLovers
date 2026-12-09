@@ -90,45 +90,52 @@ struct HomeView: View {
         }
     }
 
+    // ホームは「新しい試合」を最優先にし、説明文は置かない（詳しい説明は使い方へ）。
     private var playHome: some View {
-        List {
-            if let previous = savedSessions.first, let id = previous.padelID {
-                Section("前回の試合") {
-                    NavigationLink(value: Screen.gameStartDefault(padelID: id, showGames: true)) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label("続きから", systemImage: "play.circle.fill")
-                                .font(.headline)
-                            sessionDescription(previous)
-                        }
-                        .padding(.vertical, 8)
-                    }
-                    NavigationLink("保存した試合を選ぶ", value: Screen.savedSessions)
-                }
-            }
-            Section {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("集まったら、すぐに試合。")
+        ScrollView {
+            VStack(spacing: 16) {
+                NavigationLink(value: Screen.gameStart) {
+                    Label("新しい試合", systemImage: "plus")
                         .font(.title2.bold())
-                    Text("人数だけでも、いつものメンバーでも。参加者とコートを選んで組み合わせを作れます。")
-                        .foregroundStyle(.secondary)
-                    NavigationLink(value: Screen.gameStart) {
-                        Label("新しく試合を始める", systemImage: "plus")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.borderedProminent)
+                        .frame(maxWidth: .infinity, minHeight: 96)
                 }
-                .padding(.vertical, 8)
-            }
-            Section("番号で手軽に") {
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.roundedRectangle(radius: 20))
                 NavigationLink(value: Screen.randomNumber) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("乱数表を使う", systemImage: "tablecells")
-                            .font(.headline)
-                        Text("4〜16人の対戦表を、名前の登録なしで作成")
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 8)
+                    Label("乱数表", systemImage: "tablecells")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                 }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.roundedRectangle(radius: 16))
+            }
+            .padding()
+            .padding(.top, 8)
+        }
+        .background(Color(.systemGroupedBackground))
+        .safeAreaInset(edge: .bottom) {
+            // 続きからは補助的な導線なので、1行で画面下に置く。
+            if let previous = savedSessions.first, let id = previous.padelID {
+                NavigationLink(value: Screen.gameStartDefault(padelID: id, showGames: true)) {
+                    HStack {
+                        Label("続きから", systemImage: "play.circle.fill")
+                            .font(.headline)
+                        Spacer()
+                        if let date = previous.date {
+                            Text(date, format: .dateTime.month().day().hour().minute())
+                                .foregroundStyle(.secondary)
+                        }
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .padding()
+                    .frame(minHeight: 56)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal)
+                .padding(.bottom, 8)
             }
         }
     }

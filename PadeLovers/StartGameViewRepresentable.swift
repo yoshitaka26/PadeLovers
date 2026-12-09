@@ -4,77 +4,93 @@ struct StartGameView: View {
     @Binding var path: [HomeView.Screen]
     @StateObject private var model = GameSetupViewModel()
 
+    @State private var showsFixedPairs = false
+
+    // 説明文は置かず、必要な詳細は右上の使い方に任せる。主ボタンは画面下に固定する。
     var body: some View {
         Form {
             Section {
-                Picker("参加者の選び方", selection: $model.useRoster) {
-                    Text("人数だけで始める").tag(false)
-                    Text("名簿から選ぶ").tag(true)
+                Picker("参加者", selection: $model.useRoster) {
+                    Text("人数だけ").tag(false)
+                    Text("名簿から").tag(true)
                 }
+                .pickerStyle(.segmented)
                 if model.useRoster {
                     Picker("グループ", selection: $model.groupID) {
                         ForEach(model.groups, id: \.objectID) { group in
                             Text(group.name ?? String(localized: "グループ")).tag(group.id?.uuidString ?? "")
                         }
                     }
-                    LabeledContent("選択中") { Text("\(model.selectedCount)人") }
-                    HStack {
-                        Button("全員選択") { model.selectAllParticipants(true) }
-                            .disabled(model.participants.allSatisfy(\.isSelected))
-                        Spacer()
-                        Button("選択を解除") { model.selectAllParticipants(false) }
-                            .disabled(model.selectedCount == 0)
+                } else {
+                    Stepper(value: $model.playerCount, in: 4...21) {
+                        valueRow("人数", value: "\(model.playerCount)人")
                     }
-                    .buttonStyle(.borderless)
+                }
+            }
+            Section {
+                Stepper(value: $model.courtCount, in: 1...model.maximumCourts) {
+                    valueRow("コート", value: "\(model.courtCount)面")
+                }
+                Button { showsFixedPairs = true } label: {
+                    HStack {
+                        valueRow("固定ペア", value: model.fixedPairs.isEmpty ? String(localized: "なし") : String(localized: "\(model.fixedPairs.count)組"))
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                .foregroundStyle(.primary)
+                Toggle("結果を記録", isOn: $model.recordScores)
+            }
+            if model.useRoster {
+                // 名簿の一覧は長くなるので最後に置き、コートや固定ペアが埋もれないようにする。
+                Section {
                     if model.participants.isEmpty {
-                        Text("この名簿にはメンバーがいません。「メンバー」タブで登録するか、人数だけで始められます。")
+                        Text("メンバーがいません")
                             .foregroundStyle(.secondary)
+                    } else {
+                        HStack {
+                            Button("全員選択") { model.selectAllParticipants(true) }
+                                .disabled(model.participants.allSatisfy(\.isSelected))
+                            Spacer()
+                            Button("選択を解除") { model.selectAllParticipants(false) }
+                                .disabled(model.selectedCount == 0)
+                        }
+                        .buttonStyle(.borderless)
                     }
                     ForEach($model.participants) { $player in
                         Toggle(player.name, isOn: $player.isSelected)
                     }
-                } else {
-                    Stepper("参加人数 \(model.playerCount)人", value: $model.playerCount, in: 4...21)
                 }
-            } header: {
-                Text("参加者")
-            } footer: {
-                Text(model.useRoster ? "今日参加するメンバーを選んでください。名簿自体は変更されません。" : "名前の登録は不要です。プレイヤー1、2…の番号で始められます。")
             }
-            Section {
-                Stepper("使用コート \(model.courtCount)面", value: $model.courtCount, in: 1...model.maximumCourts)
-            } header: {
-                Text("コート")
-            } footer: {
-                Text("1面につき4人必要です。参加人数に合わせて最大3面まで使用できます。")
-            }
-            Section {
-                Toggle("試合結果を記録", isOn: $model.recordScores)
-            } header: {
-                Text("試合記録")
-            } footer: {
-                Text("オンにすると勝敗やスコアを記録できます。試合は保存され、あとから再開できます。")
-            }
-            FixedPairFields(players: model.selectedParticipants, pairs: $model.fixedPairs)
-            Section {
-                LabeledContent("今回の参加") { Text("\(model.selectedCount)人・\(model.courtCount)面") }
-                Button(action: start) {
-                    Label {
-                        Text("組み合わせを作る")
-                    } icon: {
-                        // Formのアクセント色でアイコンがボタン背景と同化するのを防ぐ。
-                        Image(systemName: "play.fill")
-                            .foregroundStyle(model.canStart ? Color.white : Color.secondary)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(!model.canStart)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
                 if model.selectedCount < 4 {
-                    Text("参加者を4人以上選んでください。")
+                    Text("4人以上で作れます")
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                Button(action: start) {
+                    Label("組み合わせを作る", systemImage: "play.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.roundedRectangle(radius: 16))
+                .disabled(!model.canStart)
             }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.bar)
+        }
+        .navigationDestination(isPresented: $showsFixedPairs) {
+            Form {
+                FixedPairFields(players: model.selectedParticipants, pairs: $model.fixedPairs)
+            }
+            .readableScreen()
+            .navigationTitle("固定ペア")
+            .navigationBarTitleDisplayMode(.inline)
         }
         .readableScreen()
         .navigationTitle("新しい試合")
@@ -98,6 +114,16 @@ struct StartGameView: View {
             get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } }
         )) { Button("閉じる", role: .cancel) { model.errorMessage = nil } }
         message: { Text(model.errorMessage ?? "") }
+    }
+
+    private func valueRow(_ title: LocalizedStringKey, value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
     }
 
     private func start() {

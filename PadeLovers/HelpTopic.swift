@@ -119,7 +119,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
                 steps: [
                     String(localized: "試合画面の右上にあるホームボタンをタップします。"),
                     String(localized: "「保存して戻る」を選びます。"),
-                    String(localized: "ホームの「続きから」、または「保存した試合を選ぶ」から再開します。")
+                    String(localized: "ホームの「続きから」、または「記録」タブから再開します。")
                 ],
                 notes: [
                     String(localized: "作成した試合は保存され、あとから再開できます。")

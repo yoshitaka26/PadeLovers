@@ -7842,6 +7842,86 @@
           }
         }
       }
+    },
+    "人数だけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By count"
+          }
+        }
+      }
+    },
+    "名簿から" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From roster"
+          }
+        }
+      }
+    },
+    "人数" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Players"
+          }
+        }
+      }
+    },
+    "%lld組" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pairs"
+          }
+        }
+      }
+    },
+    "4人以上で作れます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs 4 or more players"
+          }
+        }
+      }
+    },
+    "メンバーがいません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No members"
+          }
+        }
+      }
+    },
+    "%lld面" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld courts"
+          }
+        }
+      }
+    },
+    "ホームの「続きから」、または「記録」タブから再開します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume from Continue on Home or from the Records tab."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
