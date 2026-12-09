@@ -7,6 +7,8 @@
 //
 
 import UIKit
+import FirebaseCore
+import FirebaseAnalytics
 
 final class GameDataTableViewController: BaseTableViewController {
     private var viewModel = GameDataTableViewModel()
@@ -142,15 +144,46 @@ final class GameDataTableViewController: BaseTableViewController {
             notifyGameCompleted()
             return
         }
-        let alert = UIAlertController(title: String(localized: "試合が終了しました"), message: String(localized: "空いているコートに次の組み合わせを作れます。"), preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: String(localized: "あとで"), style: .cancel) { _ in
-            notifyGameCompleted()
-        })
-        alert.addAction(UIAlertAction(title: String(localized: "次の組み合わせ"), style: .default) { [weak self] _ in
+        // loadGameData は同期で waitingPlayers・onCourts を読み直すので、ここでは最新の状態を見られる。
+        let courtCount = viewModel.onCourts.value.count
+        let playingCourtCount = viewModel.onCourts.value.filter { $0.onGame != nil }.count
+        let onlyFinishedWaiting = NextMatchAdvice.onlyFinishedPlayersWaiting(waitingCount: waitingPlayers.count, playingCourtCount: playingCourtCount)
+        let logFinished = { (action: NextMatchAdvice.NextAction) in
+            Self.logMatchFinished(nextAction: action, onlyFinishedPlayersWaiting: onlyFinishedWaiting, courtCount: courtCount)
+        }
+        let organizeNext = { [weak self] in
             self?.viewModel.organizeGame.onNext(())
+            logFinished(.next)
             notifyGameCompleted()
-        })
+        }
+
+        let alert: UIAlertController
+        if onlyFinishedWaiting {
+            // 今終わった4人の中だけで組み直すと同じ顔ぶれが続くので、待つ選択肢を強調する。
+            // 「この4人で次へ」も残し、コートを空けたくない幹事の流れは止めない。
+            alert = UIAlertController(title: String(localized: "試合が終了しました"), message: String(localized: "次の試合に出られるのは、今終わった4人だけです。ほかのコートの試合が終わるのを待つと、別の人と組めます。"), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: String(localized: "この4人で次へ"), style: .default) { _ in organizeNext() })
+            let wait = UIAlertAction(title: String(localized: "ほかの試合を待つ"), style: .default) { _ in
+                logFinished(.wait)
+                notifyGameCompleted()
+            }
+            alert.addAction(wait)
+            alert.preferredAction = wait
+        } else {
+            alert = UIAlertController(title: String(localized: "試合が終了しました"), message: String(localized: "空いているコートに次の組み合わせを作れます。"), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: String(localized: "あとで"), style: .cancel) { _ in
+                logFinished(.later)
+                notifyGameCompleted()
+            })
+            alert.addAction(UIAlertAction(title: String(localized: "次の組み合わせ"), style: .default) { _ in organizeNext() })
+        }
         present(alert, animated: true)
+    }
+
+    private static func logMatchFinished(nextAction: NextMatchAdvice.NextAction, onlyFinishedPlayersWaiting: Bool, courtCount: Int) {
+        // Debug ビルドでは Firebase を初期化しないので送らない。
+        guard FirebaseApp.app() != nil else { return }
+        Analytics.logEvent(NextMatchAdvice.eventName, parameters: NextMatchAdvice.matchFinishedParameters(nextAction: nextAction, onlyFinishedPlayersWaiting: onlyFinishedPlayersWaiting, courtCount: courtCount))
     }
 
     private func openReplacement(courtID: Int, playerID: Int16?) {

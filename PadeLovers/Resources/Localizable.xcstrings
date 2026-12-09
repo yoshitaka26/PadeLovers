@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "この4人で次へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next with These 4"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この4人で次へ"
+          }
+        }
+      }
+    },
+    "ほかの試合を待つ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for Other Matches"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの試合を待つ"
+          }
+        }
+      }
+    },
+    "次の試合に出られるのは、今終わった4人だけです。ほかのコートの試合が終わるのを待つと、別の人と組めます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the 4 players who just finished can play next. Wait for another court to finish to play with different people."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の試合に出られるのは、今終わった4人だけです。ほかのコートの試合が終わるのを待つと、別の人と組めます。"
+          }
+        }
+      }
+    },
     "2人とも組み合わせ候補にいるときだけ固定します。片方が休憩中・別コートで試合中なら、その回はもう片方を通常の候補として扱います。" : {
       "localizations" : {
         "en" : {

@@ -148,6 +148,30 @@ final class GameSetupTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: key))
     }
 
+    /// つまずきA: 待機が今終わった4人だけで、ほかのコートが試合中のときだけ「待つ」を案内する。
+    func testNextMatchAdviceOnlyWhenJustFinishedPlayersAreWaiting() {
+        // 8人・2面でコート1だけ終了: 待機4人、コート2は試合中
+        XCTAssertTrue(NextMatchAdvice.onlyFinishedPlayersWaiting(waitingCount: 4, playingCourtCount: 1))
+        // 12人・3面で1面だけ終了
+        XCTAssertTrue(NextMatchAdvice.onlyFinishedPlayersWaiting(waitingCount: 4, playingCourtCount: 2))
+        // 9人・2面: 待っていた1人と混ざれるので案内しない
+        XCTAssertFalse(NextMatchAdvice.onlyFinishedPlayersWaiting(waitingCount: 5, playingCourtCount: 1))
+        // 2面とも空いた: 全員から選べるので案内しない
+        XCTAssertFalse(NextMatchAdvice.onlyFinishedPlayersWaiting(waitingCount: 8, playingCourtCount: 0))
+        // 4人・1面: ほかに誰もいないので待っても変わらない
+        XCTAssertFalse(NextMatchAdvice.onlyFinishedPlayersWaiting(waitingCount: 4, playingCourtCount: 0))
+    }
+
+    func testMatchFinishedParametersUseOnlyCategoricalAndCountValues() {
+        let parameters = NextMatchAdvice.matchFinishedParameters(nextAction: .wait, onlyFinishedPlayersWaiting: true, courtCount: 2)
+        XCTAssertEqual(NextMatchAdvice.eventName, "match_finished")
+        XCTAssertEqual(Set(parameters.keys), ["next_action", "only_finished_waiting", "court_count"])
+        XCTAssertEqual(parameters["next_action"] as? String, "wait")
+        XCTAssertEqual(parameters["only_finished_waiting"] as? String, "true")
+        XCTAssertEqual(parameters["court_count"] as? Int, 2)
+        XCTAssertEqual(NextMatchAdvice.matchFinishedParameters(nextAction: .later, onlyFinishedPlayersWaiting: false, courtCount: 1)["only_finished_waiting"] as? String, "false")
+    }
+
     @MainActor
     func testResultSettingFitsLargeTextOnSmallScreen() throws {
         let cell = try XCTUnwrap(GameViewGameResultTableViewCell.nib().instantiate(withOwner: nil).first as? GameViewGameResultTableViewCell)

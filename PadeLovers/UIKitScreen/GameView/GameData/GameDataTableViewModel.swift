@@ -18,6 +18,41 @@ enum MessageAlert {
     case gameEnd
 }
 
+/// 試合終了後の「次の組み合わせ」の案内と、その計測。
+/// 次の4人は待機中の人だけから選ぶため、待機が「今終わった4人」しかいないまま次を作ると、
+/// その4人の中だけで組み直しが続く（8人・2面の既定値で起きる。体験ウォークスルーのつまずきA）。
+/// ほかのコートの終了を待てば、2面とも空いた時点で全員から組み直せる（organizeGame が空きコート数だけ順に作る）。
+enum NextMatchAdvice {
+    /// 試合終了後に選んだ行動。GA4 の match_finished の next_action に送る。
+    enum NextAction: String {
+        /// 次の組み合わせを作った（「次の組み合わせ」「この4人で次へ」）
+        case next
+        /// 作らずに閉じた（通常の「あとで」）
+        case later
+        /// 案内を受けて、ほかの試合の終了を待つことにした
+        case wait
+    }
+
+    static let eventName = "match_finished"
+
+    /// 待機中が今終わった4人だけで、ほかのコートで試合が続いているか。
+    /// 終わった試合の4人は必ず待機に入るので、待機がちょうど4人なら、それまでの待機は0人だったことになる。
+    /// ほかに試合中のコートが無いなら、全員が待機にいて、次の組み合わせで全員から選べるので案内しない。
+    static func onlyFinishedPlayersWaiting(waitingCount: Int, playingCourtCount: Int) -> Bool {
+        waitingCount == 4 && playingCourtCount > 0
+    }
+
+    /// match_finished のパラメータ。選手名などの入力値は送らない。
+    static func matchFinishedParameters(nextAction: NextAction, onlyFinishedPlayersWaiting: Bool, courtCount: Int) -> [String: Any] {
+        [
+            "next_action": nextAction.rawValue,
+            // GA4 のディメンションで分類しやすいよう、真偽は文字列で送る
+            "only_finished_waiting": onlyFinishedPlayersWaiting ? "true" : "false",
+            "court_count": courtCount
+        ]
+    }
+}
+
 final class GameDataTableViewModel: BaseViewModel {
 
     let coreDataManager = CoreDataManager.shared
